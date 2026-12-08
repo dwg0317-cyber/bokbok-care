@@ -885,9 +885,10 @@
       z-index: 80;
       pointer-events: none;
       opacity: 0;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      visibility: hidden;
+      transition: transform 0.2s ease, opacity 0.2s ease, visibility 0.2s;
     }
-    .listen-banner.show { transform: translate(-50%, 0); opacity: 1; }
+    .listen-banner.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
     .listen-mic {
       position: relative;
       flex: 0 0 auto;
@@ -3249,7 +3250,8 @@
     let wnFading = false;
     let wnPreset = 'white';
     let wnVolume = (() => {
-      const v = Number(localStorage.getItem('baby_wn_vol_v1'));
+      const raw = localStorage.getItem('baby_wn_vol_v1');
+      const v = (raw === null || raw === '') ? NaN : Number(raw);
       return Number.isFinite(v) && v >= 0 && v <= 100 ? v : 55;
     })();
     let wnNodes = null;
@@ -3318,7 +3320,7 @@
       wnTimerInt = null;
       wnTimerEnd = null;
       updateWnUI();
-      if (!silent) toast('백색소음을 꾼어요.', 'ok', 2000);
+      if (!silent) toast('백색소음을 껐어요.', 'ok', 2000);
     }
 
     // 타이머 종료용: 소리 없이 마지막 몇 초 동안 서서히 볼륨을 0으로 낮추고 정지
@@ -3507,7 +3509,7 @@
           clearInterval(wnTimerInt);
           wnTimerInt = null;
           fadeOutWhiteNoise(3);
-          toast('타이머가 끝나 소리를 서서히 줄여 꾼어요.', 'ok', 3600);
+          toast('타이머가 끝나 소리를 서서히 줄여 껐어요.', 'ok', 3600);
           return;
         }
         updateWnUI();
@@ -3529,7 +3531,7 @@
       }
       if (stateEl) {
         if (wnFading) stateEl.textContent = '서서히 끄는 중…';
-        else stateEl.textContent = wnPlaying ? `재생 중 · ${WN_LABELS[wnPreset] || ''}` : '꾼짐';
+        else stateEl.textContent = wnPlaying ? `재생 중 · ${WN_LABELS[wnPreset] || ''}` : '꺼짐';
         stateEl.classList.toggle('on', wnPlaying || wnFading);
       }
       if (quickBtn) quickBtn.textContent = (wnPlaying || wnFading) ? '🔇 소음 끄기' : '🔊 소음기';
