@@ -875,54 +875,92 @@
       font-weight: 700;
     }
 
-    /* 호출어 감지 시 뜨는 "듣고 있음" 배너 */
+    /* 호출어 감지 시 뜨는 "듣고 있음" 배너 — 아기 안고 멀리서도 보이게 크게 */
     .listen-banner {
       position: fixed;
       left: 50%;
-      top: calc(10px + var(--safe-top));
-      transform: translate(-50%, -160%);
-      width: min(94vw, 460px);
+      top: calc(8px + var(--safe-top));
+      transform: translate(-50%, -190%);
+      width: min(96vw, 540px);
       display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      border-radius: 16px;
-      background: rgba(16, 38, 26, 0.98);
-      border: 1px solid #2ea043;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
-      color: #d6ffe4;
-      z-index: 80;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 9px;
+      padding: 13px 15px 14px;
+      border-radius: 20px;
+      background: rgba(11, 31, 20, 0.985);
+      border: 2px solid #3fb950;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.58), 0 0 0 4px rgba(63, 185, 80, 0.16);
+      color: #e8fff1;
+      z-index: 90;
       pointer-events: none;
       opacity: 0;
       visibility: hidden;
-      transition: transform 0.2s ease, opacity 0.2s ease, visibility 0.2s;
+      transition: transform 0.22s ease, opacity 0.22s ease, visibility 0.22s;
     }
     .listen-banner.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+    .listen-head { display: flex; align-items: center; gap: 11px; }
     .listen-mic {
       position: relative;
       flex: 0 0 auto;
-      width: 30px;
+      width: 36px;
       text-align: center;
-      font-size: 1.3rem;
+      font-size: 1.75rem;
       line-height: 1;
     }
     .listen-mic::after {
       content: '';
       position: absolute;
-      inset: -7px;
+      inset: -8px;
       border-radius: 50%;
-      border: 2px solid rgba(63, 185, 80, 0.7);
+      border: 2.5px solid rgba(63, 185, 80, 0.75);
       animation: micRing 1.2s infinite;
     }
     @keyframes micRing {
-      0% { transform: scale(0.65); opacity: 0.9; }
-      100% { transform: scale(1.4); opacity: 0; }
+      0% { transform: scale(0.6); opacity: 0.9; }
+      100% { transform: scale(1.5); opacity: 0; }
     }
     .listen-body { flex: 1 1 auto; min-width: 0; }
-    .listen-title { font-size: 0.94rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .listen-sub { font-size: 0.78rem; font-weight: 700; color: #7ee787; }
-    .listen-text { font-size: 0.82rem; color: #a5d6ff; min-height: 1.1em; overflow-wrap: anywhere; }
-    .listen-timer { flex: 0 0 auto; font-size: 0.78rem; font-weight: 800; color: #7ee787; font-variant-numeric: tabular-nums; }
+    .listen-title { font-size: 1.06rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .listen-sub { font-size: 0.84rem; font-weight: 700; color: #7ee787; }
+    .listen-text {
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1.38;
+      letter-spacing: -0.01em;
+      color: #f2fff8;
+      background: rgba(63, 185, 80, 0.17);
+      border: 1.5px solid rgba(126, 231, 135, 0.6);
+      border-radius: 13px;
+      padding: 10px 12px;
+      min-height: 2.9em;
+      overflow-wrap: anywhere;
+    }
+    .listen-text:empty { display: none; }
+    .listen-preview {
+      font-size: 1.02rem;
+      font-weight: 800;
+      line-height: 1.34;
+      color: #06210f;
+      background: #7ee787;
+      border-radius: 12px;
+      padding: 9px 12px;
+      overflow-wrap: anywhere;
+    }
+    .listen-preview[hidden] { display: none; }
+    .listen-preview.unknown { background: #ffd866; color: #3a2a00; }
+    .listen-preview.done { background: #2ea043; color: #ffffff; }
+    .listen-timer {
+      flex: 0 0 auto;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #0c2416;
+      background: #7ee787;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .listen-timer:empty { display: none; }
 
     /* 백색소음기 */
     .wn-state { font-size: 0.8rem; color: var(--text-sub); font-weight: 700; }
@@ -1062,9 +1100,9 @@
 
     html[data-theme="light"] .toast { background: #ffffff; border-color: #d0d7de; color: #1f2328; box-shadow: 0 10px 28px rgba(27, 31, 36, 0.18); }
     html[data-theme="light"] .listen-banner { background: rgba(240, 253, 244, 0.98); border-color: #1a7f37; color: #0a3622; box-shadow: 0 10px 26px rgba(27, 31, 36, 0.2); }
-    html[data-theme="light"] .listen-sub,
-    html[data-theme="light"] .listen-timer { color: #1a7f37; }
-    html[data-theme="light"] .listen-text { color: #0969da; }
+    html[data-theme="light"] .listen-sub { color: #1a7f37; }
+    html[data-theme="light"] .listen-timer { color: #0c2416; background: #9be9a8; }
+    html[data-theme="light"] .listen-text { color: #0a3622; background: rgba(26, 127, 55, 0.1); border-color: #1a7f37; }
     html[data-theme="light"] .modal ol { color: #3b434c; }
     html[data-theme="light"] .wn-state.on,
     html[data-theme="light"] .wn-remain { color: #1a7f37; }
@@ -2241,12 +2279,13 @@
 
   <!-- 호출어("복복아") 감지 시 듣고 있음 표시 -->
   <div class="listen-banner" id="listenBanner" role="status" aria-live="assertive">
-    <span class="listen-mic">🎙️</span>
-    <div class="listen-body">
+    <div class="listen-head">
+      <span class="listen-mic">🎙️</span>
       <div class="listen-title"><span id="listenTitle">네, 말씀하세요!</span> <span class="listen-sub" id="listenSub">(듣는 중…)</span></div>
-      <div class="listen-text" id="listenText"></div>
+      <span class="listen-timer" id="listenTimer"></span>
     </div>
-    <span class="listen-timer" id="listenTimer"></span>
+    <div class="listen-text" id="listenText"></div>
+    <div class="listen-preview" id="listenPreview" hidden></div>
   </div>
 
   <!-- 젖병 4회 도달 알림 배너 -->
@@ -4782,6 +4821,7 @@
     const WAKE_CMD_WINDOW_MS = 7000;
     let cmdWindowUntil = 0;
     let listenTick = null;
+    let resultPreviewUntil = 0;   // 기록 완료 배너를 잠시 더 붙잡아 두는 시각
     let lastCueAt = 0;
 
     function toast(msg, kind = 'ok', ms = 3400) {
@@ -5087,23 +5127,55 @@
         const memoEl = document.getElementById('memoInput');
         if (memoEl && !memoEl.value.trim()) memoEl.value = text;
         setVoiceStatus('못 알아들었어요 · 메모칸에 넣어 두었어요');
+        showListenBanner('🤔 못 알아들었어요', '메모칸에 넣어 뒀어요');
+        setListenPreview('→ 📝 어떤 항목인지 몰라 메모칸에 넣어 뒀어요', 'unknown');
+        resultPreviewUntil = Date.now() + 6000;
         toast(`“${text}” — 어떤 항목인지 몰라 메모칸에 넣었어요. 예) 분유 120 · 소변 · 체온 37.5`, 'warn', 5200);
         return;
       }
       const done = [];
       actions.forEach(a => {
         try {
-          if (applyVoiceAction(a)) done.push(a.label || a.type);
+          if (applyVoiceAction(a)) done.push(a);
         } catch (e) {}
       });
+      const doneLabel = done.map(a => a.label || a.type).join(' · ');
       if (done.length) {
-        setVoiceStatus(`방금 기록: ${done.join(' · ')}`, 'listening');
+        setVoiceStatus(`방금 기록: ${doneLabel}`, 'listening');
+        showListenBanner('✅ 기록 완료!', srMode === 'once' ? '' : '이어서 말해도 돼요');
+        setListenPreview(`✅ ${voiceActionText(done)} 기록 완료!`, 'done');
+        resultPreviewUntil = Date.now() + 6000;
         const heard = String(text || '').replace(/\s+/g, ' ').trim();
         const heardTail = heard ? ` (인식: “${heard}”)` : '';
-        toast(`✅ ${done.join(' · ')} 기록했어요${heardTail}`, 'ok', heard ? 5200 : 3400);
+        toast(`✅ ${doneLabel} 기록했어요${heardTail}`, 'ok', heard ? 5200 : 3400);
       } else if (actions.length) {
         setVoiceStatus('기록하지 못했어요');
+        showListenBanner('⚠️ 기록하지 못했어요', '다시 말해 주세요');
+        setListenPreview('→ 기록하지 못했어요 · 다시 말해 주세요', 'unknown');
+        resultPreviewUntil = Date.now() + 6000;
       }
+    }
+
+    /* 음성으로 기록될/된 항목을 배너에 크게 보여 주기 위한 문구 */
+    function voiceActionText(actions) {
+      const rows = (actions || []).map(a => {
+        let label = a.label || a.type;
+        if (a.type === 'diaper' && a.detail) label = a.detail.replace(/\s*기저귀\s*$/, '').trim() || label;
+        if (a.type === 'note' && a.text) {
+          const t = a.text.length > 20 ? a.text.slice(0, 20) + '…' : a.text;
+          label = `메모 “${t}”`;
+        }
+        const icon = a.type === 'feed' ? '🍼'
+          : a.type === 'breast' ? '🤱'
+          : a.type === 'diaper' ? (/대변/.test(label) ? '💩' : '💧')
+          : a.type === 'temp' ? '🌡️'
+          : a.type === 'med' ? '💊'
+          : a.type === 'growth' ? '📏'
+          : a.type === 'sleep' ? (a.action === 'end' ? '☀️' : '😴')
+          : a.type === 'wash' ? '🧼' : '📝';
+        return `${icon} ${label}`;
+      });
+      return rows.join(' · ');
     }
 
     function createRecognition(mode) {
@@ -5120,6 +5192,8 @@
         if (mode === 'once') {
           setVoiceStatus('듣고 있어요… 말씀해 주세요', 'listening');
           setListenText('');
+          setListenPreview('');
+          resultPreviewUntil = 0;
           showListenBanner('듣고 있어요…', '말씀해 주세요');
         } else {
           setVoiceStatus('“복복아”를 부르면 기록해요 (듣는 중)', 'listening');
@@ -5143,6 +5217,13 @@
       if (interim) {
         setVoiceHeard(interim, false);
         setListenText(interim);
+        const acts = parseVoiceActions(interim);
+        if (acts.length) {
+          const withRo = acts.length === 1 && (acts[0].type === 'feed' || acts[0].type === 'temp');
+          setListenPreview(`→ ${voiceActionText(acts)}${withRo ? '로' : ''} 기록돼요`);
+        } else {
+          setListenPreview('');
+        }
       }
     }
 
@@ -5164,6 +5245,7 @@
           armCommandWindow(WAKE_CMD_WINDOW_MS);
           signalWakeCue();
           setListenText('');
+          setListenPreview('');
           if (!after) {            // "복복아"만 말한 경우 → 명령 대기
             return;
           }
@@ -5187,9 +5269,9 @@
 
     function runVoiceBody(body) {
       focusRecordTabForVoice();
-      runVoiceCommand(body);
       cmdWindowUntil = Date.now() + 5000;   // 이어서 말해도 받도록 연장
       showListenBanner('네, 말씀하세요!', '듣는 중…');
+      runVoiceCommand(body);               // 기록 결과(✅ … 완료!)를 배너에 크게 표시
       startListenTick();
       scrollToLatestLog();
     }
@@ -5197,6 +5279,8 @@
     function armCommandWindow(ms) {
       cmdWindowUntil = Date.now() + (ms || WAKE_CMD_WINDOW_MS);
       focusRecordTabForVoice();
+      setListenPreview('');
+      resultPreviewUntil = 0;
       showListenBanner('네, 말씀하세요!', '듣는 중…');
       startListenTick();
     }
@@ -5231,6 +5315,8 @@
       const box = document.getElementById('listenBanner');
       if (box) box.classList.remove('show');
       setListenText('');
+      setListenPreview('');
+      resultPreviewUntil = 0;
       const timerEl = document.getElementById('listenTimer');
       if (timerEl) timerEl.textContent = '';
       clearInterval(listenTick);
@@ -5242,12 +5328,24 @@
       if (el) el.textContent = t ? `“${t}”` : '';
     }
 
+    /* 배너 아래쪽 큰 미리보기 줄: "→ 🍼 분유 120ml로 기록돼요" / "✅ … 기록 완료!" */
+    function setListenPreview(text, kind) {
+      const el = document.getElementById('listenPreview');
+      if (!el) return;
+      const msg = text ? String(text) : '';
+      el.textContent = msg;
+      el.hidden = !msg;
+      el.classList.toggle('done', kind === 'done');
+      el.classList.toggle('unknown', kind === 'unknown');
+    }
+
     function startListenTick() {
       clearInterval(listenTick);
       const tick = () => {
         const left = Math.ceil((cmdWindowUntil - Date.now()) / 1000);
         const timerEl = document.getElementById('listenTimer');
-        if (timerEl) timerEl.textContent = left > 0 ? `${left}초` : '';
+        const holding = resultPreviewUntil > Date.now();
+        if (timerEl) timerEl.textContent = (!holding && left > 0) ? `${left}초` : '';
         if (left <= 0) {
           clearInterval(listenTick);
           listenTick = null;
@@ -5324,7 +5422,8 @@
       if (mode === 'once') {
         srWantStop = true;
         setMicUI(false);
-        hideListenBanner();
+        // 방금 기록한 결과는 잠시 더 보여 준다 (배너 tick이 나머지를 정리)
+        if (Date.now() >= resultPreviewUntil) hideListenBanner();
         setVoiceStatus('🎤를 누르면 다시 들을 수 있어요');
         return;
       }

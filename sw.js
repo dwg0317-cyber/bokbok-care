@@ -6,8 +6,9 @@
    v6: 가이드 탭(예방접종·건강검진·서산/정부 지원) 추가
    v7: 날씨 카드 미세먼지 최근 값 유지
    v8: 알림·가이드 탭 빨간 숫자 배지(체크 필요 건수) 추가
-   v9: 가이드 3분할(아기·엄마아빠·다곰이 심장사상충 일지) · 체온 추이 · 성장 기록 · 오늘 요약 복사 */
-const CACHE_NAME = 'bokbok-care-v9';
+   v9: 가이드 3분할(아기·엄마아빠·다곰이 심장사상충 일지) · 체온 추이 · 성장 기록 · 오늘 요약 복사
+   v10: 음성인식 배너 크게(인식 문장 크게 표시 + 기록 예정/완료 미리보기, 원탭 모드 통일) */
+const CACHE_NAME = 'bokbok-care-v10';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
