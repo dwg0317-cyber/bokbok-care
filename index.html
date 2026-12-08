@@ -1201,6 +1201,24 @@
     }
     .tab-badge.show { display: block; }
 
+    /* 알림 탭 안에서 ‘지금 체크할 항목’ 표시 */
+    .need-pill {
+      display: none;
+      flex: 0 0 auto;
+      align-self: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-red);
+      color: var(--accent-red);
+      background: rgba(248, 81, 73, 0.12);
+      font-size: 0.62rem;
+      font-weight: 800;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .need-pill.show { display: inline-block; }
+    .section-title .need-pill { margin-left: 6px; vertical-align: middle; }
+
     @media (max-width: 430px) {
       .tab-btn { font-size: 0.62rem; gap: 1px; padding: 6px 0; letter-spacing: -0.02em; }
       .tab-btn .t-icon { font-size: 0.98rem; }
@@ -1240,6 +1258,7 @@
     }
     .care-row.done { border-color: rgba(46, 160, 67, 0.5); }
     .care-row.warn { border-color: var(--accent-amber); }
+    .care-row.need { border-color: var(--accent-red); }
     .care-ico { flex: 0 0 auto; font-size: 1.15rem; line-height: 1; }
     .care-body { flex: 1 1 auto; min-width: 0; }
     .care-name { font-size: 0.92rem; font-weight: 800; overflow-wrap: anywhere; }
@@ -1756,7 +1775,7 @@
     <section id="tab-alerts" class="tab-panel">
       <div class="card">
         <div class="section-title">
-          <span>🍼 젖병 세척 관리</span>
+          <span>🍼 젖병 세척 관리<span class="need-pill" id="bottleNeedPill">확인</span></span>
           <span class="bottle-state" id="bottleStateLabel">0/4회</span>
         </div>
         <div class="bottle-meter"><div class="bottle-meter-fill" id="bottleMeterFill"></div></div>
@@ -1770,7 +1789,7 @@
 
       <div class="card">
         <div class="section-title">
-          <span>💊 오늘의 영양제</span>
+          <span>💊 오늘의 영양제<span class="need-pill" id="suppNeedPill">확인</span></span>
           <span class="bottle-state" id="suppStateLabel">0/2</span>
         </div>
         <div class="care-list" id="suppList"></div>
@@ -1789,6 +1808,7 @@
               <div class="care-name" id="alFeedElapsed">기록 없음</div>
               <div class="care-sub" id="alFeedSub">마지막 수유 후 경과</div>
             </div>
+            <span class="need-pill" id="alFeedPill">확인</span>
           </div>
           <div class="care-row" id="alDiaperRow">
             <span class="care-ico">🧷</span>
@@ -1796,6 +1816,7 @@
               <div class="care-name" id="alDiaperElapsed">기록 없음</div>
               <div class="care-sub" id="alDiaperSub">마지막 기저귀 후 경과</div>
             </div>
+            <span class="need-pill" id="alDiaperPill">확인</span>
           </div>
           <div class="care-row" id="alPeeRow">
             <span class="care-ico">💧</span>
@@ -1995,6 +2016,7 @@
     </button>
     <button class="tab-btn" data-tab="tab-guide" onclick="switchTab('tab-guide', this)">
       <span class="t-icon">📋</span>
+      <span class="tab-badge" id="tabGuideBadge">1</span>
       <span>가이드</span>
     </button>
     <button class="tab-btn" data-tab="tab-alerts" onclick="switchTab('tab-alerts', this)">
@@ -2925,10 +2947,14 @@
       { key: '유산균', emoji: '🦠', hint: '하루 1회' }
     ];
     const HYGIENE_ITEMS = [
-      { key: '열탕 소독', emoji: '♨️', hint: '하루 1회' },
+      { key: '열탕 소독', emoji: '♨️', hint: '48시간마다' },
       { key: '가습기 물 교체', emoji: '💧', hint: '하루 1회' },
       { key: '배꼽 소독', emoji: '🩹', hint: '배꼽 떨어질 때까지' }
     ];
+    /* 알림 배지 기준: 수유·기저귀 3시간, 위생 주기(시간) */
+    const FEED_OVERDUE_MIN = 180;
+    const DIAPER_OVERDUE_MIN = 180;
+    const HYGIENE_CYCLE_H = { '열탕 소독': 48, '가습기 물 교체': 24, '배꼽 소독': 24 };
     const BATH_ITEMS = [
       { key: '목욕', emoji: '🛁', hint: '주 2~3회' },
       { key: '손톱 깎기', emoji: '✂️', hint: '주 1~2회' }
@@ -2956,6 +2982,82 @@
       return { count, lastWash, need: count >= BOTTLE_TARGET, left: Math.max(0, BOTTLE_TARGET - count) };
     }
 
+    /* 가장 최근 기록 시각 (해당 카테고리) — 없으면 null */
+    function latestLogTs(cats) {
+      let ts = 0;
+      logs.forEach(l => {
+        if (cats.indexOf(l.category) >= 0 && l.timestamp > ts) ts = l.timestamp;
+      });
+      return ts || null;
+    }
+
+    /* 위생 항목 주기 도래 (기록이 한 번도 없으면 첫날 과다 알림 방지를 위해 제외) */
+    function hygieneDue(item) {
+      const hours = HYGIENE_CYCLE_H[item.key];
+      if (!hours) return false;
+      const last = careLastLog(['care'], item.key);
+      if (!last) return false;
+      return Date.now() - last.timestamp >= hours * 3600 * 1000;
+    }
+
+    /* 알림·가이드 탭 빨간 숫자 배지: 체크/처리가 필요한 항목 집계 */
+    function alertAttentionItems() {
+      const items = [];
+      const st = bottleWashState();
+      if (st.need) items.push({ key: 'bottle', label: `젖병 세척 ${Math.min(st.count, 99)}/${BOTTLE_TARGET}회` });
+      SUPP_ITEMS.forEach(it => {
+        if (!careDoneToday(['supp', 'med'], it.key)) items.push({ key: 'supp:' + it.key, label: `${it.key} 미완료` });
+      });
+      const feedTs = latestLogTs(['feed', 'breast']);
+      if (feedTs && Date.now() - feedTs >= FEED_OVERDUE_MIN * 60000) items.push({ key: 'feed', label: `수유 ${FEED_OVERDUE_MIN / 60}시간 경과` });
+      const diaperTs = latestLogTs(['diaper']);
+      if (diaperTs && Date.now() - diaperTs >= DIAPER_OVERDUE_MIN * 60000) items.push({ key: 'diaper', label: `기저귀 ${DIAPER_OVERDUE_MIN / 60}시간 경과` });
+      HYGIENE_ITEMS.forEach(it => {
+        if (hygieneDue(it)) items.push({ key: 'hygiene:' + it.key, label: `${it.key} 주기 도래` });
+      });
+      return items;
+    }
+
+    /* 가이드 배지: 출생일이 있고 ‘지금 챙길 시기’ 미완료 항목 */
+    function guidePendingNow() {
+      const age = babyAgeDays();
+      if (age == null) return [];
+      return GUIDE_VAX.concat(GUIDE_CHECKUP, GUIDE_ADMIN)
+        .filter(it => guideStatus(it, age) === 'now' && !isGuideDone(it.id));
+    }
+
+    function updateTabBadges() {
+      const badge = document.getElementById('tabBottleBadge');
+      const needCount = alertAttentionItems().length;
+      if (badge) {
+        badge.textContent = needCount > 9 ? '9+' : String(needCount);
+        badge.classList.toggle('show', needCount > 0);
+        badge.setAttribute('aria-label', needCount > 0 ? `알림 ${needCount}건` : '알림 없음');
+      }
+      const gBadge = document.getElementById('tabGuideBadge');
+      const pending = guidePendingNow().length;
+      if (gBadge) {
+        gBadge.textContent = pending > 9 ? '9+' : String(pending);
+        gBadge.classList.toggle('show', pending > 0);
+        gBadge.setAttribute('aria-label', pending > 0 ? `가이드 ${pending}건` : '가이드 없음');
+      }
+      return needCount;
+    }
+
+    /* 알림 탭 안에서 배지에 잡힌 항목을 테두리·배지로 구분 */
+    function updateAlertNeedMarks(items) {
+      const list = items || alertAttentionItems();
+      const keys = new Set(list.map(it => it.key));
+      const setPill = (id, on) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('show', on);
+      };
+      setPill('bottleNeedPill', keys.has('bottle'));
+      setPill('suppNeedPill', list.some(it => it.key.indexOf('supp:') === 0));
+      setPill('alFeedPill', keys.has('feed'));
+      setPill('alDiaperPill', keys.has('diaper'));
+    }
+
     function formatDayMonth(ts) {
       const d = new Date(ts);
       return `${d.getMonth() + 1}/${d.getDate()}`;
@@ -2981,10 +3083,16 @@
       return last;
     }
 
-    function careRowHtml(item, category, btnLabel) {
+    function careDoneToday(cats, key) {
+      const last = careLastLog(cats, key);
+      return !!last && isSameDate(last.timestamp, getLocalDateStr());
+    }
+
+    function careRowHtml(item, category, btnLabel, opts) {
       const cats = (category === 'supp') ? ['supp', 'med'] : ['care'];
       const last = careLastLog(cats, item.key);
       const doneToday = !!last && isSameDate(last.timestamp, getLocalDateStr());
+      const need = !!(opts && opts.need);
       let sub;
       if (!last) {
         sub = '아직 기록이 없어요';
@@ -2996,12 +3104,13 @@
       }
       if (item.hint) sub += ` · ${item.hint}`;
       return `
-        <div class="care-row${doneToday ? ' done' : ''}">
+        <div class="care-row${doneToday ? ' done' : ''}${need ? ' need' : ''}">
           <span class="care-ico">${item.emoji}</span>
           <div class="care-body">
             <div class="care-name">${item.key}</div>
             <div class="care-sub">${sub}</div>
           </div>
+          ${need ? '<span class="need-pill show">확인</span>' : ''}
           <button class="btn-small care-btn" onclick="toggleCare('${category}', '${item.key}')">${doneToday ? '취소' : btnLabel}</button>
         </div>`;
     }
@@ -3018,10 +3127,10 @@
           lbl.textContent = `${doneCount}/${SUPP_ITEMS.length}`;
           lbl.style.color = doneCount === SUPP_ITEMS.length ? 'var(--c-green)' : '';
         }
-        suppEl.innerHTML = SUPP_ITEMS.map(it => careRowHtml(it, 'supp', '먹였어요')).join('');
+        suppEl.innerHTML = SUPP_ITEMS.map(it => careRowHtml(it, 'supp', '먹였어요', { need: !careDoneToday(['supp', 'med'], it.key) })).join('');
       }
       const hy = document.getElementById('hygieneList');
-      if (hy) hy.innerHTML = HYGIENE_ITEMS.map(it => careRowHtml(it, 'care', '완료')).join('');
+      if (hy) hy.innerHTML = HYGIENE_ITEMS.map(it => careRowHtml(it, 'care', '완료', { need: hygieneDue(it) })).join('');
       const bath = document.getElementById('bathList');
       if (bath) bath.innerHTML = BATH_ITEMS.map(it => careRowHtml(it, 'care', '오늘 완료')).join('');
     }
@@ -3049,10 +3158,11 @@
       const feedSub = document.getElementById('alFeedSub');
       const feedRow = document.getElementById('alFeedRow');
       const feedMins = lastFeed ? Math.floor((now - lastFeed.timestamp) / 60000) : 0;
+      const feedOver = !!lastFeed && feedMins >= FEED_OVERDUE_MIN;
       if (feedEl) {
         if (lastFeed) {
           feedEl.textContent = formatElapsedShort(Math.floor((now - lastFeed.timestamp) / 1000));
-          feedEl.style.color = feedMins >= 180 ? 'var(--accent-red)' : '';
+          feedEl.style.color = feedOver ? 'var(--accent-red)' : '';
         } else {
           feedEl.textContent = '기록 없음';
           feedEl.style.color = '';
@@ -3060,29 +3170,38 @@
       }
       if (feedSub) {
         feedSub.textContent = lastFeed
-          ? `${formatTime(lastFeed.timestamp)} · ${lastFeed.detail}${feedMins >= 180 ? ' · 3시간 넘었어요' : ''}`
+          ? `${formatTime(lastFeed.timestamp)} · ${lastFeed.detail}${feedOver ? ` · ${FEED_OVERDUE_MIN / 60}시간 넘었어요` : ''}`
           : '마지막 수유 후 경과';
-        feedSub.classList.toggle('warn', feedMins >= 180);
+        feedSub.classList.toggle('warn', feedOver);
       }
-      if (feedRow) feedRow.classList.toggle('warn', feedMins >= 180);
+      if (feedRow) feedRow.classList.toggle('warn', feedOver);
+      const feedPill = document.getElementById('alFeedPill');
+      if (feedPill) feedPill.classList.toggle('show', feedOver);
 
       const warnLbl = document.getElementById('feedWarnLabel');
       if (warnLbl) {
-        warnLbl.textContent = feedMins >= 180 ? `수유 ${Math.floor(feedMins / 60)}시간 경과` : '';
-        warnLbl.classList.toggle('need', feedMins >= 180);
+        warnLbl.textContent = feedOver ? `수유 ${Math.floor(feedMins / 60)}시간 경과` : '';
+        warnLbl.classList.toggle('need', feedOver);
       }
 
       const diaEl = document.getElementById('alDiaperElapsed');
       const diaSub = document.getElementById('alDiaperSub');
+      const diaRow = document.getElementById('alDiaperRow');
+      const diaMins = lastDiaper ? Math.floor((now - lastDiaper.timestamp) / 60000) : 0;
+      const diaOver = !!lastDiaper && diaMins >= DIAPER_OVERDUE_MIN;
       if (diaEl) {
         diaEl.textContent = lastDiaper ? formatElapsedShort(Math.floor((now - lastDiaper.timestamp) / 1000)) : '기록 없음';
-        diaEl.style.color = '';
+        diaEl.style.color = diaOver ? 'var(--accent-red)' : '';
       }
       if (diaSub) {
         diaSub.textContent = lastDiaper
-          ? `${formatTime(lastDiaper.timestamp)} · ${lastDiaper.detail}`
+          ? `${formatTime(lastDiaper.timestamp)} · ${lastDiaper.detail}${diaOver ? ` · ${DIAPER_OVERDUE_MIN / 60}시간 넘었어요` : ''}`
           : '마지막 기저귀 후 경과';
+        diaSub.classList.toggle('warn', diaOver);
       }
+      if (diaRow) diaRow.classList.toggle('warn', diaOver);
+      const diaPill = document.getElementById('alDiaperPill');
+      if (diaPill) diaPill.classList.toggle('show', diaOver);
 
       const peeCount = logs.filter(l => l.category === 'diaper' && isSameDate(l.timestamp, today) && String(l.detail || '').indexOf('소변') >= 0).length;
       const peeEl = document.getElementById('alPeeCount');
@@ -3098,9 +3217,22 @@
       }
     }
 
+    let alertBadgeRefreshAt = 0;
     function updateAlertLiveInfo() {
       const panel = document.getElementById('tab-alerts');
-      if (panel && panel.classList.contains('active')) fillFeedDiaperRows();
+      if (panel && panel.classList.contains('active')) {
+        fillFeedDiaperRows();
+        // 경과 시간·날짜가 넘어가며 배지가 바뀔 수 있어 주기적으로 다시 계산
+        if (Date.now() - alertBadgeRefreshAt > 20000) {
+          alertBadgeRefreshAt = Date.now();
+          renderCareLists();
+          updateTabBadges();
+          updateAlertNeedMarks();
+        }
+      } else if (Date.now() - alertBadgeRefreshAt > 60000) {
+        alertBadgeRefreshAt = Date.now();
+        updateTabBadges();
+      }
     }
 
     function renderAlertsTab() {
@@ -3132,6 +3264,7 @@
       renderCareLists();
       fillFeedDiaperRows();
       renderAlertLog();
+      updateAlertNeedMarks();
     }
 
     function renderAlertLog() {
@@ -3163,11 +3296,7 @@
     function updateBottleIndicators() {
       const st = bottleWashState();
 
-      const badge = document.getElementById('tabBottleBadge');
-      if (badge) {
-        badge.textContent = String(Math.min(st.count, BOTTLE_TARGET));
-        badge.classList.toggle('show', st.need);
-      }
+      updateTabBadges();
 
       const chip = document.getElementById('standbyBottleChip');
       if (chip) {
@@ -3317,8 +3446,7 @@
           nowLbl.textContent = '출생일 미설정';
           nowLbl.style.color = '';
         } else {
-          const all = GUIDE_VAX.concat(GUIDE_CHECKUP, GUIDE_ADMIN);
-          const pending = all.filter(it => guideStatus(it, age) === 'now' && !isGuideDone(it.id)).length;
+          const pending = guidePendingNow().length;
           nowLbl.textContent = pending ? `지금 ${pending}개` : '지금 챙길 것 없음';
           nowLbl.style.color = pending ? 'var(--accent-amber)' : 'var(--c-green)';
         }
@@ -3330,6 +3458,7 @@
       if (ckEl) ckEl.innerHTML = GUIDE_CHECKUP.map(it => guideRowHtml(it, age)).join('');
       const adEl = document.getElementById('adminList');
       if (adEl) adEl.innerHTML = GUIDE_ADMIN.map(it => guideRowHtml(it, age)).join('');
+      updateTabBadges();
     }
 
     function toggleGuide(id) {

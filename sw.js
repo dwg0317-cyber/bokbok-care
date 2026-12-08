@@ -3,8 +3,10 @@
    v3: 화면 방향(가로/세로) 전환 · 음성 오인식 보정 반영
    v4: 분유 ml 증감 버튼을 -10/-5/-1/+1/+5/+10 6개로 확장
    v5: 알림/확인 탭(젖병·영양제·위생·목욕) + 날씨·미세먼지 카드
-   v6: 가이드 탭(예방접종·건강검진·서산/정부 지원) 추가 */
-const CACHE_NAME = 'bokbok-care-v7';
+   v6: 가이드 탭(예방접종·건강검진·서산/정부 지원) 추가
+   v7: 날씨 카드 미세먼지 최근 값 유지
+   v8: 알림·가이드 탭 빨간 숫자 배지(체크 필요 건수) 추가 */
+const CACHE_NAME = 'bokbok-care-v8';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
