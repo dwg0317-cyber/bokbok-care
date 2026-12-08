@@ -5167,7 +5167,7 @@
     function voiceActionText(actions) {
       const rows = (actions || []).map(a => {
         let label = a.label || a.type;
-        if (a.type === 'diaper' && a.detail) label = a.detail.replace(/\s*기저귀\s*$/, '').trim() || label;
+        if (a.type === 'diaper' && a.detail) label = a.detail.replace(/\s*기저귀\s*/g, ' ').replace(/\s+/g, ' ').trim() || label;
         if (a.type === 'note' && a.text) {
           const t = a.text.length > 20 ? a.text.slice(0, 20) + '…' : a.text;
           label = `메모 “${t}”`;
