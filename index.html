@@ -1246,6 +1246,7 @@
     .care-sub { font-size: 0.78rem; color: var(--text-sub); margin-top: 2px; line-height: 1.4; overflow-wrap: anywhere; }
     .care-sub.warn { color: var(--accent-amber); }
     .care-btn { flex: 0 0 auto; padding: 8px 10px; font-size: 0.8rem; white-space: nowrap; }
+    #tab-alerts .btn-row > button { white-space: normal; line-height: 1.25; padding: 10px 6px; font-size: 0.84rem; }
     html[data-theme="light"] .care-row.done .care-name { color: #1a7f37; }
 
     /* 대기탭: 날씨 · 미세먼지 카드 */
@@ -1698,8 +1699,8 @@
         <div class="bottle-meter"><div class="bottle-meter-fill" id="bottleMeterFill"></div></div>
         <div class="bottle-info" id="bottleInfo">분유 4회마다 세척 알림이 떠요.</div>
         <div class="btn-row">
-          <button class="btn-small btn-primary" id="bottleWashBtn" onclick="completeBottleWash()">🧼 세척 완료 (카운트 0)</button>
-          <button class="btn-small" onclick="undoLastBottleWash()">마지막 세척 취소</button>
+          <button class="btn-small btn-primary" id="bottleWashBtn" onclick="completeBottleWash()">🧼 세척 완료</button>
+          <button class="btn-small" onclick="undoLastBottleWash()">세척 취소</button>
         </div>
         <div class="theme-note">분유 수유 4회마다 알려드려요. 세척 완료는 기록으로 저장돼 부부 기기끼리 함께 맞춰집니다.</div>
       </div>
