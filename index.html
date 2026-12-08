@@ -1163,6 +1163,24 @@
       html[data-orientation="landscape"] #tab-settings.active > .card:nth-child(n + 3) { grid-column: 1 / -1; }
       html[data-orientation="landscape"] .standby-card { height: 100%; }
       html[data-orientation="landscape"] .log-list { max-height: min(52vh, 420px); }
+
+      /* 가이드 3분할: 세그먼트는 위에, 선택한 카테고리 카드만 2열로 */
+      html[data-orientation="landscape"] #tab-guide.active {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+      html[data-orientation="landscape"] .guide-pane.active {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 13px;
+      }
+      html[data-orientation="landscape"] .guide-pane[data-gpane="dog"] > .card:first-child { grid-column: 1 / -1; }
+      /* 통계: 체온 추이 카드를 가로에서 전체 폭으로 */
+      html[data-orientation="landscape"] #tab-stats.active > #weekDiaperStrip,
+      html[data-orientation="landscape"] #tab-stats.active > #tempCard,
+      html[data-orientation="landscape"] #tab-stats.active > #growthCard { grid-column: 1 / -1; }
     }
 
     /* 세로 레이아웃을 강제한 경우: 회전이 막힌 기기에서도 폰 폭으로 가운데 정렬 */
@@ -1331,6 +1349,149 @@
     }
     html[data-theme="light"] .gd-row.now { background: rgba(154, 103, 0, 0.07); }
 
+    /* ============================================================
+       가이드 탭 3분할 (아기 · 엄마아빠 · 다곰이)
+       ============================================================ */
+    .guide-seg {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .guide-seg-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+      padding: 9px 2px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .guide-seg-btn .gseg-ico { font-size: 0.9rem; line-height: 1; }
+    .guide-seg-btn.active {
+      background: rgba(56, 139, 253, 0.22);
+      border-color: var(--accent-blue);
+      color: #79c0ff;
+    }
+    html[data-theme="light"] .guide-seg-btn.active { background: rgba(9, 105, 218, 0.1); color: #0969da; }
+    .guide-pane { display: none; }
+    .guide-pane.active { display: flex; flex-direction: column; gap: 13px; }
+    .gd-sub-head {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+      letter-spacing: -0.01em;
+      margin: 4px 0 -2px;
+    }
+    .gd-sub-head:first-child { margin-top: 0; }
+
+    /* 심장사상충 투약 일지 */
+    .hw-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .hw-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 0.88rem; }
+    .hw-line .hw-k { color: var(--text-sub); font-weight: 700; font-size: 0.78rem; white-space: nowrap; }
+    .hw-line .hw-v { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+    .hw-line.due .hw-v { color: var(--accent-amber); }
+    .hw-line.over .hw-v { color: var(--accent-red); }
+    .hw-line.over { border-top: 1px dashed rgba(248, 81, 73, 0.4); padding-top: 6px; margin-top: 2px; }
+    .hw-actions { display: flex; flex-direction: column; gap: 8px; }
+    .hw-list-title { font-size: 0.8rem; font-weight: 800; color: var(--text-sub); margin: 13px 0 7px; }
+    .hw-list { max-height: 240px; }
+
+    /* 통계: 체온 추이 · 성장 기록 */
+    .temp-sum-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .temp-stat {
+      min-width: 0;
+      padding: 8px 10px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .temp-stat .ts-k { font-size: 0.7rem; font-weight: 700; color: var(--text-sub); }
+    .temp-stat .ts-v { font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 1px; overflow-wrap: anywhere; }
+    .temp-stat .ts-s { font-size: 0.68rem; color: var(--text-sub); font-weight: 700; margin-top: 1px; }
+    .temp-stat.span2 { grid-column: 1 / -1; }
+    .temp-stat.fever { border-color: rgba(248, 81, 73, 0.55); background: rgba(248, 81, 73, 0.1); }
+    .temp-stat.fever .ts-v { color: var(--accent-red); }
+    .temp-stat.cool .ts-v { color: var(--c-green); }
+    .temp-chart {
+      margin-top: 9px;
+      padding: 8px 6px 4px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .temp-chart svg { display: block; width: 100%; height: auto; }
+    .temp-empty { text-align: center; color: var(--text-sub); font-size: 0.84rem; line-height: 1.55; padding: 22px 12px; }
+    .temp-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-top: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .tleg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .tleg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .week-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px 10px;
+      padding: 9px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+    .week-strip b { color: var(--text-main); font-variant-numeric: tabular-nums; }
+
+    .growth-input-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 9px; }
+    .growth-input-row label { display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; font-weight: 700; color: var(--text-sub); min-width: 0; }
+    .growth-now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 9px; }
+    .growth-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .growth-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+    .growth-row .gr-date { color: var(--text-sub); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .growth-row .gr-val { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .growth-delta { font-size: 0.72rem; font-weight: 800; }
+    .growth-delta.up { color: var(--c-green); }
+    html[data-theme="light"] .growth-delta.up { color: #1a7f37; }
+
     /* 대기탭: 날씨 · 미세먼지 카드 */
     .wx-updated { font-size: 0.72rem; font-weight: 700; color: var(--text-sub); text-align: right; }
     .wx-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -1487,6 +1648,7 @@
         <div class="bottle-chip" id="standbyBottleChip">🍼 젖병 0/4</div>
 
         <button class="btn-small" id="btnWakeLock" onclick="toggleWakeLock()">화면 켜짐 유지: 꺼짐</button>
+        <button class="btn-small" id="btnCopyToday" onclick="copyTodaySummary()">📋 오늘 요약 복사</button>
       </div>
 
       <!-- 백색소음기 (Web Audio 합성, 오프라인 동작) -->
@@ -1703,6 +1865,20 @@
           </div>
           <button class="btn-med" style="width:100%;" onclick="recordMed()">투약 기록 저장</button>
         </div>
+
+        <div class="card">
+          <div class="section-title">⚖️ 성장 기록</div>
+          <div class="growth-input-row">
+            <label>몸무게 (kg)
+              <input type="number" id="growthWeightInput" inputmode="decimal" step="0.01" min="0.5" max="30" placeholder="3.42" />
+            </label>
+            <label>키 (cm)
+              <input type="number" id="growthHeightInput" inputmode="decimal" step="0.1" min="20" max="150" placeholder="50.5" />
+            </label>
+          </div>
+          <button class="btn-small btn-primary" style="width:100%;" onclick="recordGrowth()">성장 기록 저장</button>
+          <div class="theme-note" id="growthLastNote">몸무게·키 중 하나만 넣어도 저장돼요.</div>
+        </div>
       </div>
 
       <div class="card">
@@ -1758,6 +1934,22 @@
 
     <!-- 4탭: 통계 -->
     <section id="tab-stats" class="tab-panel">
+      <div class="week-strip" id="weekDiaperStrip">7일 평균 기저귀 -</div>
+
+      <div class="card" id="tempCard">
+        <div class="section-title">
+          <span>🌡️ 최근 7일 체온 추이</span>
+          <span class="bottle-state" id="tempRangeLabel">-</span>
+        </div>
+        <div class="temp-sum-grid" id="tempSumGrid"></div>
+        <div id="tempChartWrap"></div>
+        <div class="temp-legend">
+          <span class="tleg"><span class="tleg-dot" style="background:#58a6ff;"></span>정상</span>
+          <span class="tleg"><span class="tleg-dot" style="background:#f85149;"></span>37.5°C 이상 발열</span>
+          <span class="tleg"><span class="tleg-dot" style="background:#d29922;"></span>37.5°C 기준선</span>
+        </div>
+      </div>
+
       <div class="card">
         <div class="section-title">📊 최근 7일 일별 수유량 (ml)</div>
         <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="avgFeedText">7일 평균: 0 ml / 일</div>
@@ -1768,6 +1960,16 @@
         <div class="section-title">💤 최근 7일 일별 누적 수면 (분)</div>
         <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="avgSleepText">7일 평균: 0분 / 일</div>
         <div class="chart-wrap" id="sleepChart"></div>
+      </div>
+
+      <div class="card" id="growthCard">
+        <div class="section-title">
+          <span>⚖️ 성장 기록 (몸무게 · 키)</span>
+          <span class="bottle-state" id="growthStateLabel">-</span>
+        </div>
+        <div class="growth-now" id="growthNowGrid"></div>
+        <div class="growth-list" id="growthStatsList"></div>
+        <div class="theme-note">기록 탭의 ‘⚖️ 성장 기록’에서 입력하거나, “복복아 몸무게 3.5 키 51”처럼 말해도 저장돼요.</div>
       </div>
     </section>
 
@@ -1829,6 +2031,21 @@
       </div>
 
       <div class="card">
+        <div class="section-title">
+          <span>🐾 다곰이 심장사상충<span class="need-pill" id="hwAlertPill">확인</span></span>
+          <span class="bottle-state" id="hwAlertState">-</span>
+        </div>
+        <div class="care-row" id="hwAlertRow">
+          <span class="care-ico">💊</span>
+          <div class="care-body">
+            <div class="care-name" id="hwAlertName">마지막 투약 기록 없음</div>
+            <div class="care-sub" id="hwAlertSub">30일마다 투약 · 가이드 › 다곰이에서 기록</div>
+          </div>
+          <button class="btn-small care-btn" onclick="openGuideDog()">기록</button>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="section-title"><span>🧼 위생 주기</span></div>
         <div class="care-list" id="hygieneList"></div>
       </div>
@@ -1844,58 +2061,121 @@
       </div>
     </section>
 
-    <!-- 4.5탭: 예방접종 · 정부지원 가이드 -->
+    <!-- 4.5탭: 가이드 (👶 아기 · 👩‍❤️‍👨 엄마·아빠 · 🐾 다곰이) -->
     <section id="tab-guide" class="tab-panel">
-      <div class="card">
-        <div class="section-title">
-          <span>👶 지금 챙길 시기</span>
-          <span class="bottle-state" id="guideNowLabel">-</span>
+      <div class="guide-seg" role="tablist" aria-label="가이드 카테고리">
+        <button class="guide-seg-btn active" role="tab" aria-selected="true" data-gseg="baby" onclick="setGuideSeg('baby')"><span class="gseg-ico">👶</span>아기</button>
+        <button class="guide-seg-btn" role="tab" aria-selected="false" data-gseg="mom" onclick="setGuideSeg('mom')"><span class="gseg-ico">👩‍❤️‍👨</span>엄마·아빠</button>
+        <button class="guide-seg-btn" role="tab" aria-selected="false" data-gseg="dog" onclick="setGuideSeg('dog')"><span class="gseg-ico">🐾</span>다곰이</button>
+      </div>
+
+      <!-- ① 아기 -->
+      <div class="guide-pane active" data-gpane="baby">
+        <div class="card">
+          <div class="section-title">
+            <span>👶 지금 챙길 시기</span>
+            <span class="bottle-state" id="guideNowLabel">-</span>
+          </div>
+          <div class="guide-head" id="guideHead">출생일을 설정하면 시기가 자동으로 계산돼요.</div>
+          <div class="theme-note">체크한 항목은 기록으로 저장돼 부부 계정 기기끼리 함께 맞춰집니다. 시기는 일반적인 권장 일정이며, 실제 접종·검진 일정은 소아과·보건소 안내를 따라 주세요.</div>
         </div>
-        <div class="guide-head" id="guideHead">출생일을 설정하면 시기가 자동으로 계산돼요.</div>
-        <div class="theme-note">체크한 항목은 기록으로 저장돼 부부 계정 기기끼리 함께 맞춰집니다. 시기는 일반적인 권장 일정이며, 실제 접종·검진 일정은 소아과·보건소 안내를 따라 주세요.</div>
-      </div>
 
-      <div class="card">
-        <div class="section-title"><span>💉 국가필수 예방접종</span></div>
-        <div class="gd-group" id="vaxList"></div>
-      </div>
+        <div class="card">
+          <div class="section-title"><span>💉 국가필수 예방접종</span></div>
+          <div class="gd-group" id="vaxList"></div>
+        </div>
 
-      <div class="card">
-        <div class="section-title"><span>🩺 영유아 건강검진</span></div>
-        <div class="gd-group" id="checkupList"></div>
-      </div>
+        <div class="card">
+          <div class="section-title"><span>🩺 영유아 건강검진</span></div>
+          <div class="gd-group" id="checkupList"></div>
+        </div>
 
-      <div class="card">
-        <div class="section-title"><span>🏛️ 서산시 · 정부 지원금 및 행정</span></div>
-        <div class="gd-group" id="adminList"></div>
-      </div>
+        <div class="card">
+          <div class="section-title"><span>🏛️ 서산시 · 정부 지원금 및 행정</span></div>
+          <div class="gd-group" id="adminList"></div>
+        </div>
 
-      <div class="card">
-        <div class="section-title"><span>🏥 병원 퀵 정보</span></div>
-        <div class="care-list">
-          <div class="care-row">
-            <span class="care-ico">🏥</span>
-            <div class="care-body">
-              <div class="care-name">서산 달빛어린이병원 · 유니연합소아청소년과</div>
-              <div class="care-sub">1661-0150 · 야간 진료</div>
+        <div class="card">
+          <div class="section-title"><span>🏥 병원 퀵 정보</span></div>
+          <div class="care-list">
+            <div class="care-row">
+              <span class="care-ico">🏥</span>
+              <div class="care-body">
+                <div class="care-name">서산 달빛어린이병원 · 유니연합소아청소년과</div>
+                <div class="care-sub">1661-0150 · 야간 진료</div>
+              </div>
+              <a class="gd-call" href="tel:16610150">전화</a>
             </div>
-            <a class="gd-call" href="tel:16610150">전화</a>
-          </div>
-          <div class="care-row">
-            <span class="care-ico">🌙</span>
-            <div class="care-body">
-              <div class="care-name">서산의료원 영유아 야간진료</div>
-              <div class="care-sub">19:00~01:00 · 방문 전 전화 확인</div>
+            <div class="care-row">
+              <span class="care-ico">🌙</span>
+              <div class="care-body">
+                <div class="care-name">서산의료원 영유아 야간진료</div>
+                <div class="care-sub">19:00~01:00 · 방문 전 전화 확인</div>
+              </div>
+            </div>
+            <div class="care-row">
+              <span class="care-ico">🚑</span>
+              <div class="care-body">
+                <div class="care-name">순천향대 천안병원 (중증 소아응급)</div>
+                <div class="care-sub">041-570-3911</div>
+              </div>
+              <a class="gd-call" href="tel:0415703911">전화</a>
             </div>
           </div>
-          <div class="care-row">
-            <span class="care-ico">🚑</span>
-            <div class="care-body">
-              <div class="care-name">순천향대 천안병원 (중증 소아응급)</div>
-              <div class="care-sub">041-570-3911</div>
-            </div>
-            <a class="gd-call" href="tel:0415703911">전화</a>
+        </div>
+      </div>
+
+      <!-- ② 엄마·아빠 -->
+      <div class="guide-pane" data-gpane="mom">
+        <div class="card">
+          <div class="section-title">
+            <span>🤱 산모 회복 · 체크리스트</span>
+            <span class="bottle-state" id="momRecLabel">0/9</span>
           </div>
+          <div class="gd-group" id="momRecList"></div>
+          <div class="theme-note">체크는 기록으로 저장돼 부부 기기끼리 함께 맞춰집니다. 출산 직후 2주는 산모가 직접 몸 상태를 확인하고, 기록해 두면 산부인과 진료 때 도움이 돼요.</div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>🏛️ 행정 · 휴가 (엄마·아빠 공통)</span>
+            <span class="bottle-state" id="momAdminLabel">0/3</span>
+          </div>
+          <div class="gd-group" id="momAdminList"></div>
+          <div class="theme-note">아기 가이드의 같은 항목과 체크가 함께 맞춰집니다. 금액·기한은 신청 전에 서산시 보건소(041-661-6542)·회사 인사팀에 한 번 더 확인해 주세요.</div>
+        </div>
+      </div>
+
+      <!-- ③ 다곰이 -->
+      <div class="guide-pane" data-gpane="dog">
+        <div class="card">
+          <div class="section-title">
+            <span>💊 심장사상충약 매월 투약 일지</span>
+            <span class="need-pill" id="hwNeedPill">확인</span>
+          </div>
+          <div class="hw-summary" id="hwSummary"></div>
+          <div class="hw-actions">
+            <input type="text" id="hwMedInput" placeholder="약 이름·메모 (선택) 예) 넥스가드 스펙트럼" maxlength="40" />
+            <button class="btn-small btn-primary" style="width:100%;" onclick="logHeartworm()">💊 오늘 투약 완료</button>
+          </div>
+          <div class="theme-note">한 번 기록해 두면 30일 뒤를 다음 예정일로 계산해요. 기록은 부부 기기끼리 동기화되고, 30일이 지나면 알림 탭 배지에 ‘확인’으로 합산돼요.</div>
+          <div class="hw-list-title">최근 투약 기록</div>
+          <div class="log-list hw-list" id="hwList"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>🩺 정기 접종 · 산책 케어</span></div>
+          <div class="care-list" id="dogCareList"></div>
+          <div class="theme-note">‘완료’를 누르면 마지막 날짜가 기록돼요. 접종은 동물병원 접종 기록을 확인해 주세요.</div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>👶 다곰이 × 신생아 합사 준비</span>
+            <span class="bottle-state" id="dogNewbornLabel">0/4</span>
+          </div>
+          <div class="gd-group" id="dogNewbornList"></div>
+          <div class="theme-note">한 번에 모두 바꾸지 말고 한 가지씩 늘려 가면 다곰이가 덜 불안해해요.</div>
         </div>
       </div>
     </section>
@@ -2374,6 +2654,10 @@
           </div>
         `;
       }).join('');
+
+      renderWeekDiaperStrip();
+      renderTempStats();
+      renderGrowthStats();
     }
 
     function updateSyncBadge(mode, text) {
@@ -3015,6 +3299,8 @@
       HYGIENE_ITEMS.forEach(it => {
         if (hygieneDue(it)) items.push({ key: 'hygiene:' + it.key, label: `${it.key} 주기 도래` });
       });
+      const hw = heartwormState();
+      if (hw.due) items.push({ key: 'hw', label: `다곰이 심장사상충 ${hw.elapsed}일 경과` });
       return items;
     }
 
@@ -3058,6 +3344,7 @@
       setPill('suppNeedPill', list.some(it => it.key.indexOf('supp:') === 0));
       setPill('alFeedPill', keys.has('feed'));
       setPill('alDiaperPill', keys.has('diaper'));
+      setPill('hwAlertPill', keys.has('hw'));
     }
 
     function formatDayMonth(ts) {
@@ -3265,6 +3552,7 @@
 
       renderCareLists();
       fillFeedDiaperRows();
+      renderHeartwormAlert();
       renderAlertLog();
       updateAlertNeedMarks();
     }
@@ -3460,6 +3748,10 @@
       if (ckEl) ckEl.innerHTML = GUIDE_CHECKUP.map(it => guideRowHtml(it, age)).join('');
       const adEl = document.getElementById('adminList');
       if (adEl) adEl.innerHTML = GUIDE_ADMIN.map(it => guideRowHtml(it, age)).join('');
+
+      applyGuideSeg();
+      renderMomGuides();
+      renderDogGuides();
       updateTabBadges();
     }
 
@@ -3467,6 +3759,600 @@
       const ex = logs.find(l => l.category === 'check' && String(l.detail) === id);
       if (ex) deleteLog(ex.id);
       else addLog('check', id, 0, 0, '');
+    }
+
+    /* ==================================================================
+       가이드 3분할 — 👶 아기 · 👩‍❤️‍👨 엄마·아빠 · 🐾 다곰이
+       (모든 체크는 baby_logs category 'check' → 부부 기기끼리 동기화)
+       ================================================================== */
+    let guideSeg = 'baby';
+
+    function setGuideSeg(seg) {
+      guideSeg = (seg === 'mom' || seg === 'dog') ? seg : 'baby';
+      applyGuideSeg();
+      if (guideSeg === 'mom') renderMomGuides();
+      if (guideSeg === 'dog') renderDogGuides();
+      updateTabBadges();
+    }
+
+    function applyGuideSeg() {
+      document.querySelectorAll('#tab-guide .guide-seg-btn').forEach(b => {
+        const on = b.getAttribute('data-gseg') === guideSeg;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('#tab-guide .guide-pane').forEach(p => {
+        const on = p.getAttribute('data-gpane') === guideSeg;
+        p.classList.toggle('active', on);
+        if (on) p.removeAttribute('aria-hidden');
+        else p.setAttribute('aria-hidden', 'true');
+      });
+    }
+
+    function openGuideDog() {
+      setGuideSeg('dog');
+      switchTab('tab-guide', document.getElementById('tabGuideBtn'));
+    }
+
+    /* 공용 체크 한 줄 (엄마·아빠 · 다곰이 체크리스트) */
+    function checkRowHtml(id, title, note, opts) {
+      const done = isGuideDone(id);
+      const now = !!(opts && opts.now) && !done;
+      return `
+        <div class="gd-row${done ? ' done' : ''}${now ? ' now' : ''}">
+          <button class="gd-check" onclick="toggleGuide('${id}')" role="checkbox" aria-checked="${done}" aria-label="${escapeHtml(title)}">✓</button>
+          <div class="gd-body">
+            <div class="gd-title">${escapeHtml(title)}${now ? '<span class="gd-badge">지금</span>' : ''}</div>
+            ${note ? `<div class="gd-note">${escapeHtml(note)}</div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    /* 아기 가이드에 있는 같은 항목의 ‘지금’ 표시를 엄마·아빠 탭에서도 공유 */
+    function guideItemNow(id) {
+      const age = babyAgeDays();
+      if (age == null) return false;
+      const it = GUIDE_VAX.concat(GUIDE_CHECKUP, GUIDE_ADMIN).find(x => x.id === id);
+      return !!it && guideStatus(it, age) === 'now' && !isGuideDone(id);
+    }
+
+    const MOM_RECOVER_GROUPS = [
+      {
+        head: '출산 직후 ~ 2주',
+        items: [
+          { id: 'mom-rec-oro', title: '오로 상태 확인', note: '색·양·냄새가 갑자기 진해지거나 나빠지면 병원에 연락' },
+          { id: 'mom-rec-fever', title: '고열 체크 (38°C 이상)', note: '38°C 이상 열이 나면 바로 산부인과·응급실' },
+          { id: 'mom-rec-breast', title: '유방 울혈 · 유선염 증상 확인', note: '한쪽 가슴 통증·붉음·열감, 몸살 기운' },
+          { id: 'mom-rec-wound', title: '회음부 · 제왕절개 부위 관리', note: '상처 청결·건조 유지, 벌어짐·고름 확인' }
+        ]
+      },
+      {
+        head: '출산 후 1~3개월',
+        items: [
+          { id: 'mom-rec-supp', title: '철분제 · 칼슘 · 비타민D 꾸준히 복용', note: '모유수유 중이면 철분·칼슘 보충이 특히 중요' },
+          { id: 'mom-rec-water', title: '충분한 수분 섭취', note: '하루 1.5~2L · 수유할 때마다 물 한 컵' }
+        ]
+      },
+      {
+        head: '출산 후 4~6주',
+        items: [
+          { id: 'mom-rec-checkup', title: '산부인과 산후 정기검진', note: '자궁 회복·빈혈 확인' }
+        ]
+      },
+      {
+        head: '마음 · 수면',
+        items: [
+          { id: 'mom-rec-sleep', title: '부부 교대 수면 타임 정하기', note: '예) 엄마 21~3시, 아빠 3~9시' },
+          { id: 'mom-rec-mind', title: '산후 우울감 체크', note: '2주 넘게 슬픔·불안·불면이 이어지면 바로 도움 요청 (정신건강상담 1577-0199)' }
+        ]
+      }
+    ];
+
+    const MOM_ADMIN = [
+      { id: 'adm-postcare', title: '서산시 산후조리비 신청', note: '관내 100만 원 · 관외 40만 원 · 서산시 보건소 (출산 후 60일 이내 권장)' },
+      { id: 'adm-leave', title: '배우자 출산휴가 20일 (유급) 신청', note: '출산일부터 90일 이내 사용 · 회사 인사팀에 신청' },
+      { id: 'adm-parental', title: '육아휴직 · 부모함께육아휴직제 신청', note: '첫 6개월 월 상한 450만 원 · 회사·고용보험(근로복지공단) 확인' }
+    ];
+
+    const DOG_CARE = [
+      { id: 'dogvac-dhppl', emoji: '💉', title: '종합백신 (DHPPL) 추가접종', hint: '연 1회' },
+      { id: 'dogvac-corona', emoji: '💉', title: '코로나 장염 백신', hint: '연 1회' },
+      { id: 'dogvac-kennel', emoji: '💉', title: '켄넬코프', hint: '연 1회' },
+      { id: 'dogvac-rabies', emoji: '💉', title: '광견병', hint: '연 1회' },
+      { id: 'dogvac-parasite', emoji: '🐛', title: '외부기생충 (진드기·벼룩) 예방', hint: '월 1회' },
+      { id: 'dogcare-walk', emoji: '🐕', title: '산책 후 발·배 씻기', hint: '산책 후' }
+    ];
+
+    const DOG_NEWBORN = [
+      { id: 'dog-nb-scent', title: '아기 냄새 밴 손수건·배넷저고리 먼저 맡게 하기', note: '퇴원 전 병원에서 아기 냄새가 밴 천을 집에 먼저 가져와 다곰이에게 보여 주세요' },
+      { id: 'dog-nb-bed', title: '아기 침대 · 범퍼매트 출입 금지 경계 훈련', note: '들어가면 “안 돼”와 함께 조용히 내려 주고, 나오면 칭찬' },
+      { id: 'dog-nb-first', title: '첫 대면에 차분할 때 짧은 간식으로 긍정 경험', note: '아기를 안고 있을 때 다곰이가 차분하면 바로 칭찬·간식' },
+      { id: 'dog-nb-rest', title: '다곰이만의 조용한 휴식 공간 확보', note: '하우스·방석을 아기 동선과 떨어뜨려 두고, 그 안에서는 방해하지 않기' }
+    ];
+
+    function renderMomGuides() {
+      const recEl = document.getElementById('momRecList');
+      if (recEl) {
+        const all = MOM_RECOVER_GROUPS.reduce((a, g) => a.concat(g.items), []);
+        const doneCount = all.filter(it => isGuideDone(it.id)).length;
+        const lbl = document.getElementById('momRecLabel');
+        if (lbl) {
+          lbl.textContent = `${doneCount}/${all.length}`;
+          lbl.style.color = doneCount === all.length ? 'var(--c-green)' : '';
+        }
+        recEl.innerHTML = MOM_RECOVER_GROUPS.map(g =>
+          `<div class="gd-sub-head">${escapeHtml(g.head)}</div>` +
+          g.items.map(it => checkRowHtml(it.id, it.title, it.note)).join('')
+        ).join('');
+      }
+
+      const admEl = document.getElementById('momAdminList');
+      if (admEl) {
+        const doneCount = MOM_ADMIN.filter(it => isGuideDone(it.id)).length;
+        const lbl = document.getElementById('momAdminLabel');
+        if (lbl) {
+          lbl.textContent = `${doneCount}/${MOM_ADMIN.length}`;
+          lbl.style.color = doneCount === MOM_ADMIN.length ? 'var(--c-green)' : '';
+        }
+        admEl.innerHTML = MOM_ADMIN.map(it => checkRowHtml(it.id, it.title, it.note, { now: guideItemNow(it.id) })).join('');
+      }
+    }
+
+    function dogCareLastLog(id) {
+      let last = null;
+      logs.forEach(l => {
+        if (l.category !== 'check' || String(l.detail) !== id) return;
+        if (!last || l.timestamp > last.timestamp) last = l;
+      });
+      return last;
+    }
+
+    function dogCareRowHtml(item) {
+      const last = dogCareLastLog(item.id);
+      const doneToday = !!last && isSameDate(last.timestamp, getLocalDateStr());
+      const sub = !last
+        ? `기록 없음 · ${item.hint}`
+        : (doneToday
+          ? `오늘 완료 ${formatTime(last.timestamp)} · ${item.hint}`
+          : `마지막 ${getLocalDateStr(last.timestamp)} · ${item.hint}`);
+      return `
+        <div class="care-row${doneToday ? ' done' : ''}">
+          <span class="care-ico">${item.emoji}</span>
+          <div class="care-body">
+            <div class="care-name">${escapeHtml(item.title)}</div>
+            <div class="care-sub">${escapeHtml(sub)}</div>
+          </div>
+          <button class="btn-small care-btn" onclick="toggleDogCare('${item.id}')">${doneToday ? '취소' : '완료'}</button>
+        </div>`;
+    }
+
+    function toggleDogCare(id) {
+      const last = dogCareLastLog(id);
+      if (last && isSameDate(last.timestamp, getLocalDateStr())) {
+        deleteLog(last.id);
+        return;
+      }
+      addLog('check', id, 0, 0, '', null, Date.now());
+      const item = DOG_CARE.find(x => x.id === id);
+      toast(`✅ ${item ? item.title : '케어'} 완료로 기록했어요`, 'ok', 2800);
+    }
+
+    function renderDogGuides() {
+      renderHeartworm();
+
+      const careEl = document.getElementById('dogCareList');
+      if (careEl) careEl.innerHTML = DOG_CARE.map(dogCareRowHtml).join('');
+
+      const nbEl = document.getElementById('dogNewbornList');
+      if (nbEl) {
+        const doneCount = DOG_NEWBORN.filter(it => isGuideDone(it.id)).length;
+        const lbl = document.getElementById('dogNewbornLabel');
+        if (lbl) {
+          lbl.textContent = `${doneCount}/${DOG_NEWBORN.length}`;
+          lbl.style.color = doneCount === DOG_NEWBORN.length ? 'var(--c-green)' : '';
+        }
+        nbEl.innerHTML = DOG_NEWBORN.map(it => checkRowHtml(it.id, it.title, it.note)).join('');
+      }
+    }
+
+    /* --- 심장사상충 투약 일지 (baby_logs category 'check', detail 'hw:…') --- */
+    const HW_PREFIX = 'hw:';
+    const HW_CYCLE_DAYS = 30;
+
+    function heartwormLogs() {
+      return logs
+        .filter(l => l.category === 'check' && String(l.detail || '').indexOf(HW_PREFIX) === 0)
+        .slice()
+        .sort((a, b) => b.timestamp - a.timestamp);
+    }
+
+    function heartwormState() {
+      const list = heartwormLogs();
+      const last = list[0] || null;
+      if (!last) return { list, last: null, elapsed: null, nextTs: null, dday: null, due: false };
+      const elapsed = daysSince(last.timestamp);
+      const nextTs = last.timestamp + HW_CYCLE_DAYS * 86400000;
+      return { list, last, elapsed, nextTs, dday: HW_CYCLE_DAYS - elapsed, due: elapsed >= HW_CYCLE_DAYS };
+    }
+
+    function logHeartworm() {
+      const inp = document.getElementById('hwMedInput');
+      const name = (inp && inp.value.trim()) ? inp.value.trim() : '';
+      addLog('check', HW_PREFIX + Date.now().toString(36), 0, 0, name, null, Date.now());
+      if (inp) inp.value = '';
+      toast(name ? `💊 심장사상충 투약 기록 · ${name}` : '💊 심장사상충 투약 완료로 기록했어요', 'ok', 3200);
+    }
+
+    function deleteHeartwormLog(id) {
+      if (!confirm('이 투약 기록을 삭제할까요?')) return;
+      deleteLog(id);
+    }
+
+    function renderHeartworm() {
+      const st = heartwormState();
+      const sum = document.getElementById('hwSummary');
+      const pill = document.getElementById('hwNeedPill');
+      if (pill) pill.classList.toggle('show', st.due);
+
+      if (sum) {
+        if (!st.last) {
+          sum.innerHTML = `
+            <div class="hw-line"><span class="hw-k">마지막 투약</span><span class="hw-v">기록 없음</span></div>
+            <div class="hw-line"><span class="hw-k">다음 예정</span><span class="hw-v">첫 기록 후 30일</span></div>`;
+        } else {
+          const lastStr = getLocalDateStr(st.last.timestamp);
+          const nextStr = getLocalDateStr(st.nextTs);
+          const ddayText = st.dday > 0 ? `D-${st.dday}` : (st.dday === 0 ? 'D-0 · 오늘' : `${-st.dday}일 지남`);
+          sum.innerHTML = `
+            <div class="hw-line"><span class="hw-k">마지막 투약</span><span class="hw-v">${lastStr} ${formatTime(st.last.timestamp)}${st.last.memo ? ' · ' + escapeHtml(st.last.memo) : ''}</span></div>
+            <div class="hw-line${st.due ? ' over' : ''}"><span class="hw-k">다음 예정</span><span class="hw-v">${nextStr} (${ddayText})</span></div>
+            ${st.due ? '<div class="hw-line over"><span class="hw-k">알림</span><span class="hw-v">30일이 지났어요 · 오늘 투약하세요</span></div>' : ''}`;
+        }
+      }
+
+      const listEl = document.getElementById('hwList');
+      if (listEl) {
+        if (st.list.length === 0) {
+          listEl.innerHTML = `<div style="text-align:center; color:var(--text-sub); padding:16px; font-size:0.84rem;">아직 투약 기록이 없어요. 오늘 투약을 기록하면 30일 뒤를 알려드려요.</div>`;
+        } else {
+          listEl.innerHTML = st.list.slice(0, 10).map(l => `
+            <div class="log-item">
+              <div class="log-main">
+                <div class="log-top">
+                  <span style="color:var(--text-sub); font-variant-numeric:tabular-nums;">${getLocalDateStr(l.timestamp)} ${formatTime(l.timestamp)}</span>
+                  <span class="badge badge-med">심장사상충</span>
+                  <strong>${escapeHtml(l.memo || '투약 완료')}</strong>
+                </div>
+              </div>
+              <button class="btn-del" onclick="deleteHeartwormLog('${l.id}')">삭제</button>
+            </div>`).join('');
+        }
+      }
+    }
+
+    function renderHeartwormAlert() {
+      const st = heartwormState();
+      const nameEl = document.getElementById('hwAlertName');
+      if (!nameEl) return;
+      const subEl = document.getElementById('hwAlertSub');
+      const stateEl = document.getElementById('hwAlertState');
+      const row = document.getElementById('hwAlertRow');
+      if (!st.last) {
+        nameEl.textContent = '마지막 투약 기록 없음';
+        if (subEl) subEl.textContent = '30일마다 투약 · 가이드 › 다곰이에서 기록';
+        if (stateEl) { stateEl.textContent = '-'; stateEl.style.color = ''; }
+      } else {
+        nameEl.textContent = `마지막 투약 ${getLocalDateStr(st.last.timestamp)}${st.last.memo ? ' · ' + st.last.memo : ''}`;
+        if (subEl) {
+          subEl.textContent = st.due
+            ? `${st.elapsed}일 지남 · 오늘 투약하고 ‘오늘 투약 완료’를 눌러 주세요`
+            : `다음 예정 ${getLocalDateStr(st.nextTs)} (D-${st.dday})`;
+        }
+        if (stateEl) {
+          stateEl.textContent = st.due ? '확인' : `D-${st.dday}`;
+          stateEl.style.color = st.due ? 'var(--accent-red)' : '';
+        }
+      }
+      if (row) row.classList.toggle('need', st.due);
+    }
+
+    /* ==================================================================
+       성장 기록 (몸무게·키) — baby_logs category 'growth'
+       숫자는 detail 텍스트에 담아 동기화한다. 예) "몸무게 3.42kg · 키 50.5cm"
+       ================================================================== */
+    function growthLogs() {
+      return logs
+        .filter(l => l.category === 'growth')
+        .slice()
+        .sort((a, b) => b.timestamp - a.timestamp);
+    }
+
+    function parseGrowth(detail) {
+      const s = String(detail || '');
+      const w = s.match(/몸무게\s*([0-9]+(?:\.[0-9]+)?)\s*kg/);
+      const h = s.match(/키\s*([0-9]+(?:\.[0-9]+)?)\s*cm/);
+      return {
+        weight: w ? Number(w[1]) : null,
+        height: h ? Number(h[1]) : null
+      };
+    }
+
+    function saveGrowth(w, h, opts) {
+      const silent = !!(opts && opts.silent);
+      let ww = (w == null || !Number.isFinite(Number(w))) ? null : Number(w);
+      let hh = (h == null || !Number.isFinite(Number(h))) ? null : Number(h);
+      if (ww == null && hh == null) {
+        toast('몸무게나 키 중 하나를 입력해 주세요.', 'warn');
+        return false;
+      }
+      if (ww != null && (ww < 0.5 || ww > 30)) { toast('몸무게는 0.5~30kg 사이로 입력해 주세요.', 'warn'); return false; }
+      if (hh != null && (hh < 20 || hh > 150)) { toast('키는 20~150cm 사이로 입력해 주세요.', 'warn'); return false; }
+      ww = ww == null ? null : Number(ww.toFixed(2));
+      hh = hh == null ? null : Number(hh.toFixed(1));
+      const parts = [];
+      if (ww != null) parts.push(`몸무게 ${ww}kg`);
+      if (hh != null) parts.push(`키 ${hh}cm`);
+      addLog('growth', parts.join(' · '), 0, 0, '', null, Date.now());
+      if (!silent) toast(`⚖️ 성장 기록 저장 · ${parts.join(' · ')}`, 'ok', 3000);
+      return true;
+    }
+
+    function recordGrowth() {
+      const wEl = document.getElementById('growthWeightInput');
+      const hEl = document.getElementById('growthHeightInput');
+      const w = wEl && wEl.value.trim() !== '' ? parseFloat(wEl.value) : null;
+      const h = hEl && hEl.value.trim() !== '' ? parseFloat(hEl.value) : null;
+      if (saveGrowth(w, h)) {
+        if (wEl) wEl.value = '';
+        if (hEl) hEl.value = '';
+      }
+    }
+
+    function renderGrowthStats() {
+      const list = growthLogs();
+      const parsed = list.map(l => Object.assign({ id: l.id, ts: l.timestamp }, parseGrowth(l.detail)));
+      const nowEl = document.getElementById('growthNowGrid');
+      const listEl = document.getElementById('growthStatsList');
+      const lbl = document.getElementById('growthStateLabel');
+      const noteEl = document.getElementById('growthLastNote');
+
+      if (noteEl) {
+        noteEl.textContent = parsed.length
+          ? `마지막 기록 ${getLocalDateStr(parsed[0].ts)} · ${[parsed[0].weight != null ? parsed[0].weight + 'kg' : '', parsed[0].height != null ? parsed[0].height + 'cm' : ''].filter(Boolean).join(' · ')}`
+          : '몸무게·키 중 하나만 넣어도 저장돼요.';
+      }
+      if (!nowEl || !listEl) return;
+
+      if (!parsed.length) {
+        if (lbl) { lbl.textContent = '기록 없음'; lbl.style.color = ''; }
+        nowEl.innerHTML = '';
+        listEl.innerHTML = `<div style="text-align:center; color:var(--text-sub); padding:14px; font-size:0.84rem;">기록이 쌓이면 몸무게·키 변화를 보여드려요.</div>`;
+        return;
+      }
+
+      const wRecs = parsed.filter(p => p.weight != null);
+      const hRecs = parsed.filter(p => p.height != null);
+      const dW = wRecs.length > 1 ? Number((wRecs[0].weight - wRecs[1].weight).toFixed(2)) : null;
+      const dH = hRecs.length > 1 ? Number((hRecs[0].height - hRecs[1].height).toFixed(1)) : null;
+      const dText = (v, unit) => (v == null ? '' : `<span class="growth-delta${v > 0 ? ' up' : ''}">${v > 0 ? '+' : ''}${v}${unit}</span>`);
+
+      if (lbl) { lbl.textContent = `${parsed.length}건`; lbl.style.color = ''; }
+      nowEl.innerHTML = `
+        <div class="temp-stat">
+          <div class="ts-k">최근 몸무게</div>
+          <div class="ts-v">${wRecs.length ? wRecs[0].weight + ' kg' : '-'}</div>
+          <div class="ts-s">${wRecs.length ? `${formatDayMonth(wRecs[0].ts)} ${dText(dW, 'kg')}` : '기록 없음'}</div>
+        </div>
+        <div class="temp-stat">
+          <div class="ts-k">최근 키</div>
+          <div class="ts-v">${hRecs.length ? hRecs[0].height + ' cm' : '-'}</div>
+          <div class="ts-s">${hRecs.length ? `${formatDayMonth(hRecs[0].ts)} ${dText(dH, 'cm')}` : '기록 없음'}</div>
+        </div>`;
+
+      listEl.innerHTML = parsed.slice(0, 8).map(p => `
+        <div class="growth-row">
+          <span class="gr-date">${getLocalDateStr(p.ts)}</span>
+          <span class="gr-val">${[p.weight != null ? p.weight + ' kg' : '', p.height != null ? p.height + ' cm' : ''].filter(Boolean).join(' · ')}</span>
+          <button class="btn-del" onclick="deleteLog('${p.id}')">삭제</button>
+        </div>`).join('');
+    }
+
+    /* ==================================================================
+       통계 탭 — 최근 7일 체온 추이 · 기저귀 7일 평균
+       ================================================================== */
+    function tempWindowData() {
+      const dayList = [];
+      for (let i = 6; i >= 0; i--) dayList.push(getLocalDateStr(Date.now() - i * 86400000));
+      const recs = logs
+        .filter(l => l.category === 'temp' && l.tempVal != null && Number.isFinite(Number(l.tempVal)))
+        .map(l => ({ ts: l.timestamp, t: Number(l.tempVal) }))
+        .filter(r => dayList.indexOf(getLocalDateStr(r.ts)) >= 0)
+        .sort((a, b) => a.ts - b.ts);
+      return { dayList, recs };
+    }
+
+    function tempChartSvg(dayList, recs) {
+      const W = 320, H = 150;
+      const padL = 28, padR = 12, padT = 14, padB = 26;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      const temps = recs.map(r => r.t);
+      const dLo = Math.min(36.0, Math.floor((Math.min(...temps) - 0.3) * 2) / 2);
+      const dHi = Math.max(38.0, Math.ceil((Math.max(...temps) + 0.3) * 2) / 2);
+      const yOf = t => padT + (dHi - t) / (dHi - dLo) * ph;
+      const xOf = ts => {
+        const i = dayList.indexOf(getLocalDateStr(ts));
+        const d = new Date(ts);
+        const frac = (d.getHours() * 60 + d.getMinutes()) / 1440;
+        return padL + ((Math.max(0, i) + frac) / 7) * pw;
+      };
+      const parts = [];
+
+      for (let t = Math.ceil(dLo * 2) / 2; t <= dHi + 0.001; t += 0.5) {
+        const y = yOf(t);
+        const whole = Math.abs(t - Math.round(t)) < 0.001;
+        parts.push(`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" style="stroke:var(--border);stroke-width:${whole ? 0.7 : 0.4}" opacity="${whole ? 0.85 : 0.4}"/>`);
+        if (whole) parts.push(`<text x="${padL - 4}" y="${(y + 3).toFixed(1)}" text-anchor="end" style="fill:var(--text-sub);font-size:9px;font-weight:700">${t.toFixed(0)}</text>`);
+      }
+
+      dayList.forEach((ds, i) => {
+        const x = padL + (i / 7) * pw;
+        parts.push(`<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + ph}" style="stroke:var(--border);stroke-width:0.4" opacity="0.35"/>`);
+        const cx = padL + ((i + 0.5) / 7) * pw;
+        parts.push(`<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" style="fill:var(--text-sub);font-size:9px;font-weight:700">${Number(ds.slice(5, 7))}/${Number(ds.slice(8, 10))}</text>`);
+      });
+
+      if (37.5 >= dLo && 37.5 <= dHi) {
+        const y = yOf(37.5).toFixed(1);
+        parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" style="stroke:#d29922;stroke-width:1" stroke-dasharray="4 3" opacity="0.9"/>`);
+        parts.push(`<text x="${W - padR}" y="${(yOf(37.5) - 3).toFixed(1)}" text-anchor="end" style="fill:#d29922;font-size:8.5px;font-weight:800">37.5</text>`);
+      }
+
+      if (recs.length > 1) {
+        const pts = recs.map(r => `${xOf(r.ts).toFixed(1)},${yOf(r.t).toFixed(1)}`).join(' ');
+        parts.push(`<polyline points="${pts}" style="fill:none;stroke:var(--accent-blue);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round" opacity="0.8"/>`);
+      }
+
+      recs.forEach(r => {
+        const x = xOf(r.ts), y = yOf(r.t);
+        const fever = r.t >= 37.5;
+        parts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${fever ? 3.4 : 2.8}" style="fill:${fever ? '#f85149' : '#58a6ff'};stroke:var(--bg-main);stroke-width:1"/>`);
+        if (fever) parts.push(`<text x="${x.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" style="fill:#f85149;font-size:8.5px;font-weight:800">${r.t.toFixed(1)}</text>`);
+      });
+
+      return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 7일 체온 추이 그래프">${parts.join('')}</svg>`;
+    }
+
+    function renderTempStats() {
+      const { dayList, recs } = tempWindowData();
+      const lbl = document.getElementById('tempRangeLabel');
+      if (lbl) lbl.textContent = `${Number(dayList[0].slice(5, 7))}/${Number(dayList[0].slice(8, 10))} ~ ${Number(dayList[6].slice(5, 7))}/${Number(dayList[6].slice(8, 10))}`;
+      const sumEl = document.getElementById('tempSumGrid');
+      const wrap = document.getElementById('tempChartWrap');
+      if (!sumEl || !wrap) return;
+
+      if (!recs.length) {
+        const lastAny = logs
+          .filter(l => l.category === 'temp' && l.tempVal != null && Number.isFinite(Number(l.tempVal)))
+          .sort((a, b) => b.timestamp - a.timestamp)[0] || null;
+        sumEl.innerHTML = '';
+        wrap.innerHTML = `<div class="temp-chart"><div class="temp-empty">체온 기록이 쌓이면 추이를 보여드려요.<br>기록 탭의 🌡️ 체온 기록에서 저장해 보세요.${lastAny ? `<br><span style="font-size:0.78rem;">최근 체온 ${Number(lastAny.tempVal).toFixed(1)}°C · ${getLocalDateStr(lastAny.timestamp)}</span>` : ''}</div></div>`;
+        return;
+      }
+
+      const last = recs[recs.length - 1];
+      const hi = Math.max(...recs.map(r => r.t));
+      const lo = Math.min(...recs.map(r => r.t));
+      const avg = recs.reduce((a, r) => a + r.t, 0) / recs.length;
+      const fever = recs.filter(r => r.t >= 37.5).length;
+
+      sumEl.innerHTML = `
+        <div class="temp-stat">
+          <div class="ts-k">최근 체온</div>
+          <div class="ts-v" style="color:${last.t >= 37.5 ? 'var(--accent-red)' : 'var(--c-temp)'};">${last.t.toFixed(1)}°C</div>
+          <div class="ts-s">${formatDayMonth(last.ts)} ${formatTime(last.ts)}</div>
+        </div>
+        <div class="temp-stat ${fever ? 'fever' : 'cool'}">
+          <div class="ts-k">37.5°C 이상 발열</div>
+          <div class="ts-v">${fever}건</div>
+          <div class="ts-s">${fever ? '발열 기록 있음' : '발열 기록 없음'}</div>
+        </div>
+        <div class="temp-stat">
+          <div class="ts-k">7일 최고</div>
+          <div class="ts-v" style="color:${hi >= 37.5 ? 'var(--accent-red)' : ''};">${hi.toFixed(1)}°C</div>
+        </div>
+        <div class="temp-stat">
+          <div class="ts-k">7일 최저</div>
+          <div class="ts-v">${lo.toFixed(1)}°C</div>
+        </div>
+        <div class="temp-stat span2">
+          <div class="ts-k">7일 평균 (${recs.length}회 측정)</div>
+          <div class="ts-v">${avg.toFixed(2)}°C</div>
+        </div>`;
+      wrap.innerHTML = `<div class="temp-chart">${tempChartSvg(dayList, recs)}</div>`;
+    }
+
+    function renderWeekDiaperStrip() {
+      const el = document.getElementById('weekDiaperStrip');
+      if (!el) return;
+      const dayList = [];
+      for (let i = 6; i >= 0; i--) dayList.push(getLocalDateStr(Date.now() - i * 86400000));
+      let pee = 0, poop = 0;
+      logs.forEach(l => {
+        if (l.category !== 'diaper') return;
+        if (dayList.indexOf(getLocalDateStr(l.timestamp)) === -1) return;
+        const d = String(l.detail || '');
+        if (d.indexOf('소변') >= 0) pee++;
+        if (d.indexOf('대변') >= 0) poop++;
+      });
+      const total = pee + poop;
+      el.innerHTML = `7일 평균 기저귀 <b>${(total / 7).toFixed(1)}회</b>/일 · 소변 <b>${(pee / 7).toFixed(1)}</b> / 대변 <b>${(poop / 7).toFixed(1)}</b>`;
+    }
+
+    /* ==================================================================
+       오늘 요약 복사 (대기 탭 버튼)
+       ================================================================== */
+    function todaySummaryText() {
+      const today = getLocalDateStr();
+      const dayLogs = logs.filter(l => isSameDate(l.timestamp, today)).slice().sort((a, b) => a.timestamp - b.timestamp);
+      let ml = 0, feedCount = 0, breastCount = 0, pee = 0, poop = 0, sleepMin = 0;
+      dayLogs.forEach(l => {
+        if (l.category === 'feed') { ml += (l.ml || 0); feedCount++; }
+        else if (l.category === 'breast') breastCount++;
+        else if (l.category === 'diaper') {
+          const d = String(l.detail || '');
+          if (d.indexOf('소변') >= 0) pee++;
+          if (d.indexOf('대변') >= 0) poop++;
+        } else if (l.category === 'sleep') sleepMin += (l.sleepMin || 0);
+      });
+      if (state.sleepStart && isSameDate(state.sleepStart, today)) {
+        sleepMin += Math.max(0, Math.round((Date.now() - state.sleepStart) / 60000));
+      }
+      const tempLog = dayLogs.slice().reverse().find(l => l.category === 'temp' && l.tempVal != null);
+      const growth = growthLogs()[0] || null;
+      const g = growth ? parseGrowth(growth.detail) : null;
+      const wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(`${today}T00:00:00`).getDay()];
+      const sleepText = sleepMin > 0
+        ? (sleepMin >= 60 ? `${Math.floor(sleepMin / 60)}시간 ${sleepMin % 60}분` : `${sleepMin}분`)
+        : '기록 없음';
+      const lines = [];
+      lines.push(`📋 복복이 오늘 요약 (${today.replace(/-/g, '.')} ${wd})`);
+      lines.push(`· 수유: 분유 ${ml}ml (${feedCount}회)${breastCount ? ` · 직수 ${breastCount}회` : ''}`);
+      lines.push(`· 기저귀: 소변 ${pee}회 · 대변 ${poop}회`);
+      lines.push(`· 수면: ${sleepText}`);
+      if (tempLog) lines.push(`· 체온: ${Number(tempLog.tempVal).toFixed(1)}°C (${formatTime(tempLog.timestamp)})`);
+      if (g && (g.weight != null || g.height != null)) {
+        lines.push(`· 성장: ${[g.weight != null ? `몸무게 ${g.weight}kg` : '', g.height != null ? `키 ${g.height}cm` : ''].filter(Boolean).join(' · ')}`);
+      }
+      return lines.join('\n');
+    }
+
+    function copyTodaySummary() {
+      const text = todaySummaryText();
+      const ok = () => toast('✅ 오늘 요약을 복사했어요', 'ok', 3000);
+      const fallback = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const done = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (done) ok();
+          else toast('복사하지 못했어요. 화면의 요약을 길게 눌러 복사해 주세요.', 'warn', 3600);
+        } catch (e) {
+          toast('복사하지 못했어요.', 'warn');
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok).catch(fallback);
+      } else {
+        fallback();
+      }
     }
 
     /* ==================================================================
@@ -3967,7 +4853,7 @@
       });
 
       // 단위가 붙은 한글 숫자 ("백이십분", "삼십ml")
-      out = out.replace(/([영공한일두이세삼네사오육칠팔구십백천]{1,8})\s*(ml|미리리터|미리|밀리리터|밀리|씨씨|cc|시간|분|도씨|도|개|회)/gi,
+      out = out.replace(/([영공한일두이세삼네사오육칠팔구십백천]{1,8})\s*(ml|미리리터|미리|밀리리터|밀리|씨씨|cc|kg|킬로그램|킬로|키로|cm|센티미터|센티|센치|시간|분|도씨|도|개|회)/gi,
         (whole, numStr, unit) => {
           const v = koNumToNum(numStr);
           return v == null ? whole : `${v}${String(unit).toLowerCase()}`;
@@ -3998,6 +4884,24 @@
       // 1-1) 젖병 세척 ("젖병 …"을 분유로 잘못 잡지 않도록 먼저 판별)
       if (/젖병\s*(세척|씻|설거지)|세척\s*(완료|했)|설거지|젖병\s*빨/.test(n)) {
         return [{ type: 'wash', label: '젖병 세척 완료' }];
+      }
+
+      // 1-2) 성장 기록 ("몸무게 3.5", "몸무게 3.5 키 51", "체중 삼 점 사") 
+      if (/몸무게|몸무계|체중|신장|(?:^|[\s(\[])키\s*(?:는|가|를|은)?\s*\d/.test(n) || /무게\s*\d/.test(n)) {
+        const wm = src.match(/(?:몸무게|몸무계|체중|무게)\s*(?:는|가|를|은)?\s*(\d{1,2}(?:\.\d{1,2})?)\s*(?:kg|킬로(?:그램)?|키로)?/i);
+        const hm = src.match(/(?:키|신장)\s*(?:는|가|를|은)?\s*(\d{2,3}(?:\.\d{1,2})?)\s*(?:cm|센티(?:미터)?|센치)?/i);
+        const w = wm ? Number(wm[1]) : null;
+        const h = hm ? Number(hm[1]) : null;
+        const okW = w != null && w >= 0.5 && w <= 30;
+        const okH = h != null && h >= 20 && h <= 150;
+        if (okW || okH) {
+          return [{
+            type: 'growth',
+            weight: okW ? w : null,
+            height: okH ? h : null,
+            label: [okW ? `몸무게 ${w}kg` : '', okH ? `키 ${h}cm` : ''].filter(Boolean).join(' · ')
+          }];
+        }
       }
 
       const actions = [];
@@ -4136,6 +5040,9 @@
       if (a.type === 'note') {
         addLog('note', a.text, 0, 0, '');
         return true;
+      }
+      if (a.type === 'growth') {
+        return saveGrowth(a.weight, a.height, { silent: true });
       }
       if (a.type === 'sleep') {
         const now = Date.now();
