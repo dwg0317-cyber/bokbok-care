@@ -1,7 +1,8 @@
 /* 복복이 수유·육아 기록기 — 서비스 워커
    전략: network-first (항상 최신 index.html 우선, 오프라인일 때만 캐시 사용)
-   v3: 화면 방향(가로/세로) 전환 · 음성 오인식 보정 반영 */
-const CACHE_NAME = 'bokbok-care-v3';
+   v3: 화면 방향(가로/세로) 전환 · 음성 오인식 보정 반영
+   v4: 분유 ml 증감 버튼을 -10/-5/-1/+1/+5/+10 6개로 확장 */
+const CACHE_NAME = 'bokbok-care-v4';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

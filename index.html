@@ -1114,6 +1114,31 @@
     /* 설정 탭: 화면 방향 선택기 */
     .orient-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
+    /* 분유 ml 증감: 숫자 아래에 -10/-5/-1/+1/+5/+10 6개를 한 줄로 */
+    .value-control.ml-control {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .ml-control .big-num { text-align: center; }
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .step-btn {
+      padding: 10px 0;
+      font-size: 0.86rem;
+      font-weight: 800;
+      border-radius: 10px;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+    @media (max-width: 430px) {
+      .step-grid { gap: 4px; }
+      .step-btn { padding: 9px 0; font-size: 0.82rem; border-radius: 9px; }
+    }
+
     /* 가로 레이아웃: 넓은 화면에서 카드·대기·소음기·달력을 2열로 시원하게
        (좁은 폭에서 억지로 2열을 만들면 잘리므로 560px 이상에서만 적용) */
     @media (min-width: 560px) {
@@ -1317,10 +1342,16 @@
       <div class="main-grid">
         <div class="card">
           <div class="section-title">🍼 분유 · 유축 기록</div>
-          <div class="value-control">
-            <button onclick="adjustMl(-10)" style="padding: 10px 18px;">-10</button>
+          <div class="value-control ml-control">
             <div class="big-num" style="color:var(--c-blue);"><span id="mlAmount">100</span> ml</div>
-            <button onclick="adjustMl(10)" style="padding: 10px 18px;">+10</button>
+            <div class="step-grid">
+              <button class="step-btn" onclick="adjustMl(-10)">-10</button>
+              <button class="step-btn" onclick="adjustMl(-5)">-5</button>
+              <button class="step-btn" onclick="adjustMl(-1)">-1</button>
+              <button class="step-btn" onclick="adjustMl(1)">+1</button>
+              <button class="step-btn" onclick="adjustMl(5)">+5</button>
+              <button class="step-btn" onclick="adjustMl(10)">+10</button>
+            </div>
           </div>
           <div class="preset-grid">
             <button class="preset-btn" onclick="setMl(60)">60ml</button>
