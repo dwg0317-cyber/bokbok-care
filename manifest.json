@@ -1,0 +1,26 @@
+{
+  "name": "복복이 수유·육아 기록기",
+  "short_name": "복복이 기록",
+  "description": "수유·수면·기저귀 기록을 가족과 함께 남기는 복복이 육아 기록기",
+  "lang": "ko",
+  "start_url": "/bokbok-care/",
+  "scope": "/bokbok-care/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
