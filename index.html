@@ -3485,12 +3485,18 @@
         ]);
         if (!wRes || !wRes.current || wRes.current.temperature_2m == null) throw new Error('no weather');
         const cur = wRes.current;
+        let prev = null;
+        try { prev = JSON.parse(localStorage.getItem(WX_CACHE_KEY) || 'null'); } catch (e) { prev = null; }
+        const freshPrev = prev && prev.at && (Date.now() - prev.at < 6 * 3600 * 1000);
+        const pm10New = aRes && aRes.current && aRes.current.pm10 != null ? Number(aRes.current.pm10) : null;
+        const pm25New = aRes && aRes.current && aRes.current.pm2_5 != null ? Number(aRes.current.pm2_5) : null;
         const payload = {
           at: Date.now(),
           temp: Number(cur.temperature_2m),
           code: Number(cur.weather_code),
-          pm10: aRes && aRes.current && aRes.current.pm10 != null ? Number(aRes.current.pm10) : null,
-          pm25: aRes && aRes.current && aRes.current.pm2_5 != null ? Number(aRes.current.pm2_5) : null
+          // 미세먼지 API가 잠시 비어 있으면 6시간 이내의 이전 값을 보여 준다
+          pm10: pm10New != null ? pm10New : (freshPrev ? prev.pm10 : null),
+          pm25: pm25New != null ? pm25New : (freshPrev ? prev.pm25 : null)
         };
         try { localStorage.setItem(WX_CACHE_KEY, JSON.stringify(payload)); } catch (e) {}
         renderWeather(payload, false);

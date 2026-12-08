@@ -4,7 +4,7 @@
    v4: 분유 ml 증감 버튼을 -10/-5/-1/+1/+5/+10 6개로 확장
    v5: 알림/확인 탭(젖병·영양제·위생·목욕) + 날씨·미세먼지 카드
    v6: 가이드 탭(예방접종·건강검진·서산/정부 지원) 추가 */
-const CACHE_NAME = 'bokbok-care-v6';
+const CACHE_NAME = 'bokbok-care-v7';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
