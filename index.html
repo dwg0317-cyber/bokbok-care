@@ -647,7 +647,7 @@
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       z-index: 50;
     }
 
@@ -1150,6 +1150,7 @@
       html[data-orientation="landscape"] .date-picker-group { max-width: 310px; }
 
       html[data-orientation="landscape"] #tab-standby.active,
+      html[data-orientation="landscape"] #tab-alerts.active,
       html[data-orientation="landscape"] #tab-calendar.active,
       html[data-orientation="landscape"] #tab-stats.active,
       html[data-orientation="landscape"] #tab-settings.active {
@@ -1175,6 +1176,165 @@
       transform: translateX(-50%);
       width: min(100%, 520px);
     }
+
+    /* ============================================================
+       2026-12-08 알림/확인 탭 · 젖병 세척 관리
+       ============================================================ */
+    .tab-btn { position: relative; padding-left: 2px; padding-right: 2px; }
+    .tab-badge {
+      position: absolute;
+      top: 2px;
+      left: 50%;
+      margin-left: 7px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #f85149;
+      color: #ffffff;
+      font-size: 0.6rem;
+      font-weight: 800;
+      line-height: 15px;
+      text-align: center;
+      display: none;
+    }
+    .tab-badge.show { display: block; }
+
+    @media (max-width: 430px) {
+      .tab-btn { font-size: 0.66rem; gap: 1px; padding: 6px 1px; }
+      .tab-btn .t-icon { font-size: 1.02rem; }
+    }
+
+    .bottle-state { font-size: 0.85rem; font-weight: 800; color: var(--text-sub); }
+    .bottle-state.need { color: var(--accent-red); }
+    .bottle-meter {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin: 2px 0 10px;
+    }
+    .bottle-meter-fill {
+      height: 100%;
+      width: 0;
+      background: var(--accent-amber);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .bottle-meter-fill.full { background: var(--accent-red); }
+    .bottle-info { font-size: 0.84rem; color: var(--text-sub); line-height: 1.5; margin-bottom: 10px; overflow-wrap: anywhere; }
+
+    /* 알림/확인 탭 체크 리스트 (영양제 · 위생 · 목욕) */
+    .care-list { display: flex; flex-direction: column; gap: 8px; }
+    .care-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .care-row.done { border-color: rgba(46, 160, 67, 0.5); }
+    .care-row.warn { border-color: var(--accent-amber); }
+    .care-ico { flex: 0 0 auto; font-size: 1.15rem; line-height: 1; }
+    .care-body { flex: 1 1 auto; min-width: 0; }
+    .care-name { font-size: 0.92rem; font-weight: 800; overflow-wrap: anywhere; }
+    .care-row.done .care-name { color: #7ee787; }
+    .care-sub { font-size: 0.78rem; color: var(--text-sub); margin-top: 2px; line-height: 1.4; overflow-wrap: anywhere; }
+    .care-sub.warn { color: var(--accent-amber); }
+    .care-btn { flex: 0 0 auto; padding: 8px 10px; font-size: 0.8rem; white-space: nowrap; }
+    html[data-theme="light"] .care-row.done .care-name { color: #1a7f37; }
+
+    /* 대기탭: 날씨 · 미세먼지 카드 */
+    .wx-updated { font-size: 0.72rem; font-weight: 700; color: var(--text-sub); text-align: right; }
+    .wx-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .wx-now { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .wx-ico { font-size: 2rem; line-height: 1; }
+    .wx-temp { font-size: 1.75rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .wx-desc { font-size: 0.82rem; color: var(--text-sub); font-weight: 700; }
+    .wx-air { display: flex; flex-direction: column; gap: 4px; }
+    .wx-air-row { display: flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--text-sub); font-weight: 700; white-space: nowrap; }
+    .wx-air-row b { font-size: 0.84rem; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .wx-air-row b.good { color: #3fb950; }
+    .wx-air-row b.normal { color: #79c0ff; }
+    .wx-air-row b.bad { color: #e3b341; }
+    .wx-air-row b.verybad { color: #f85149; }
+    .wx-walk {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .wx-walk.good { border-color: rgba(46, 160, 67, 0.5); color: #7ee787; }
+    .wx-walk.warn { border-color: var(--accent-amber); color: #e3b341; }
+    #weatherCard .btn-small { margin-top: 9px; width: 100%; }
+    html[data-theme="light"] .wx-walk.good { color: #1a7f37; }
+    html[data-theme="light"] .wx-walk.warn { color: #9a6700; }
+    @media (min-width: 560px) {
+      html[data-orientation="landscape"] #weatherCard { grid-column: 1 / -1; }
+    }
+    .bottle-chip {
+      align-self: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+    }
+    .bottle-chip.need { color: #ffd8a8; background: rgba(210, 153, 34, 0.18); border-color: var(--accent-amber); }
+    .badge-wash { background: rgba(210, 153, 34, 0.2); color: #e3b341; }
+
+    /* 젖병 4회 도달 알림 배너 */
+    .bottle-banner {
+      position: fixed;
+      left: 50%;
+      top: calc(8px + var(--safe-top));
+      transform: translate(-50%, -150%);
+      width: min(94vw, 480px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(48, 34, 10, 0.98);
+      border: 1px solid #d29922;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      color: #ffe9c2;
+      z-index: 85;
+      opacity: 0;
+      visibility: hidden;
+      transition: transform 0.2s ease, opacity 0.2s ease, visibility 0.2s;
+    }
+    .bottle-banner.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+    .bb-body { flex: 1 1 auto; min-width: 0; }
+    .bb-title { font-size: 0.9rem; font-weight: 800; line-height: 1.35; }
+    .bb-sub { font-size: 0.76rem; color: #e3b341; margin-top: 2px; line-height: 1.35; }
+    .bb-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+    .bb-actions button { white-space: nowrap; }
+    @media (max-width: 430px) {
+      .bottle-banner { flex-wrap: wrap; }
+      .bb-actions { width: 100%; }
+      .bb-actions button { flex: 1 1 0; }
+    }
+    html[data-theme="light"] .bottle-banner {
+      background: #fff8e6;
+      border-color: #9a6700;
+      color: #4d3400;
+      box-shadow: 0 10px 26px rgba(27, 31, 36, 0.18);
+    }
+    html[data-theme="light"] .bb-sub { color: #9a6700; }
+    html[data-theme="light"] .bottle-chip.need { color: #7a5200; background: rgba(154, 103, 0, 0.12); }
+    html[data-theme="light"] .badge-wash { background: rgba(154, 103, 0, 0.12); color: #9a6700; }
   </style>
 </head>
 <body>
@@ -1241,6 +1401,8 @@
           </div>
         </div>
 
+        <div class="bottle-chip" id="standbyBottleChip">🍼 젖병 0/4</div>
+
         <button class="btn-small" id="btnWakeLock" onclick="toggleWakeLock()">화면 켜짐 유지: 꺼짐</button>
       </div>
 
@@ -1272,6 +1434,29 @@
           <button class="btn-small wn-timer" data-wn-timer="60" onclick="setWhiteNoiseTimer(60, this)">60분</button>
           <span class="wn-remain" id="wnRemain"></span>
         </div>
+      </div>
+
+      <!-- 날씨 · 미세먼지 (다곰이 산책 지수, Open-Meteo) -->
+      <div class="card" id="weatherCard">
+        <div class="section-title">
+          <span>🌤️ 날씨 · 미세먼지</span>
+          <span class="wx-updated" id="wxUpdated">불러오는 중…</span>
+        </div>
+        <div class="wx-main">
+          <div class="wx-now">
+            <span class="wx-ico" id="wxIcon">🌡️</span>
+            <div>
+              <div class="wx-temp" id="wxTemp">--°</div>
+              <div class="wx-desc" id="wxDesc">날씨 불러오기 대기 중</div>
+            </div>
+          </div>
+          <div class="wx-air">
+            <div class="wx-air-row"><span>PM10</span><b id="wxPm10">-</b></div>
+            <div class="wx-air-row"><span>PM2.5</span><b id="wxPm25">-</b></div>
+          </div>
+        </div>
+        <div class="wx-walk" id="wxWalk">🐾 다곰이 산책 추천: 날씨 확인 중…</div>
+        <button class="btn-small" onclick="locateWeather()">📍 현위치로 갱신</button>
       </div>
     </section>
 
@@ -1503,6 +1688,77 @@
       </div>
     </section>
 
+    <!-- 5탭: 알림/확인 (젖병·영양제·케어 체크) -->
+    <section id="tab-alerts" class="tab-panel">
+      <div class="card">
+        <div class="section-title">
+          <span>🍼 젖병 세척 관리</span>
+          <span class="bottle-state" id="bottleStateLabel">0/4회</span>
+        </div>
+        <div class="bottle-meter"><div class="bottle-meter-fill" id="bottleMeterFill"></div></div>
+        <div class="bottle-info" id="bottleInfo">분유 4회마다 세척 알림이 떠요.</div>
+        <div class="btn-row">
+          <button class="btn-small btn-primary" id="bottleWashBtn" onclick="completeBottleWash()">🧼 세척 완료 (카운트 0)</button>
+          <button class="btn-small" onclick="undoLastBottleWash()">마지막 세척 취소</button>
+        </div>
+        <div class="theme-note">분유 수유 4회마다 알려드려요. 세척 완료는 기록으로 저장돼 부부 기기끼리 함께 맞춰집니다.</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>💊 오늘의 영양제</span>
+          <span class="bottle-state" id="suppStateLabel">0/2</span>
+        </div>
+        <div class="care-list" id="suppList"></div>
+        <div class="theme-note">‘투약 기록’으로 남긴 비타민D·유산균도 자동으로 인정돼요.</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>🍼 수유 · 기저귀 현황</span>
+          <span class="bottle-state" id="feedWarnLabel"></span>
+        </div>
+        <div class="care-list">
+          <div class="care-row" id="alFeedRow">
+            <span class="care-ico">🍼</span>
+            <div class="care-body">
+              <div class="care-name" id="alFeedElapsed">기록 없음</div>
+              <div class="care-sub" id="alFeedSub">마지막 수유 후 경과</div>
+            </div>
+          </div>
+          <div class="care-row" id="alDiaperRow">
+            <span class="care-ico">🧷</span>
+            <div class="care-body">
+              <div class="care-name" id="alDiaperElapsed">기록 없음</div>
+              <div class="care-sub" id="alDiaperSub">마지막 기저귀 후 경과</div>
+            </div>
+          </div>
+          <div class="care-row" id="alPeeRow">
+            <span class="care-ico">💧</span>
+            <div class="care-body">
+              <div class="care-name" id="alPeeCount">0 / 6회</div>
+              <div class="care-sub" id="alPeeSub">오늘 소변 횟수 (하루 6회 이상 권장)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>🧼 위생 주기</span></div>
+        <div class="care-list" id="hygieneList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>🛁 목욕 · 손톱</span></div>
+        <div class="care-list" id="bathList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">🔔 최근 알림 · 케어 기록</div>
+        <div class="log-list" id="alertList"></div>
+      </div>
+    </section>
+
     <!-- 5탭: 설정·백업 -->
     <section id="tab-settings" class="tab-panel">
       <div class="card">
@@ -1566,6 +1822,18 @@
     <span class="listen-timer" id="listenTimer"></span>
   </div>
 
+  <!-- 젖병 4회 도달 알림 배너 -->
+  <div class="bottle-banner" id="bottleBanner" role="alert">
+    <div class="bb-body">
+      <div class="bb-title">🍼 젖병 세척할 시간이에요! (<span id="bottleBannerCount">4/4</span>회)</div>
+      <div class="bb-sub">세척 후 ‘세척 완료’를 누르면 카운트가 0으로 돌아가요.</div>
+    </div>
+    <div class="bb-actions">
+      <button class="btn-small btn-primary" onclick="completeBottleWash()">세척 완료</button>
+      <button class="btn-small" onclick="dismissBottleNag()">나중에</button>
+    </div>
+  </div>
+
   <!-- 음성 기록 토스트 -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1599,11 +1867,16 @@
     </button>
     <button class="tab-btn" data-tab="tab-calendar" onclick="switchTab('tab-calendar', this)">
       <span class="t-icon">🗓️</span>
-      <span>달력·메모</span>
+      <span>달력</span>
     </button>
     <button class="tab-btn" data-tab="tab-stats" onclick="switchTab('tab-stats', this)">
       <span class="t-icon">📊</span>
       <span>통계</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-alerts" onclick="switchTab('tab-alerts', this)">
+      <span class="t-icon">🔔</span>
+      <span class="tab-badge" id="tabBottleBadge">4</span>
+      <span>알림</span>
     </button>
     <button class="tab-btn" data-tab="tab-settings" onclick="switchTab('tab-settings', this)">
       <span class="t-icon">⚙️</span>
@@ -1653,6 +1926,7 @@
       if (tabId === 'tab-calendar') renderCalendarTab();
       if (tabId === 'tab-stats') renderStatsTab();
       if (tabId === 'tab-settings') renderSettingsTab();
+      if (tabId === 'tab-alerts') { renderAlertsTab(); updateBottleIndicators(); }
       if (tabId === 'tab-standby') updateStandbyAndTimers();
     }
 
@@ -2034,6 +2308,7 @@
       subscribeRealtime();
       refreshControls();
       render();
+      initWeather();
     }
 
     async function signIn() {
@@ -2432,6 +2707,8 @@
         btnSleep.className = 'btn-sleep';
         btnSleep.textContent = '💤 수면 시작';
       }
+
+      updateAlertLiveInfo();
     }
 
     function renderSummaryAndLogs() {
@@ -2485,6 +2762,9 @@
         }
         else if (l.category === 'med') { label = '투약'; cls = 'badge-med'; }
         else if (l.category === 'note') { label = '메모'; cls = 'badge-note'; }
+        else if (l.category === 'wash') { label = '세척'; cls = 'badge-wash'; }
+        else if (l.category === 'supp') { label = '영양제'; cls = 'badge-med'; }
+        else if (l.category === 'care') { label = '케어'; cls = 'badge-plan'; }
 
         return `
           <div class="log-item">
@@ -2506,11 +2786,533 @@
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    /* ==================================================================
+       알림/확인 탭 — 젖병 세척 · 영양제 · 수유/기저귀 · 위생 · 목욕
+       (세척/케어/영양제는 baby_logs 기록 → 부부 기기끼리 동기화)
+       ================================================================== */
+    const BOTTLE_TARGET = 4;
+    const BOTTLE_NAG_KEY = 'baby_bottle_nag_v1';
+    const ALERT_LOG_CATS = ['wash', 'care', 'supp'];
+    const SUPP_ITEMS = [
+      { key: '비타민D', emoji: '🌞', hint: '하루 1회' },
+      { key: '유산균', emoji: '🦠', hint: '하루 1회' }
+    ];
+    const HYGIENE_ITEMS = [
+      { key: '열탕 소독', emoji: '♨️', hint: '하루 1회' },
+      { key: '가습기 물 교체', emoji: '💧', hint: '하루 1회' },
+      { key: '배꼽 소독', emoji: '🩹', hint: '배꼽 떨어질 때까지' }
+    ];
+    const BATH_ITEMS = [
+      { key: '목욕', emoji: '🛁', hint: '주 2~3회' },
+      { key: '손톱 깎기', emoji: '✂️', hint: '주 1~2회' }
+    ];
+
+    let bottleNagDismissed = (() => {
+      try { return Number(localStorage.getItem(BOTTLE_NAG_KEY) || -1); } catch (e) { return -1; }
+    })();
+    let bottleLastCount = null;
+
+    function isBottleFeed(l) {
+      return l.category === 'feed' && String(l.detail || '').indexOf('분유') === 0;
+    }
+
+    /* 마지막 세척 이후의 분유 수유 횟수 */
+    function bottleWashState() {
+      let lastWash = 0;
+      logs.forEach(l => {
+        if (l.category === 'wash' && l.timestamp > lastWash) lastWash = l.timestamp;
+      });
+      let count = 0;
+      logs.forEach(l => {
+        if (isBottleFeed(l) && l.timestamp > lastWash) count++;
+      });
+      return { count, lastWash, need: count >= BOTTLE_TARGET, left: Math.max(0, BOTTLE_TARGET - count) };
+    }
+
+    function formatDayMonth(ts) {
+      const d = new Date(ts);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    function daysSince(ts) {
+      const a = new Date(ts);
+      const b = new Date();
+      const da = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+      const db = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+      return Math.max(0, Math.round((db - da) / 86400000));
+    }
+
+    /* 영양제는 기존 투약 기록(med, "비타민D 복용")도 인정한다 */
+    function careLastLog(cats, key) {
+      let last = null;
+      logs.forEach(l => {
+        if (cats.indexOf(l.category) === -1) return;
+        const d = String(l.detail || '');
+        if (d !== key && d.indexOf(key) !== 0) return;
+        if (!last || l.timestamp > last.timestamp) last = l;
+      });
+      return last;
+    }
+
+    function careRowHtml(item, category, btnLabel) {
+      const cats = (category === 'supp') ? ['supp', 'med'] : ['care'];
+      const last = careLastLog(cats, item.key);
+      const doneToday = !!last && isSameDate(last.timestamp, getLocalDateStr());
+      let sub;
+      if (!last) {
+        sub = '아직 기록이 없어요';
+      } else if (doneToday) {
+        sub = `오늘 ${formatTime(last.timestamp)} 완료`;
+      } else {
+        const dd = daysSince(last.timestamp);
+        sub = `${dd === 1 ? '어제' : dd + '일 전'} · ${formatDayMonth(last.timestamp)} ${formatTime(last.timestamp)}`;
+      }
+      if (item.hint) sub += ` · ${item.hint}`;
+      return `
+        <div class="care-row${doneToday ? ' done' : ''}">
+          <span class="care-ico">${item.emoji}</span>
+          <div class="care-body">
+            <div class="care-name">${item.key}</div>
+            <div class="care-sub">${sub}</div>
+          </div>
+          <button class="btn-small care-btn" onclick="toggleCare('${category}', '${item.key}')">${doneToday ? '취소' : btnLabel}</button>
+        </div>`;
+    }
+
+    function renderCareLists() {
+      const suppEl = document.getElementById('suppList');
+      if (suppEl) {
+        const doneCount = SUPP_ITEMS.filter(it => {
+          const last = careLastLog(['supp', 'med'], it.key);
+          return last && isSameDate(last.timestamp, getLocalDateStr());
+        }).length;
+        const lbl = document.getElementById('suppStateLabel');
+        if (lbl) {
+          lbl.textContent = `${doneCount}/${SUPP_ITEMS.length}`;
+          lbl.style.color = doneCount === SUPP_ITEMS.length ? 'var(--c-green)' : '';
+        }
+        suppEl.innerHTML = SUPP_ITEMS.map(it => careRowHtml(it, 'supp', '먹였어요')).join('');
+      }
+      const hy = document.getElementById('hygieneList');
+      if (hy) hy.innerHTML = HYGIENE_ITEMS.map(it => careRowHtml(it, 'care', '완료')).join('');
+      const bath = document.getElementById('bathList');
+      if (bath) bath.innerHTML = BATH_ITEMS.map(it => careRowHtml(it, 'care', '오늘 완료')).join('');
+    }
+
+    function toggleCare(category, key) {
+      const cats = (category === 'supp') ? ['supp', 'med'] : ['care'];
+      const last = careLastLog(cats, key);
+      if (last && isSameDate(last.timestamp, getLocalDateStr())) {
+        deleteLog(last.id);
+        toast(`오늘 ${key} 기록을 취소했어요.`, 'ok', 2400);
+        return;
+      }
+      addLog(category, key, 0, 0, '');
+      toast(`✅ ${key} 완료로 기록했어요.`, 'ok', 2600);
+    }
+
+    /* 수유·기저귀 경과 + 오늘 소변 횟수 */
+    function fillFeedDiaperRows() {
+      const now = Date.now();
+      const today = getLocalDateStr();
+      const lastFeed = logs.find(l => l.category === 'feed' || l.category === 'breast');
+      const lastDiaper = logs.find(l => l.category === 'diaper');
+
+      const feedEl = document.getElementById('alFeedElapsed');
+      const feedSub = document.getElementById('alFeedSub');
+      const feedRow = document.getElementById('alFeedRow');
+      const feedMins = lastFeed ? Math.floor((now - lastFeed.timestamp) / 60000) : 0;
+      if (feedEl) {
+        if (lastFeed) {
+          feedEl.textContent = formatElapsedShort(Math.floor((now - lastFeed.timestamp) / 1000));
+          feedEl.style.color = feedMins >= 180 ? 'var(--accent-red)' : '';
+        } else {
+          feedEl.textContent = '기록 없음';
+          feedEl.style.color = '';
+        }
+      }
+      if (feedSub) {
+        feedSub.textContent = lastFeed
+          ? `${formatTime(lastFeed.timestamp)} · ${lastFeed.detail}${feedMins >= 180 ? ' · 3시간 넘었어요' : ''}`
+          : '마지막 수유 후 경과';
+        feedSub.classList.toggle('warn', feedMins >= 180);
+      }
+      if (feedRow) feedRow.classList.toggle('warn', feedMins >= 180);
+
+      const warnLbl = document.getElementById('feedWarnLabel');
+      if (warnLbl) {
+        warnLbl.textContent = feedMins >= 180 ? `수유 ${Math.floor(feedMins / 60)}시간 경과` : '';
+        warnLbl.classList.toggle('need', feedMins >= 180);
+      }
+
+      const diaEl = document.getElementById('alDiaperElapsed');
+      const diaSub = document.getElementById('alDiaperSub');
+      if (diaEl) {
+        diaEl.textContent = lastDiaper ? formatElapsedShort(Math.floor((now - lastDiaper.timestamp) / 1000)) : '기록 없음';
+        diaEl.style.color = '';
+      }
+      if (diaSub) {
+        diaSub.textContent = lastDiaper
+          ? `${formatTime(lastDiaper.timestamp)} · ${lastDiaper.detail}`
+          : '마지막 기저귀 후 경과';
+      }
+
+      const peeCount = logs.filter(l => l.category === 'diaper' && isSameDate(l.timestamp, today) && String(l.detail || '').indexOf('소변') >= 0).length;
+      const peeEl = document.getElementById('alPeeCount');
+      if (peeEl) {
+        peeEl.textContent = `${peeCount} / 6회`;
+        peeEl.style.color = peeCount >= 6 ? 'var(--c-green)' : (peeCount >= 4 ? 'var(--accent-amber)' : '');
+      }
+      const peeSub = document.getElementById('alPeeSub');
+      if (peeSub) {
+        peeSub.textContent = peeCount >= 6
+          ? '오늘 6회 이상 · 충분해요'
+          : '오늘 소변 횟수 (하루 6회 이상 권장)';
+      }
+    }
+
+    function updateAlertLiveInfo() {
+      const panel = document.getElementById('tab-alerts');
+      if (panel && panel.classList.contains('active')) fillFeedDiaperRows();
+    }
+
+    function renderAlertsTab() {
+      const st = bottleWashState();
+
+      const stateEl = document.getElementById('bottleStateLabel');
+      if (stateEl) {
+        stateEl.textContent = `${Math.min(st.count, BOTTLE_TARGET)}/${BOTTLE_TARGET}회`;
+        stateEl.classList.toggle('need', st.need);
+      }
+
+      const fillEl = document.getElementById('bottleMeterFill');
+      if (fillEl) {
+        fillEl.style.width = `${Math.min(100, Math.round((st.count / BOTTLE_TARGET) * 100))}%`;
+        fillEl.classList.toggle('full', st.need);
+      }
+
+      const infoEl = document.getElementById('bottleInfo');
+      if (infoEl) {
+        if (st.need) {
+          infoEl.textContent = `🍼 젖병 세척할 시간이에요! (${st.count}/${BOTTLE_TARGET}회) 세척 후 ‘세척 완료’를 눌러 주세요.`;
+        } else if (st.lastWash) {
+          infoEl.textContent = `마지막 세척: ${formatDayMonth(st.lastWash)} ${formatTime(st.lastWash)} · ${st.left}회 더 먹이면 알려드려요.`;
+        } else {
+          infoEl.textContent = `분유 ${BOTTLE_TARGET}회마다 세척 알림이 떠요. ${st.left}회 남았어요.`;
+        }
+      }
+
+      renderCareLists();
+      fillFeedDiaperRows();
+      renderAlertLog();
+    }
+
+    function renderAlertLog() {
+      const el = document.getElementById('alertList');
+      if (!el) return;
+      const items = logs.filter(l => ALERT_LOG_CATS.indexOf(l.category) >= 0).slice(0, 12);
+      if (items.length === 0) {
+        el.innerHTML = `<div style="text-align:center; color:var(--text-sub); padding:18px;">아직 알림·케어 기록이 없어요.</div>`;
+        return;
+      }
+      el.innerHTML = items.map(l => {
+        const label = l.category === 'wash' ? '세척' : (l.category === 'supp' ? '영양제' : '케어');
+        const cls = l.category === 'wash' ? 'badge-wash' : (l.category === 'supp' ? 'badge-med' : 'badge-plan');
+        return `
+        <div class="log-item">
+          <div class="log-main">
+            <div class="log-top">
+              <span style="color:var(--text-sub); font-variant-numeric:tabular-nums;">${formatDayMonth(l.timestamp)} ${formatTime(l.timestamp)}</span>
+              <span class="badge ${cls}">${label}</span>
+              <strong>${escapeHtml(l.detail)}</strong>
+            </div>
+          </div>
+          <button class="btn-del" onclick="deleteLog('${l.id}')">삭제</button>
+        </div>`;
+      }).join('');
+    }
+
+    /* 탭 배지 · 대기탭 표시 · 4회 도달 알림 배너 */
+    function updateBottleIndicators() {
+      const st = bottleWashState();
+
+      const badge = document.getElementById('tabBottleBadge');
+      if (badge) {
+        badge.textContent = String(Math.min(st.count, BOTTLE_TARGET));
+        badge.classList.toggle('show', st.need);
+      }
+
+      const chip = document.getElementById('standbyBottleChip');
+      if (chip) {
+        chip.textContent = st.need
+          ? `🍼 젖병 ${BOTTLE_TARGET}/${BOTTLE_TARGET} · 세척할 시간!`
+          : `🍼 젖병 ${st.count}/${BOTTLE_TARGET}`;
+        chip.classList.toggle('need', st.need);
+      }
+
+      const banner = document.getElementById('bottleBanner');
+      if (banner) banner.classList.toggle('show', st.need && bottleNagDismissed !== st.count);
+
+      const bannerCount = document.getElementById('bottleBannerCount');
+      if (bannerCount) bannerCount.textContent = `${Math.min(st.count, 99)}/${BOTTLE_TARGET}`;
+
+      if (bottleLastCount !== null && bottleLastCount < BOTTLE_TARGET && st.need) {
+        toast(`🍼 젖병 세척할 시간이에요! (${st.count}/${BOTTLE_TARGET}회)`, 'warn', 6000);
+      }
+      bottleLastCount = st.count;
+    }
+
+    function completeBottleWash(silent) {
+      addLog('wash', '젖병 세척 완료', 0, 0, '');
+      bottleNagDismissed = -1;
+      bottleLastCount = 0;
+      try { localStorage.setItem(BOTTLE_NAG_KEY, '-1'); } catch (e) {}
+      persistLocal();
+      render();
+      if (!silent) toast('🧼 젖병 세척 완료! 카운트를 0으로 되돌렸어요.', 'ok', 3200);
+    }
+
+    function dismissBottleNag() {
+      const st = bottleWashState();
+      bottleNagDismissed = st.count;
+      try { localStorage.setItem(BOTTLE_NAG_KEY, String(st.count)); } catch (e) {}
+      updateBottleIndicators();
+    }
+
+    function undoLastBottleWash() {
+      let last = null;
+      logs.forEach(l => { if (l.category === 'wash' && (!last || l.timestamp > last.timestamp)) last = l; });
+      if (!last) { alert('취소할 세척 기록이 없어요.'); return; }
+      if (!confirm('마지막 세척 기록을 삭제할까요? 세척 카운트가 그 이전 상태로 돌아갑니다.')) return;
+      deleteLog(last.id);
+    }
+
+    /* ==================================================================
+       날씨 · 미세먼지 (Open-Meteo — API 키 없이 HTTPS/CORS 지원)
+       위치: 현위치 우선 → 거부/오류 시 서산 석남동(36.7688, 126.4459)
+       ================================================================== */
+    const WX_COORD_KEY = 'baby_weather_coord_v1';
+    const WX_CACHE_KEY = 'baby_weather_cache_v1';
+    const WX_HOME = { lat: 36.7688, lon: 126.4459 };
+    let wxCoord = (() => {
+      try {
+        const v = JSON.parse(localStorage.getItem(WX_COORD_KEY) || 'null');
+        if (v && Number.isFinite(v.lat) && Number.isFinite(v.lon)) return { lat: v.lat, lon: v.lon };
+      } catch (e) {}
+      return { lat: WX_HOME.lat, lon: WX_HOME.lon };
+    })();
+    let wxBusy = false;
+    let wxTimer = null;
+
+    const WX_CODES = {
+      0: { icon: '☀️', label: '맑음', wet: false },
+      1: { icon: '🌤️', label: '대체로 맑음', wet: false },
+      2: { icon: '⛅', label: '구름 조금', wet: false },
+      3: { icon: '☁️', label: '흐림', wet: false },
+      45: { icon: '🌫️', label: '안개', wet: false },
+      48: { icon: '🌫️', label: '안개', wet: false },
+      51: { icon: '🌦️', label: '약한 이슬비', wet: true },
+      53: { icon: '🌦️', label: '이슬비', wet: true },
+      55: { icon: '🌦️', label: '진한 이슬비', wet: true },
+      56: { icon: '🌧️', label: '어는 이슬비', wet: true },
+      57: { icon: '🌧️', label: '어는 이슬비', wet: true },
+      61: { icon: '🌧️', label: '약한 비', wet: true },
+      63: { icon: '🌧️', label: '비', wet: true },
+      65: { icon: '🌧️', label: '강한 비', wet: true },
+      66: { icon: '🌧️', label: '어는 비', wet: true },
+      67: { icon: '🌧️', label: '어는 비', wet: true },
+      71: { icon: '🌨️', label: '약한 눈', wet: true },
+      73: { icon: '🌨️', label: '눈', wet: true },
+      75: { icon: '❄️', label: '많은 눈', wet: true },
+      77: { icon: '🌨️', label: '눈발', wet: true },
+      80: { icon: '🌦️', label: '약한 소나기', wet: true },
+      81: { icon: '🌦️', label: '소나기', wet: true },
+      82: { icon: '⛈️', label: '강한 소나기', wet: true },
+      85: { icon: '🌨️', label: '소나기 눈', wet: true },
+      86: { icon: '🌨️', label: '소나기 눈', wet: true },
+      95: { icon: '⛈️', label: '천둥번개', wet: true },
+      96: { icon: '⛈️', label: '천둥번개·우박', wet: true },
+      99: { icon: '⛈️', label: '천둥번개·우박', wet: true }
+    };
+
+    function wxCodeInfo(code) {
+      return WX_CODES[code] || { icon: '🌡️', label: '날씨 확인 중', wet: false };
+    }
+
+    function pm10Grade(v) {
+      if (v == null || !Number.isFinite(Number(v))) return null;
+      const n = Number(v);
+      if (n <= 30) return { label: '좋음', cls: 'good' };
+      if (n <= 80) return { label: '보통', cls: 'normal' };
+      if (n <= 150) return { label: '나쁨', cls: 'bad' };
+      return { label: '매우나쁨', cls: 'verybad' };
+    }
+
+    function pm25Grade(v) {
+      if (v == null || !Number.isFinite(Number(v))) return null;
+      const n = Number(v);
+      if (n <= 15) return { label: '좋음', cls: 'good' };
+      if (n <= 35) return { label: '보통', cls: 'normal' };
+      if (n <= 75) return { label: '나쁨', cls: 'bad' };
+      return { label: '매우나쁨', cls: 'verybad' };
+    }
+
+    function renderWeather(data, failed) {
+      const iconEl = document.getElementById('wxIcon');
+      const tempEl = document.getElementById('wxTemp');
+      const descEl = document.getElementById('wxDesc');
+      const updEl = document.getElementById('wxUpdated');
+      const walkEl = document.getElementById('wxWalk');
+      const pm10El = document.getElementById('wxPm10');
+      const pm25El = document.getElementById('wxPm25');
+      if (!iconEl || !tempEl || !pm10El) return;
+
+      if (!data || data.temp == null) {
+        tempEl.textContent = '--°';
+        descEl.textContent = '날씨 불러오기 대기 중';
+        updEl.textContent = failed ? '연결되면 다시 시도할게요' : '불러오는 중…';
+        walkEl.textContent = '🐾 다곰이 산책 추천: 날씨 확인 중…';
+        walkEl.className = 'wx-walk';
+        pm10El.textContent = '-';
+        pm10El.className = '';
+        pm25El.textContent = '-';
+        pm25El.className = '';
+        return;
+      }
+
+      const info = wxCodeInfo(Number(data.code));
+      iconEl.textContent = info.icon;
+      tempEl.textContent = `${Math.round(Number(data.temp))}°`;
+      descEl.textContent = info.label;
+      updEl.textContent = failed ? '저장된 값 · 연결 대기' : `${formatTime(data.at)} 기준`;
+
+      const g10 = pm10Grade(data.pm10);
+      const g25 = pm25Grade(data.pm25);
+      pm10El.textContent = g10 ? `${Math.round(data.pm10)} · ${g10.label}` : '정보 없음';
+      pm10El.className = g10 ? g10.cls : '';
+      pm25El.textContent = g25 ? `${Math.round(data.pm25)} · ${g25.label}` : '정보 없음';
+      pm25El.className = g25 ? g25.cls : '';
+
+      const bad = (g10 && g10.cls !== 'good' && g10.cls !== 'normal') || (g25 && g25.cls !== 'good' && g25.cls !== 'normal');
+      const normal = (g10 && g10.cls === 'normal') || (g25 && g25.cls === 'normal');
+      let text;
+      let kind;
+      if (info.wet) {
+        text = `${info.label} · 짧게 다녀오거나 실내 배변 준비`;
+        kind = 'warn';
+      } else if (bad) {
+        text = '미세먼지 나쁨 · 실내 놀이 추천';
+        kind = 'warn';
+      } else if (Number(data.temp) >= 30) {
+        text = '더워요 · 해 질 무렵 짧게';
+        kind = 'warn';
+      } else if (Number(data.temp) <= 0) {
+        text = '추워요 · 따뜻하게 입고 짧게';
+        kind = 'warn';
+      } else if (normal) {
+        text = '공기는 보통 · 가볍게 다녀오기 좋아요';
+        kind = 'good';
+      } else {
+        text = '산책하기 좋아요!';
+        kind = 'good';
+      }
+      walkEl.textContent = `🐾 다곰이 산책: ${text}`;
+      walkEl.className = `wx-walk ${kind}`;
+    }
+
+    async function fetchWeather() {
+      if (wxBusy) return;
+      wxBusy = true;
+      const lat = wxCoord.lat;
+      const lon = wxCoord.lon;
+      const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,precipitation&timezone=Asia%2FSeoul`;
+      const aUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10,pm2_5&timezone=Asia%2FSeoul`;
+      try {
+        const [wRes, aRes] = await Promise.all([
+          fetch(wUrl).then(r => (r.ok ? r.json() : null)).catch(() => null),
+          fetch(aUrl).then(r => (r.ok ? r.json() : null)).catch(() => null)
+        ]);
+        if (!wRes || !wRes.current || wRes.current.temperature_2m == null) throw new Error('no weather');
+        const cur = wRes.current;
+        const payload = {
+          at: Date.now(),
+          temp: Number(cur.temperature_2m),
+          code: Number(cur.weather_code),
+          pm10: aRes && aRes.current && aRes.current.pm10 != null ? Number(aRes.current.pm10) : null,
+          pm25: aRes && aRes.current && aRes.current.pm2_5 != null ? Number(aRes.current.pm2_5) : null
+        };
+        try { localStorage.setItem(WX_CACHE_KEY, JSON.stringify(payload)); } catch (e) {}
+        renderWeather(payload, false);
+      } catch (e) {
+        let cached = null;
+        try { cached = JSON.parse(localStorage.getItem(WX_CACHE_KEY) || 'null'); } catch (e2) {}
+        renderWeather(cached, true);
+      } finally {
+        wxBusy = false;
+      }
+    }
+
+    /* 현위치를 먼저 시도하고, 거부·오류·미지원이면 저장된 위치나 서산 기본값으로 */
+    function detectWeatherLocation() {
+      if (!navigator.geolocation) {
+        fetchWeather();
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          wxCoord = {
+            lat: Number(pos.coords.latitude.toFixed(4)),
+            lon: Number(pos.coords.longitude.toFixed(4))
+          };
+          try { localStorage.setItem(WX_COORD_KEY, JSON.stringify(wxCoord)); } catch (e) {}
+          fetchWeather();
+        },
+        () => { fetchWeather(); },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 10 * 60 * 1000 }
+      );
+    }
+
+    function locateWeather() {
+      if (!navigator.geolocation) {
+        toast('이 브라우저에서는 현위치를 쓸 수 없어 서산 기준으로 보여드려요.', 'warn', 3200);
+        fetchWeather();
+        return;
+      }
+      toast('현위치를 확인하는 중…', 'ok', 2000);
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          wxCoord = {
+            lat: Number(pos.coords.latitude.toFixed(4)),
+            lon: Number(pos.coords.longitude.toFixed(4))
+          };
+          try { localStorage.setItem(WX_COORD_KEY, JSON.stringify(wxCoord)); } catch (e) {}
+          toast('현위치 기준으로 날씨를 다시 불러왔어요.', 'ok', 2600);
+          fetchWeather();
+        },
+        () => {
+          toast('위치를 못 받았어요. 서산 기본 위치로 보여드릴게요.', 'warn', 3400);
+          fetchWeather();
+        },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 5 * 60 * 1000 }
+      );
+    }
+
+    function initWeather() {
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem(WX_CACHE_KEY) || 'null'); } catch (e) {}
+      if (cached) renderWeather(cached, false);
+      detectWeatherLocation();
+      clearInterval(wxTimer);
+      wxTimer = setInterval(detectWeatherLocation, 30 * 60 * 1000);
+    }
+
     function render() {
       renderSummaryAndLogs();
       renderCalendarTab();
       renderStatsTab();
       renderSettingsTab();
+      renderAlertsTab();
+      updateBottleIndicators();
       updateStandbyAndTimers();
     }
 
@@ -2804,6 +3606,11 @@
         return [{ type: 'note', text: memoPrefix[1].trim(), label: '메모' }];
       }
 
+      // 1-1) 젖병 세척 ("젖병 …"을 분유로 잘못 잡지 않도록 먼저 판별)
+      if (/젖병\s*(세척|씻|설거지)|세척\s*(완료|했)|설거지|젖병\s*빨/.test(n)) {
+        return [{ type: 'wash', label: '젖병 세척 완료' }];
+      }
+
       const actions = [];
 
       // 2) 체온
@@ -2907,6 +3714,10 @@
     }
 
     function applyVoiceAction(a) {
+      if (a.type === 'wash') {
+        completeBottleWash(true);
+        return true;
+      }
       if (a.type === 'feed') {
         state.ml = a.ml;
         addLog('feed', `${a.kind} ${a.ml}ml`, a.ml, 0, '');
