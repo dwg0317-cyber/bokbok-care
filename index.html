@@ -1177,10 +1177,8 @@
         gap: 13px;
       }
       html[data-orientation="landscape"] .guide-pane[data-gpane="dog"] > .card:first-child { grid-column: 1 / -1; }
-      /* 통계: 체온 추이 카드를 가로에서 전체 폭으로 */
-      html[data-orientation="landscape"] #tab-stats.active > #weekDiaperStrip,
-      html[data-orientation="landscape"] #tab-stats.active > #tempCard,
-      html[data-orientation="landscape"] #tab-stats.active > #growthCard { grid-column: 1 / -1; }
+      /* 통계: 7일 기저귀 요약만 전체 폭, 나머지는 2열(체온 | 수유 / 수면 | 성장) */
+      html[data-orientation="landscape"] #tab-stats.active > #weekDiaperStrip { grid-column: 1 / -1; }
     }
 
     /* 세로 레이아웃을 강제한 경우: 회전이 막힌 기기에서도 폰 폭으로 가운데 정렬 */
@@ -4216,7 +4214,7 @@
         const x = xOf(r.ts), y = yOf(r.t);
         const fever = r.t >= 37.5;
         parts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${fever ? 3.4 : 2.8}" style="fill:${fever ? '#f85149' : '#58a6ff'};stroke:var(--bg-main);stroke-width:1"/>`);
-        if (fever) parts.push(`<text x="${x.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" style="fill:#f85149;font-size:8.5px;font-weight:800">${r.t.toFixed(1)}</text>`);
+        if (fever) parts.push(`<text x="${x.toFixed(1)}" y="${(y - 6.5).toFixed(1)}" text-anchor="middle" style="fill:#f85149;font-size:8.5px;font-weight:800;paint-order:stroke;stroke:var(--bg-main);stroke-width:2.4px;stroke-linejoin:round">${r.t.toFixed(1)}</text>`);
       });
 
       return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 7일 체온 추이 그래프">${parts.join('')}</svg>`;
