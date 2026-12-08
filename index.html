@@ -2,13 +2,35 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="복복이 기록" />
+  <meta name="application-name" content="복복이 기록" />
+  <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#0d1117" />
+  <script>
+    /* 테마 선적용 (화면 깜박임 방지) */
+    (function () {
+      try {
+        var pref = localStorage.getItem('baby_theme_v1') || 'system';
+        var mode = pref;
+        if (pref !== 'light' && pref !== 'dark') {
+          mode = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', mode);
+        document.documentElement.setAttribute('data-theme-pref', pref);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', mode === 'light' ? '#eef1f5' : '#0d1117');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
   <title>아기 수유·육아 기록기</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -27,6 +49,19 @@
       --accent-cyan: #39c5cf;
       --accent-pink: #db61a2;
       --tab-h: 64px;
+      /* iOS 노치·홈 인디케이터 여백 (viewport-fit=cover 대응) */
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      /* 테마별 색 토큰 (다크 기본) */
+      --c-feed: #58a6ff;
+      --c-blue: #79c0ff;
+      --c-diaper: #e3b341;
+      --c-sleep: #56d4dd;
+      --c-green: #56d364;
+      --c-temp: #ffa198;
+      --c-mint: #7ee787;
     }
 
     * {
@@ -35,13 +70,24 @@
       user-select: none;
     }
 
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
+
     body {
       margin: 0;
-      padding: 14px 14px calc(var(--tab-h) + 22px) 14px;
+      padding: calc(12px + var(--safe-top)) calc(14px + var(--safe-right)) calc(var(--tab-h) + 26px + var(--safe-bottom)) calc(14px + var(--safe-left));
       background-color: var(--bg-main);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
       min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 100%;
+      overflow-wrap: break-word;
     }
 
     .card {
@@ -298,16 +344,40 @@
     input[type="text"],
     input[type="email"],
     input[type="password"],
-    input[type="date"] {
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    input[type="tel"],
+    select,
+    textarea {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       background: var(--bg-main);
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 0.95rem;
+      /* iOS Safari: 16px 미만이면 포커스 시 화면이 자동 확대됨 */
+      font-size: 16px;
+      line-height: 1.35;
       font-family: inherit;
       user-select: text;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    input[type="date"],
+    input[type="datetime-local"],
+    input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+    }
+
+    input[type="date"]::-webkit-date-and-time-value,
+    input[type="datetime-local"]::-webkit-date-and-time-value {
+      text-align: left;
+      min-width: 0;
     }
 
     .main-grid {
@@ -477,6 +547,7 @@
     /* 3탭: 달력 */
     .cal-head {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
@@ -559,7 +630,10 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: var(--tab-h);
+      height: calc(var(--tab-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
       background: rgba(22, 27, 34, 0.96);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
@@ -589,6 +663,431 @@
       color: #79c0ff;
       background: rgba(56, 139, 253, 0.1);
     }
+
+    /* ============================================================
+       2026-12-08 iPhone 정렬 보정 · 전체화면 · 음성 기록
+       ============================================================ */
+
+    /* 그리드/플렉스 자식이 내용 때문에 칸을 밀어내지 않도록 */
+    .top-grid > *,
+    .main-grid > *,
+    .summary-bar > *,
+    .standby-mini-grid > *,
+    .btn-row > *,
+    .preset-grid > *,
+    .quick-grid > *,
+    .option-row > *,
+    .med-row > *,
+    .filter-group > *,
+    .log-item > *,
+    .cal-grid > *,
+    .tag-chips > *,
+    .voice-row > * {
+      min-width: 0;
+    }
+
+    img, svg, video, canvas { max-width: 100%; }
+
+    .elapsed-val {
+      font-size: clamp(1.05rem, 4.4vw, 1.5rem);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .standby-clock { font-size: clamp(2.1rem, 9vw, 2.6rem); }
+    .standby-dday {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .standby-mini { overflow-wrap: anywhere; }
+
+    .log-main { flex: 1 1 auto; min-width: 0; }
+    .log-top strong { overflow-wrap: anywhere; }
+    .log-memo { overflow-wrap: anywhere; }
+    .log-list { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+
+    .sync-quick { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .option-actions { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+    .option-actions > button { flex: 1 1 104px; white-space: nowrap; }
+
+    .plan-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: stretch; }
+    .plan-row > input { flex: 1 1 auto; min-width: 0; }
+    .plan-row > button { flex: 0 0 auto; white-space: nowrap; }
+
+    /* 상단 음성 기록 바 (스크롤해도 상단 고정) */
+    .voice-bar {
+      position: sticky;
+      top: calc(6px + var(--safe-top));
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: rgba(22, 27, 34, 0.97);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .voice-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+
+    .btn-mic {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex: 1 1 138px;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(56, 139, 253, 0.18);
+      border: 1px solid var(--accent-blue);
+      color: #79c0ff;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+    .btn-mic.listening {
+      background: var(--accent-green);
+      border-color: #3fb950;
+      color: #ffffff;
+      animation: pulse 1.4s infinite;
+    }
+    .mic-ico { font-size: 1.15rem; line-height: 1; }
+
+    .btn-wake {
+      flex: 1 1 116px;
+      min-height: 46px;
+      white-space: nowrap;
+    }
+    .btn-wake.on {
+      background: rgba(46, 160, 67, 0.22);
+      border-color: #3fb950;
+      color: #7ee787;
+    }
+
+    #fsBtn { flex: 0 0 auto; min-height: 46px; white-space: nowrap; }
+
+    .voice-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      min-width: 0;
+    }
+    .voice-line #voiceStatus { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .voice-heard {
+      display: none;
+      font-size: 0.82rem;
+      color: #a5d6ff;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .voice-heard.show { display: block; }
+
+    .dot.listening { background: #3fb950; animation: pulse 1.2s infinite; }
+    .dot.error { background: #f85149; }
+
+    /* 토스트 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--tab-h) + 18px + var(--safe-bottom));
+      transform: translate(-50%, 14px);
+      width: max-content;
+      max-width: min(94vw, 520px);
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(28, 34, 43, 0.98);
+      border: 1px solid #3d444d;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.ok { border-color: #2ea043; }
+    .toast.warn { border-color: #d29922; }
+    .toast.err { border-color: #f85149; }
+
+    /* 전체화면 안내 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.62);
+      padding: 16px;
+      padding-bottom: calc(16px + var(--safe-bottom));
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: calc(100dvh - 32px - var(--safe-bottom));
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal h3 { margin: 0; font-size: 1.02rem; line-height: 1.4; }
+    .modal ol {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #c9d1d9;
+    }
+    .modal .modal-note { font-size: 0.8rem; color: var(--text-sub); line-height: 1.45; }
+    .modal .share-ico {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      font-weight: 700;
+    }
+
+    /* 호출어 감지 시 뜨는 "듣고 있음" 배너 */
+    .listen-banner {
+      position: fixed;
+      left: 50%;
+      top: calc(10px + var(--safe-top));
+      transform: translate(-50%, -160%);
+      width: min(94vw, 460px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: rgba(16, 38, 26, 0.98);
+      border: 1px solid #2ea043;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      color: #d6ffe4;
+      z-index: 80;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .listen-banner.show { transform: translate(-50%, 0); opacity: 1; }
+    .listen-mic {
+      position: relative;
+      flex: 0 0 auto;
+      width: 30px;
+      text-align: center;
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+    .listen-mic::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 2px solid rgba(63, 185, 80, 0.7);
+      animation: micRing 1.2s infinite;
+    }
+    @keyframes micRing {
+      0% { transform: scale(0.65); opacity: 0.9; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+    .listen-body { flex: 1 1 auto; min-width: 0; }
+    .listen-title { font-size: 0.94rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .listen-sub { font-size: 0.78rem; font-weight: 700; color: #7ee787; }
+    .listen-text { font-size: 0.82rem; color: #a5d6ff; min-height: 1.1em; overflow-wrap: anywhere; }
+    .listen-timer { flex: 0 0 auto; font-size: 0.78rem; font-weight: 800; color: #7ee787; font-variant-numeric: tabular-nums; }
+
+    /* 백색소음기 */
+    .wn-state { font-size: 0.8rem; color: var(--text-sub); font-weight: 700; }
+    .wn-state.on { color: #7ee787; }
+    .wn-presets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .wn-preset { padding: 9px 6px; font-size: 0.84rem; white-space: nowrap; }
+    .wn-preset.active {
+      background: rgba(56, 139, 253, 0.22);
+      border-color: var(--accent-blue);
+      color: #79c0ff;
+    }
+    .wn-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .wn-play { flex: 1 1 118px; min-height: 44px; }
+    .wn-vol { flex: 2 1 148px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .wn-vol input[type="range"] { flex: 1 1 auto; min-width: 0; }
+    .wn-vol span { font-size: 0.8rem; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+    .wn-timers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .wn-timer { padding: 8px 10px; font-size: 0.82rem; }
+    .wn-timer.active { background: rgba(46, 160, 67, 0.22); border-color: #3fb950; color: #7ee787; }
+    .wn-remain { margin-left: auto; font-size: 0.82rem; font-weight: 700; color: #7ee787; font-variant-numeric: tabular-nums; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 30px;
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #30363d;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      margin-top: -8px;
+      border-radius: 50%;
+      background: #58a6ff;
+      border: none;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #30363d;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: #58a6ff;
+    }
+
+    /* ============================================================
+       테마: 시스템 / 라이트 / 다크
+       ============================================================ */
+    .theme-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .theme-btn { padding: 11px 6px; font-size: 0.9rem; }
+    .theme-btn.active {
+      background: rgba(56, 139, 253, 0.22);
+      border-color: var(--accent-blue);
+      color: #79c0ff;
+    }
+    .theme-note { margin-top: 9px; font-size: 0.8rem; color: var(--text-sub); line-height: 1.45; }
+
+    html[data-theme="light"] {
+      --bg-main: #eef1f5;
+      --bg-card: #ffffff;
+      --bg-btn: #f2f4f7;
+      --border: #d0d7de;
+      --text-main: #1f2328;
+      --text-sub: #5c6672;
+      --accent-blue: #0969da;
+      --accent-green: #1a7f37;
+      --accent-amber: #9a6700;
+      --accent-purple: #8250df;
+      --accent-red: #cf222e;
+      --accent-cyan: #1b7c83;
+      --accent-pink: #bf3989;
+      --c-feed: #0969da;
+      --c-blue: #0969da;
+      --c-diaper: #9a6700;
+      --c-sleep: #1b7c83;
+      --c-green: #1a7f37;
+      --c-temp: #cf222e;
+      --c-mint: #1a7f37;
+    }
+
+    html[data-theme="light"] .card { box-shadow: 0 1px 2px rgba(27, 31, 36, 0.06); }
+    html[data-theme="light"] .standby-dday { color: #0969da; background: rgba(9, 105, 218, 0.08); border-color: rgba(9, 105, 218, 0.3); }
+    html[data-theme="light"] .btn-primary { background: rgba(9, 105, 218, 0.08); border-color: #0969da; color: #0969da; }
+    html[data-theme="light"] .btn-active { color: #ffffff !important; }
+    html[data-theme="light"] .voice-bar { background: rgba(255, 255, 255, 0.97); }
+    html[data-theme="light"] .bottom-tabs { background: rgba(255, 255, 255, 0.96); }
+    html[data-theme="light"] .tab-btn.active { color: #0969da; background: rgba(9, 105, 218, 0.08); }
+    html[data-theme="light"] .btn-mic { background: rgba(9, 105, 218, 0.08); border-color: #0969da; color: #0969da; }
+    html[data-theme="light"] .btn-mic.listening { background: #1a7f37; border-color: #1a7f37; color: #ffffff; }
+    html[data-theme="light"] .btn-wake.on { background: rgba(26, 127, 55, 0.12); border-color: #1a7f37; color: #1a7f37; }
+    html[data-theme="light"] .voice-heard { color: #0969da; }
+    html[data-theme="light"] .theme-btn.active { background: rgba(9, 105, 218, 0.1); color: #0969da; }
+
+    html[data-theme="light"] .badge-feed { background: rgba(9, 105, 218, 0.12); color: #0969da; }
+    html[data-theme="light"] .badge-breast { background: rgba(26, 127, 55, 0.12); color: #1a7f37; }
+    html[data-theme="light"] .badge-diaper { background: rgba(154, 103, 0, 0.12); color: #9a6700; }
+    html[data-theme="light"] .badge-sleep { background: rgba(27, 124, 131, 0.12); color: #1b7c83; }
+    html[data-theme="light"] .badge-temp { background: rgba(207, 34, 46, 0.12); color: #cf222e; }
+    html[data-theme="light"] .badge-fever { background: rgba(207, 34, 46, 0.18); color: #a40e26; }
+    html[data-theme="light"] .badge-med { background: rgba(191, 57, 137, 0.12); color: #bf3989; }
+    html[data-theme="light"] .badge-note { background: rgba(130, 80, 223, 0.12); color: #8250df; }
+    html[data-theme="light"] .badge-plan { background: rgba(26, 127, 55, 0.12); color: #1a7f37; }
+
+    html[data-theme="light"] .log-memo { color: #0969da; }
+    html[data-theme="light"] .filter-active { background: rgba(9, 105, 218, 0.1); border-color: #0969da; color: #0969da; }
+    html[data-theme="light"] .poop-panel { border-color: #8250df; }
+    html[data-theme="light"] .tag-chip.selected { background: rgba(130, 80, 223, 0.12); border-color: #8250df; color: #6639ba; }
+    html[data-theme="light"] .btn-pee { border-color: #9a6700; color: #9a6700; }
+    html[data-theme="light"] .btn-poop { border-color: #8250df; color: #8250df; }
+    html[data-theme="light"] .btn-sleep { border-color: #1b7c83; color: #1b7c83; }
+    html[data-theme="light"] .btn-temp { border-color: #cf222e; color: #cf222e; }
+    html[data-theme="light"] .btn-med { border-color: #bf3989; color: #bf3989; }
+    html[data-theme="light"] .cal-wd:first-child,
+    html[data-theme="light"] .cal-day:nth-child(7n + 1) .cal-num { color: #cf222e; }
+    html[data-theme="light"] .cal-wd:last-child,
+    html[data-theme="light"] .cal-day:nth-child(7n) .cal-num { color: #0969da; }
+    html[data-theme="light"] .cal-day.selected { background: rgba(9, 105, 218, 0.08); }
+
+    html[data-theme="light"] .toast { background: #ffffff; border-color: #d0d7de; color: #1f2328; box-shadow: 0 10px 28px rgba(27, 31, 36, 0.18); }
+    html[data-theme="light"] .listen-banner { background: rgba(240, 253, 244, 0.98); border-color: #1a7f37; color: #0a3622; box-shadow: 0 10px 26px rgba(27, 31, 36, 0.2); }
+    html[data-theme="light"] .listen-sub,
+    html[data-theme="light"] .listen-timer { color: #1a7f37; }
+    html[data-theme="light"] .listen-text { color: #0969da; }
+    html[data-theme="light"] .modal ol { color: #3b434c; }
+    html[data-theme="light"] .wn-state.on,
+    html[data-theme="light"] .wn-remain { color: #1a7f37; }
+    html[data-theme="light"] .wn-preset.active { background: rgba(9, 105, 218, 0.1); border-color: #0969da; color: #0969da; }
+    html[data-theme="light"] .wn-timer.active { background: rgba(26, 127, 55, 0.12); border-color: #1a7f37; color: #1a7f37; }
+    html[data-theme="light"] input[type="range"]::-webkit-slider-runnable-track { background: #d0d7de; }
+    html[data-theme="light"] input[type="range"]::-webkit-slider-thumb { background: #0969da; }
+    html[data-theme="light"] input[type="range"]::-moz-range-track { background: #d0d7de; }
+    html[data-theme="light"] input[type="range"]::-moz-range-thumb { background: #0969da; }
+
+    /* 아이폰 폭(375~430px) 전용 미세 조정 */
+    @media (max-width: 430px) {
+      body { padding-left: calc(10px + var(--safe-left)); padding-right: calc(10px + var(--safe-right)); }
+      .card { padding: 13px; border-radius: 14px; }
+      .standby-avatar { width: 142px; height: 142px; border-radius: 30px; }
+      .standby-dday { font-size: 1.45rem; }
+      .summary-bar { grid-template-columns: 1fr 1fr; }
+      .summary-bar > .stat-box:last-child { grid-column: 1 / -1; }
+      .preset-grid { gap: 6px; }
+      .preset-btn { padding: 9px 2px; font-size: 0.82rem; }
+      .value-control { padding: 6px 8px; }
+      .value-control > button { padding: 8px 12px !important; }
+      .big-num { font-size: 1.4rem; }
+      .timer-display { font-size: 1.55rem; }
+      .quick-grid { gap: 6px; }
+      .quick-grid > button { padding: 11px 4px; font-size: 0.88rem; }
+      .cal-grid, .cal-weekdays { gap: 4px; }
+      .cal-day { min-height: 46px; padding: 4px; }
+      .cal-num { font-size: 0.8rem; }
+      .log-list { max-height: min(62vh, 520px); }
+      .btn-mic { flex: 1 1 100%; }
+      .btn-wake { flex: 1 1 0; }
+    }
   </style>
 </head>
 <body>
@@ -600,20 +1099,39 @@
     <input type="email" id="loginEmail" placeholder="이메일 주소" autocomplete="email" />
     <input type="password" id="loginPassword" placeholder="비밀번호" autocomplete="current-password" />
     <button class="btn-primary" onclick="signIn()">로그인</button>
-    <div id="authError" style="color:#f85149; font-size:0.85rem;"></div>
+    <div id="authError" style="color:var(--accent-red); font-size:0.85rem;"></div>
   </div>
 
   <!-- 메인 앱 -->
   <div id="appSection" class="stack" style="display:none;">
+
+    <!-- 음성 기록 바 (말로 기록 · 복복아 상시듣기 · 전체화면) -->
+    <div class="card voice-bar" id="voiceBar">
+      <div class="voice-row">
+        <button class="btn-mic" id="micBtn" onclick="startMicOnce()">
+          <span class="mic-ico">🎤</span><span class="mic-txt">말로 기록</span>
+        </button>
+        <button class="btn-small btn-wake" id="wakeBtn" onclick="toggleWakeMode()" title="예) 복복아 분유 120 · 복복아 소변 · 복복아 체온 37.5">👂 복복아: 꺼짐</button>
+        <button class="btn-small" id="fsBtn" onclick="toggleFullscreen()">⛶ 전체화면</button>
+      </div>
+      <div class="voice-line">
+        <span class="dot" id="voiceDot"></span>
+        <span id="voiceStatus">마이크를 누르면 말로 기록할 수 있어요</span>
+      </div>
+      <div class="voice-heard" id="voiceHeard"></div>
+    </div>
 
     <!-- 동기화 상태 바 -->
     <div class="card sync-bar">
       <div class="sync-status">
         <span id="syncDot" class="dot"></span>
         <span id="syncText">연결 확인 중...</span>
-        <span id="queueBadge" style="font-size:0.8rem; color:#e3b341;"></span>
+        <span id="queueBadge" style="font-size:0.8rem; color:var(--c-diaper);"></span>
       </div>
       <button class="btn-small" onclick="flushQueue()">즉시 동기화</button>
+      <div class="sync-quick">
+        <button class="btn-small" id="wnQuickBtn" onclick="toggleWhiteNoise()">🔊 소음기</button>
+      </div>
     </div>
 
     <!-- 1탭: 대기화면 (시계 · 날짜 · D-day · 대표사진) -->
@@ -627,15 +1145,45 @@
         <div class="standby-mini-grid">
           <div class="standby-mini">
             <div style="font-size:0.78rem; color:var(--text-sub);">마지막 수유 후</div>
-            <div style="font-size:1.25rem; font-weight:800; color:#58a6ff; margin-top:2px;" id="standbyLastFeed">기록 없음</div>
+            <div style="font-size:1.25rem; font-weight:800; color:var(--c-feed); margin-top:2px;" id="standbyLastFeed">기록 없음</div>
           </div>
           <div class="standby-mini">
             <div style="font-size:0.78rem; color:var(--text-sub);">마지막 기저귀 후</div>
-            <div style="font-size:1.25rem; font-weight:800; color:#e3b341; margin-top:2px;" id="standbyLastDiaper">기록 없음</div>
+            <div style="font-size:1.25rem; font-weight:800; color:var(--c-diaper); margin-top:2px;" id="standbyLastDiaper">기록 없음</div>
           </div>
         </div>
 
         <button class="btn-small" id="btnWakeLock" onclick="toggleWakeLock()">화면 켜짐 유지: 꺼짐</button>
+      </div>
+
+      <!-- 백색소음기 (Web Audio 합성, 오프라인 동작) -->
+      <div class="card">
+        <div class="section-title">
+          <span>🎵 백색소음기</span>
+          <span class="wn-state" id="wnStateLabel">꺼짐</span>
+        </div>
+        <div class="wn-presets" id="wnPresets">
+          <button class="btn-small wn-preset active" data-wn="white" onclick="setWhiteNoisePreset('white', this)">화이트</button>
+          <button class="btn-small wn-preset" data-wn="pink" onclick="setWhiteNoisePreset('pink', this)">핑크·자궁</button>
+          <button class="btn-small wn-preset" data-wn="brown" onclick="setWhiteNoisePreset('brown', this)">브라운·바람</button>
+          <button class="btn-small wn-preset" data-wn="rain" onclick="setWhiteNoisePreset('rain', this)">빗소리</button>
+          <button class="btn-small wn-preset" data-wn="shh" onclick="setWhiteNoisePreset('shh', this)">쉬~</button>
+        </div>
+        <div class="wn-controls">
+          <button class="btn-primary wn-play" id="wnPlayBtn" onclick="toggleWhiteNoise()">▶ 재생</button>
+          <div class="wn-vol">
+            <span>🔉</span>
+            <input type="range" id="wnVolume" min="0" max="100" step="1" value="55" oninput="setWhiteNoiseVolume(this.value)" aria-label="백색소음 볼륨" />
+            <span id="wnVolLabel">55</span>
+          </div>
+        </div>
+        <div class="wn-timers">
+          <button class="btn-small wn-timer active" data-wn-timer="0" onclick="setWhiteNoiseTimer(0, this)">계속</button>
+          <button class="btn-small wn-timer" data-wn-timer="15" onclick="setWhiteNoiseTimer(15, this)">15분</button>
+          <button class="btn-small wn-timer" data-wn-timer="30" onclick="setWhiteNoiseTimer(30, this)">30분</button>
+          <button class="btn-small wn-timer" data-wn-timer="60" onclick="setWhiteNoiseTimer(60, this)">60분</button>
+          <span class="wn-remain" id="wnRemain"></span>
+        </div>
       </div>
     </section>
 
@@ -645,17 +1193,17 @@
         <div class="top-grid">
           <div class="elapsed-card feed">
             <div class="elapsed-label">마지막 수유 후 경과</div>
-            <div class="elapsed-val" id="elapsedFeed" style="color:#58a6ff;">기록 없음</div>
+            <div class="elapsed-val" id="elapsedFeed" style="color:var(--c-feed);">기록 없음</div>
             <div class="elapsed-sub" id="subFeed">첫 수유를 기록해 주세요.</div>
           </div>
           <div class="elapsed-card diaper">
             <div class="elapsed-label">마지막 기저귀 후 경과</div>
-            <div class="elapsed-val" id="elapsedDiaper" style="color:#e3b341;">기록 없음</div>
+            <div class="elapsed-val" id="elapsedDiaper" style="color:var(--c-diaper);">기록 없음</div>
             <div class="elapsed-sub" id="subDiaper">기저귀 기록이 없습니다.</div>
           </div>
           <div class="elapsed-card sleep">
             <div class="elapsed-label">마지막 수면/기상 후 경과</div>
-            <div class="elapsed-val" id="elapsedSleep" style="color:#56d4dd;">기록 없음</div>
+            <div class="elapsed-val" id="elapsedSleep" style="color:var(--c-sleep);">기록 없음</div>
             <div class="elapsed-sub" id="subSleep">수면 기록이 없습니다.</div>
           </div>
         </div>
@@ -671,23 +1219,23 @@
         <div class="summary-bar">
           <div class="stat-box">
             <div class="stat-title">총 수유량</div>
-            <div class="stat-num" id="sumMl" style="color:#79c0ff;">0 ml</div>
+            <div class="stat-num" id="sumMl" style="color:var(--c-blue);">0 ml</div>
           </div>
           <div class="stat-box">
             <div class="stat-title">수유 횟수</div>
-            <div class="stat-num" id="sumFeedCount" style="color:#56d364;">0 회</div>
+            <div class="stat-num" id="sumFeedCount" style="color:var(--c-green);">0 회</div>
           </div>
           <div class="stat-box">
             <div class="stat-title">기저귀</div>
-            <div class="stat-num" id="sumDiaperCount" style="color:#e3b341;">0 회</div>
+            <div class="stat-num" id="sumDiaperCount" style="color:var(--c-diaper);">0 회</div>
           </div>
           <div class="stat-box">
             <div class="stat-title">누적 수면</div>
-            <div class="stat-num" id="sumSleepMin" style="color:#56d4dd;">0분</div>
+            <div class="stat-num" id="sumSleepMin" style="color:var(--c-sleep);">0분</div>
           </div>
           <div class="stat-box">
             <div class="stat-title">최근 체온 / 투약</div>
-            <div class="stat-num" id="sumHealth" style="color:#ffa198; font-size:0.98rem;">-</div>
+            <div class="stat-num" id="sumHealth" style="color:var(--c-temp); font-size:0.98rem;">-</div>
           </div>
         </div>
       </div>
@@ -708,7 +1256,7 @@
           <div class="section-title">🍼 분유 · 유축 기록</div>
           <div class="value-control">
             <button onclick="adjustMl(-10)" style="padding: 10px 18px;">-10</button>
-            <div class="big-num" style="color:#79c0ff;"><span id="mlAmount">100</span> ml</div>
+            <div class="big-num" style="color:var(--c-blue);"><span id="mlAmount">100</span> ml</div>
             <button onclick="adjustMl(10)" style="padding: 10px 18px;">+10</button>
           </div>
           <div class="preset-grid">
@@ -745,7 +1293,7 @@
             </div>
 
             <div class="poop-panel" id="poopPanel">
-              <div style="font-size:0.84rem; color:#d2a8ff; font-weight:700; margin-bottom:8px;">대변 상태 태그 선택</div>
+              <div style="font-size:0.84rem; color:var(--accent-purple); font-weight:700; margin-bottom:8px;">대변 상태 태그 선택</div>
               <div class="tag-chips" id="poopTagChips">
                 <button type="button" class="tag-chip" data-tag="황금변" onclick="selectPoopTag(this)">황금변</button>
                 <button type="button" class="tag-chip" data-tag="묽음/설사" onclick="selectPoopTag(this)">묽음/설사</button>
@@ -767,7 +1315,7 @@
           <div class="section-title">🌡️ 체온 기록</div>
           <div class="value-control">
             <button onclick="adjustTemp(-0.1)" style="padding: 10px 18px;">-0.1</button>
-            <div class="big-num" id="tempDisplay" style="color:#ffa198;">36.5°C</div>
+            <div class="big-num" id="tempDisplay" style="color:var(--c-temp);">36.5°C</div>
             <button onclick="adjustTemp(0.1)" style="padding: 10px 18px;">+0.1</button>
           </div>
           <div class="preset-grid">
@@ -838,7 +1386,7 @@
         <div class="section-title">
           <span id="calSelectedTitle">📌 선택일 일정·메모</span>
         </div>
-        <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <div class="plan-row">
           <input type="text" id="planTitleInput" placeholder="예: 소아과 예방접종, 영유아 검진, 100일 촬영" />
           <button class="btn-small btn-primary" onclick="addCalendarPlan()">일정 추가</button>
         </div>
@@ -864,11 +1412,20 @@
     <!-- 5탭: 설정·백업 -->
     <section id="tab-settings" class="tab-panel">
       <div class="card">
+        <div class="section-title">🎨 화면 테마</div>
+        <div class="theme-seg" id="themeSeg">
+          <button class="btn-small theme-btn" data-theme-set="system" onclick="setTheme('system')">시스템</button>
+          <button class="btn-small theme-btn" data-theme-set="light" onclick="setTheme('light')">라이트</button>
+          <button class="btn-small theme-btn" data-theme-set="dark" onclick="setTheme('dark')">다크</button>
+        </div>
+        <div class="theme-note">‘시스템’을 고르면 아이폰 설정의 라이트·다크 모드를 그대로 따라가요. 선택한 값은 다음에 앱을 열어도 유지됩니다.</div>
+      </div>
+      <div class="card">
         <div class="section-title">👶 아기 프로필 · 생후일수 설정</div>
         <div class="profile-row">
           <div class="mini-avatar" id="settingsAvatar">👶</div>
           <div>
-            <div style="font-size:1.15rem; font-weight:800; color:#79c0ff;" id="settingsAgeText">출생일 미설정</div>
+            <div style="font-size:1.15rem; font-weight:800; color:var(--c-blue);" id="settingsAgeText">출생일 미설정</div>
             <div style="font-size:0.84rem; color:var(--text-sub);" id="settingsBirthText">출생일을 입력해 주세요.</div>
           </div>
         </div>
@@ -891,9 +1448,40 @@
           <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
           <button class="btn-small" onclick="signOut()">로그아웃</button>
         </div>
-        <button class="btn-small" style="width:100%; color:#f85149;" onclick="clearAllLogs()">전체 기록 삭제</button>
+        <button class="btn-small" style="width:100%; color:var(--accent-red);" onclick="clearAllLogs()">전체 기록 삭제</button>
       </div>
     </section>
+  </div>
+
+  <!-- 호출어("복복아") 감지 시 듣고 있음 표시 -->
+  <div class="listen-banner" id="listenBanner" role="status" aria-live="assertive">
+    <span class="listen-mic">🎙️</span>
+    <div class="listen-body">
+      <div class="listen-title"><span id="listenTitle">네, 말씀하세요!</span> <span class="listen-sub" id="listenSub">(듣는 중…)</span></div>
+      <div class="listen-text" id="listenText"></div>
+    </div>
+    <span class="listen-timer" id="listenTimer"></span>
+  </div>
+
+  <!-- 음성 기록 토스트 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 전체화면 안내 (아이폰: 홈 화면에 추가) -->
+  <div class="modal-backdrop" id="fsGuide" onclick="if (event.target === this) closeFullscreenGuide()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fsGuideTitle">
+      <h3 id="fsGuideTitle">📱 주소창 없이 전체화면으로 쓰는 방법</h3>
+      <ol>
+        <li>Safari에서 이 페이지를 연 상태에서 <b>하단(또는 상단)의 공유 버튼</b> <span class="share-ico">□↑</span> 을 누릅니다.</li>
+        <li>메뉴를 아래로 내려 <b>‘홈 화면에 추가’</b>를 선택합니다.</li>
+        <li>오른쪽 위 <b>‘추가’</b>를 누르면 홈 화면에 <b>복복이 기록</b> 아이콘이 생깁니다.</li>
+        <li>그 아이콘으로 열면 <b>주소창 없이 전체화면 앱</b>으로 실행됩니다.</li>
+      </ol>
+      <div class="modal-note">카카오톡·인스타그램 같은 앱 안의 브라우저에서는 ‘홈 화면에 추가’가 보이지 않아요. 그럴 때는 아래 <b>주소 복사</b>로 주소를 복사해 Safari에 붙여넣어 열어 주세요.</div>
+      <div class="btn-row">
+        <button class="btn-small" onclick="copyPageUrl()">주소 복사</button>
+        <button class="btn-small btn-primary" onclick="closeFullscreenGuide()">확인</button>
+      </div>
+    </div>
   </div>
 
   <!-- 하단 5탭 내비게이션 -->
@@ -1193,7 +1781,7 @@
       const dayItems = logs.filter(l => isSameDate(l.timestamp, selectedDate) && (l.category === 'plan' || l.category === 'note' || l.memo));
       const listEl = document.getElementById('calDayItems');
       if (dayItems.length === 0) {
-        listEl.innerHTML = `<div style="text-align:center; color:#8b949e; padding:18px;">등록된 일정이나 메모가 없습니다.</div>`;
+        listEl.innerHTML = `<div style="text-align:center; color:var(--text-sub); padding:18px;">등록된 일정이나 메모가 없습니다.</div>`;
         return;
       }
 
@@ -1477,7 +2065,7 @@
     function refreshControls() {
       document.getElementById('mlAmount').textContent = state.ml;
       document.getElementById('tempDisplay').textContent = `${Number(state.temp || 36.5).toFixed(1)}°C`;
-      document.getElementById('tempDisplay').style.color = Number(state.temp) >= 37.5 ? '#ff7b72' : '#ffa198';
+      document.getElementById('tempDisplay').style.color = Number(state.temp) >= 37.5 ? 'var(--accent-red)' : 'var(--c-temp)';
     }
 
     function getSelectedTimestamp() {
@@ -1717,7 +2305,7 @@
         const bss = String(sec % 60).padStart(2, '0');
         breastEl.textContent = `${bmm}:${bss}`;
         sideLabel.textContent = `${state.breastSide} 진행 중`;
-        sideLabel.style.color = '#56d364';
+        sideLabel.style.color = 'var(--c-green)';
         btnLeft.className = state.breastSide === '왼쪽 직수' ? 'btn-active' : '';
         btnLeft.textContent = state.breastSide === '왼쪽 직수' ? '왼쪽 종료·저장' : '왼쪽 전환';
         btnRight.className = state.breastSide === '오른쪽 직수' ? 'btn-active' : '';
@@ -1725,7 +2313,7 @@
       } else {
         breastEl.textContent = '00:00';
         sideLabel.textContent = '대기 중';
-        sideLabel.style.color = '#8b949e';
+        sideLabel.style.color = 'var(--text-sub)';
         btnLeft.className = '';
         btnLeft.textContent = '왼쪽 시작';
         btnRight.className = '';
@@ -1778,7 +2366,7 @@
       });
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div style="text-align:center; color:#8b949e; padding:24px;">선택한 날짜에 표시할 기록이 없습니다.</div>`;
+        listEl.innerHTML = `<div style="text-align:center; color:var(--text-sub); padding:24px;">선택한 날짜에 표시할 기록이 없습니다.</div>`;
         return;
       }
 
@@ -1799,7 +2387,7 @@
           <div class="log-item">
             <div class="log-main">
               <div class="log-top">
-                <span style="color:#8b949e; font-variant-numeric:tabular-nums;">${formatTime(l.timestamp)}</span>
+                <span style="color:var(--text-sub); font-variant-numeric:tabular-nums;">${formatTime(l.timestamp)}</span>
                 <span class="badge ${cls}">${label}</span>
                 <strong>${escapeHtml(l.detail)}</strong>
               </div>
@@ -1884,6 +2472,1147 @@
 
     window.addEventListener('online', () => flushQueue());
     window.addEventListener('offline', () => updateSyncBadge('offline', '오프라인 모드 (로컬 저장)'));
+
+    /* ==================================================================
+       iPhone 전체화면 (주소창 없는 앱 모드)
+       ================================================================== */
+    function isIosDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function isStandaloneMode() {
+      if (window.navigator.standalone === true) return true;
+      try {
+        return window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches ||
+          window.matchMedia('(display-mode: minimal-ui)').matches;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function currentFullscreenEl() {
+      return document.fullscreenElement || document.webkitFullscreenElement ||
+        document.mozFullScreenElement || document.msFullscreenElement || null;
+    }
+
+    function updateFullscreenBtn() {
+      const btn = document.getElementById('fsBtn');
+      if (!btn) return;
+      // 이미 홈 화면 앱(standalone)으로 실행 중이면 안내 버튼을 숨긴다
+      if (isStandaloneMode() && !currentFullscreenEl()) {
+        btn.style.display = 'none';
+        return;
+      }
+      btn.style.display = '';
+      btn.textContent = currentFullscreenEl() ? '⛶ 전체화면 끄기' : '⛶ 전체화면';
+    }
+
+    async function toggleFullscreen() {
+      if (currentFullscreenEl()) {
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
+          else if (document.msExitFullscreen) document.msExitFullscreen();
+        } catch (e) {}
+        updateFullscreenBtn();
+        return;
+      }
+      if (isStandaloneMode()) {
+        toast('이미 홈 화면 앱(전체화면)으로 열려 있어요.', 'ok');
+        return;
+      }
+      // 아이폰 Safari는 요소 requestFullscreen을 막아 둔 상태 → 홈 화면 추가 안내
+      if (isIosDevice()) {
+        openFullscreenGuide();
+        return;
+      }
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen ||
+        el.mozRequestFullScreen || el.msRequestFullscreen;
+      if (!req) {
+        openFullscreenGuide();
+        return;
+      }
+      try {
+        await req.call(el, { navigationUI: 'hide' });
+        updateFullscreenBtn();
+      } catch (e) {
+        openFullscreenGuide();
+      }
+    }
+
+    function openFullscreenGuide() {
+      const modal = document.getElementById('fsGuide');
+      if (modal) modal.classList.add('open');
+    }
+    function closeFullscreenGuide() {
+      const modal = document.getElementById('fsGuide');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function copyPageUrl() {
+      const url = location.href;
+      const done = () => toast('주소를 복사했어요. Safari 주소창에 붙여넣어 열어 주세요.', 'ok', 4200);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => prompt('주소를 복사해 주세요', url));
+      } else {
+        prompt('주소를 복사해 주세요', url);
+      }
+    }
+
+    ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange']
+      .forEach(evt => document.addEventListener(evt, updateFullscreenBtn));
+
+    /* ==================================================================
+       음성 기록 + "복복아" 상시 듣기 (Web Speech API)
+       ================================================================== */
+    const SRClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    // 호출어: 복복아 / 복복이 / 복보가 / 뽁뽁아 … (오인식 대비, 띄어쓰기 무관)
+    const WAKE_RE = /(복\s*복\s*[아이야앙]|복\s*보\s*가|뽁\s*뽁\s*[아이]|복\s*복)/;
+
+    let wakeOn = false;
+    let sr = null;
+    let srActive = false;
+    let srMode = null;
+    let srWantStop = false;
+    let srFatal = false;
+    let srFailures = 0;
+    let srEverStarted = false;
+    let srRestartTimer = null;
+    let srLastFinal = '';
+    let srLastFinalAt = 0;
+    let voiceWakeLock = null;
+    let toastTimer = null;
+    const WAKE_CMD_WINDOW_MS = 7000;
+    let cmdWindowUntil = 0;
+    let listenTick = null;
+    let lastCueAt = 0;
+
+    function toast(msg, kind = 'ok', ms = 3400) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `toast show ${kind}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = `toast ${kind}`; }, ms);
+    }
+
+    function setVoiceStatus(text, kind = '') {
+      const s = document.getElementById('voiceStatus');
+      const d = document.getElementById('voiceDot');
+      if (s) s.textContent = text;
+      if (d) d.className = `dot ${kind}`;
+    }
+
+    function setVoiceHeard(text, isFinal) {
+      const el = document.getElementById('voiceHeard');
+      if (!el) return;
+      if (!text) {
+        el.textContent = '';
+        el.classList.remove('show');
+        return;
+      }
+      el.textContent = `${isFinal ? '🎧 들은 말' : '… 듣는 중'} : “${text}”`;
+      el.classList.add('show');
+    }
+
+    function setMicUI(listening) {
+      const btn = document.getElementById('micBtn');
+      if (!btn) return;
+      btn.classList.toggle('listening', !!listening);
+      const txt = btn.querySelector('.mic-txt');
+      if (txt) txt.textContent = listening ? '듣는 중…' : '말로 기록';
+    }
+
+    function extractAfterWake(text) {
+      const t = String(text || '');
+      const m = WAKE_RE.exec(t);
+      if (!m) return null;
+      return t.slice(m.index + m[0].length).replace(/^[\s,.!?~·…]+/, '').trim();
+    }
+
+    const KO_DIGITS = { 영: 0, 공: 0, 한: 1, 일: 1, 두: 2, 이: 2, 세: 3, 삼: 3, 네: 4, 사: 4, 오: 5, 육: 6, 칠: 7, 팔: 8, 구: 9 };
+    const KO_UNITS = { 십: 10, 백: 100, 천: 1000 };
+
+    function koNumToNum(str) {
+      if (!str) return null;
+      let total = 0;
+      let cur = 0;
+      let found = false;
+      for (const ch of str) {
+        if (ch in KO_UNITS) {
+          found = true;
+          cur = (cur || 1) * KO_UNITS[ch];
+          total += cur;
+          cur = 0;
+        } else if (ch in KO_DIGITS) {
+          found = true;
+          cur = cur * 10 + KO_DIGITS[ch];
+        } else {
+          return null;
+        }
+      }
+      return found ? total + cur : null;
+    }
+
+    // "백이십 ml" → "120ml", "삼십칠 점 오" → "37.5", "분유 백이십" → "분유 120"
+    function normalizeKoNumbers(text) {
+      let out = String(text);
+
+      // 소수점(점) 앞뒤 한글 숫자
+      out = out.replace(/([영공일이삼사오육칠팔구십백천]+)\s*점\s*([영공일이삼사오육칠팔구])/g, (whole, a, b) => {
+        const v = koNumToNum(a);
+        return v == null ? whole : `${v}.${KO_DIGITS[b]}`;
+      });
+
+      // 단위가 붙은 한글 숫자 ("백이십분", "삼십ml")
+      out = out.replace(/([영공한일두이세삼네사오육칠팔구십백천]{1,8})\s*(ml|미리리터|미리|밀리리터|밀리|씨씨|cc|시간|분|도씨|도|개|회)/gi,
+        (whole, numStr, unit) => {
+          const v = koNumToNum(numStr);
+          return v == null ? whole : `${v}${String(unit).toLowerCase()}`;
+        });
+
+      // 띄어 쓴 한글 숫자 ("분유 백이십")
+      out = out.replace(/(^|[\s(\[])([영공한일두이세삼네사오육칠팔구십백천]{2,6})(?=[\s,.!?~]|$)/g,
+        (whole, pre, numStr) => {
+          const v = koNumToNum(numStr);
+          return v == null ? whole : `${pre}${v}`;
+        });
+
+      return out.replace(/(\d)\s*점\s*(\d)/g, '$1.$2');
+    }
+
+    // 음성 문장 → 기록 동작 목록 (순수 함수: 화면·DB를 건드리지 않음)
+    function parseVoiceActions(rawText) {
+      const src = normalizeKoNumbers(String(rawText || '').replace(/\s+/g, ' ').trim());
+      const n = src.toLowerCase();
+      if (!n) return [];
+
+      // 1) "메모 …" 는 통째로 메모로
+      const memoPrefix = src.match(/^(?:메모|노트)\s*[:：]?\s*(.+)$/);
+      if (memoPrefix && memoPrefix[1].trim()) {
+        return [{ type: 'note', text: memoPrefix[1].trim(), label: '메모' }];
+      }
+
+      const actions = [];
+
+      // 2) 체온
+      if (/체온|열\s*(재|측정|나|있)|온도|발열/.test(n)) {
+        const tm = src.match(/(\d{2}(?:\.\d)?)\s*(?:도|℃|도씨)?/);
+        let v = tm ? parseFloat(tm[1]) : Number(state.temp || 36.5);
+        if (!(v >= 34 && v <= 42)) v = Number(state.temp || 36.5);
+        v = Number(v.toFixed(1));
+        actions.push({ type: 'temp', value: v, label: `체온 ${v}°C` });
+      }
+
+      // 3) 투약
+      const medTable = [
+        { re: /비타민\s*d|비타민디|비타민/, name: '비타민D' },
+        { re: /유산균|프로바이오/, name: '유산균' },
+        { re: /해열제|타이레놀|아세트아미노펜|부루펜/, name: '해열제' },
+        { re: /철분/, name: '철분제' }
+      ];
+      let medHit = medTable.find(m => m.re.test(n)) || null;
+      if (!medHit && /약\s*(먹|줬|투약|복용|발라)/.test(n)) medHit = { name: '약' };
+      if (medHit) actions.push({ type: 'med', name: medHit.name, label: `${medHit.name} 투약` });
+
+      // 4) 수유 (유축 → 모유/직수 → 분유 순서로 판별)
+      const mlM = src.match(/(\d{1,3})\s*(?:ml|미리리터|미리|밀리리터|밀리|씨씨|cc)/i) ||
+        src.match(/(\d{1,3})\s*(?:먹|모금|정도|씩)/);
+      let ml = mlM ? parseInt(mlM[1], 10) : null;
+      if (ml == null) {
+        // 단위 없이 말한 수유량 (예: "분유 120")
+        const bareM = src.match(/(?:분유|우유|유축|착유|짜낸|젖병)\s*(?:을|를|은|는|이|가)?\s*(\d{1,3})(?=\s|$|[^\d])/);
+        if (bareM) ml = parseInt(bareM[1], 10);
+      }
+      if (ml != null) ml = Math.min(400, Math.max(5, ml));
+
+      const minM = src.match(/(\d{1,3})\s*분/);
+      const hourM = src.match(/(\d{1,2})\s*시간/);
+      let minutes = null;
+      if (minM) minutes = parseInt(minM[1], 10);
+      else if (hourM) minutes = parseInt(hourM[1], 10) * 60;
+
+      const side = /왼쪽|왼\s*쪽|왼|좌측/.test(n) ? '왼쪽' : (/오른쪽|오른\s*쪽|오른|우측/.test(n) ? '오른쪽' : null);
+
+      if (/유축|착유|짠\s*유|짜낸/.test(n)) {
+        const v = ml || Number(state.ml || 100);
+        actions.push({ type: 'feed', kind: '유축', ml: v, label: `유축 ${v}ml` });
+      } else if (/모유|직수|젖\s*(먹|물|을)/.test(n) || (side && minutes)) {
+        actions.push({ type: 'breast', side, minutes, label: `모유${side ? ' ' + side : ''}${minutes ? ' ' + minutes + '분' : ''}` });
+      } else if (/분유|우유|젖병|파우더|수유/.test(n)) {
+        const v = ml || Number(state.ml || 100);
+        actions.push({ type: 'feed', kind: '분유', ml: v, label: `분유 ${v}ml` });
+      }
+
+      // 5) 기저귀
+      let poopTag = null;
+      if (/황금|노란|노랑/.test(n)) poopTag = '황금변';
+      else if (/묽|설사|무른|물똥/.test(n)) poopTag = '묽음/설사';
+      else if (/단단|변비|딱딱|굵은/.test(n)) poopTag = '단단함/변비';
+      else if (/녹|초록/.test(n)) poopTag = '녹변';
+      else if (/소량|조금|약간/.test(n)) poopTag = '소량';
+
+      const wantPoop = /대변|똥|응가|변이/.test(n);
+      const wantPee = /소변|오줌|쉬야|쉬\s*(했|마|를|기저귀)/.test(n);
+
+      if (wantPoop) {
+        actions.push({
+          type: 'diaper',
+          detail: poopTag ? `대변 기저귀 (${poopTag})` : '대변 기저귀',
+          label: poopTag ? `대변 (${poopTag})` : '대변'
+        });
+      }
+      if (wantPee) {
+        actions.push({ type: 'diaper', detail: '소변 기저귀', label: '소변' });
+      }
+      if (!wantPoop && !wantPee && /기저귀/.test(n)) {
+        actions.push({ type: 'diaper', detail: '기저귀', label: '기저귀' });
+      }
+
+      // 6) 수면 시작 / 기상
+      const sleepStart = /수면\s*(시작|재우)|재웠|잠들|자러|낮잠\s*(시작|자)/.test(n);
+      const sleepEnd = /기상|깼|깨어|일어났|일어나|수면\s*(종료|끝)|깨웠|잠\s*깨/.test(n);
+      if (sleepEnd) actions.push({ type: 'sleep', action: 'end', label: '수면 종료' });
+      else if (sleepStart) actions.push({ type: 'sleep', action: 'start', label: '수면 시작' });
+
+      // 7) "37.5도" 처럼 숫자만 말한 경우
+      if (actions.length === 0) {
+        const bareTemp = src.trim().match(/^(\d{2}(?:\.\d)?)\s*(?:도|도씨|℃)$/);
+        if (bareTemp) {
+          const v = Number(Number(bareTemp[1]).toFixed(1));
+          if (v >= 34 && v <= 42) actions.push({ type: 'temp', value: v, label: `체온 ${v}°C` });
+        }
+      }
+
+      // 8) 그래도 못 알아들었으면 "… 메모" 형태만 처리
+      if (actions.length === 0) {
+        const tailMemo = src.match(/(.+?)\s*(?:이라고|라고)?\s*메모/);
+        if (tailMemo && tailMemo[1].trim()) {
+          actions.push({ type: 'note', text: tailMemo[1].trim(), label: '메모' });
+        }
+      }
+
+      return actions;
+    }
+
+    function applyVoiceAction(a) {
+      if (a.type === 'feed') {
+        state.ml = a.ml;
+        addLog('feed', `${a.kind} ${a.ml}ml`, a.ml, 0, '');
+        syncState();
+        return true;
+      }
+      if (a.type === 'breast') {
+        const base = a.side ? `${a.side} 직수` : '직수';
+        const detail = a.minutes ? `${base} (${a.minutes}분)` : base;
+        addLog('breast', detail, 0, 0, '');
+        return true;
+      }
+      if (a.type === 'diaper') {
+        addLog('diaper', a.detail, 0, 0, '');
+        return true;
+      }
+      if (a.type === 'temp') {
+        state.temp = a.value;
+        addLog('temp', `체온 ${a.value.toFixed(1)}°C${a.value >= 37.5 ? ' (발열 주의)' : ''}`, 0, 0, '', a.value);
+        syncState();
+        return true;
+      }
+      if (a.type === 'med') {
+        addLog('med', `${a.name} 복용`, 0, 0, '');
+        return true;
+      }
+      if (a.type === 'note') {
+        addLog('note', a.text, 0, 0, '');
+        return true;
+      }
+      if (a.type === 'sleep') {
+        const now = Date.now();
+        if (a.action === 'start') {
+          if (state.sleepStart) {
+            toast('이미 수면 중이에요. “복복아 기상”이라고 말하면 종료돼요.', 'warn');
+            return false;
+          }
+          state.sleepStart = now;
+          addLog('sleep', '수면 시작', 0, 0, '');
+          syncState();
+          return true;
+        }
+        if (!state.sleepStart) {
+          toast('수면 중이 아니에요. “복복아 수면 시작”이라고 말해 주세요.', 'warn');
+          return false;
+        }
+        const min = Math.max(1, Math.round((now - state.sleepStart) / 60000));
+        const hh = Math.floor(min / 60);
+        const mm = min % 60;
+        const durText = hh > 0 ? `${hh}시간 ${mm}분` : `${mm}분`;
+        addLog('sleep', `수면 종료 (${durText})`, 0, min, '');
+        state.sleepStart = null;
+        syncState();
+        return true;
+      }
+      return false;
+    }
+
+    function runVoiceCommand(text) {
+      const actions = parseVoiceActions(text);
+      if (!actions.length) {
+        const memoEl = document.getElementById('memoInput');
+        if (memoEl && !memoEl.value.trim()) memoEl.value = text;
+        setVoiceStatus('못 알아들었어요 · 메모칸에 넣어 두었어요');
+        toast(`“${text}” — 어떤 항목인지 몰라 메모칸에 넣었어요. 예) 분유 120 · 소변 · 체온 37.5`, 'warn', 5200);
+        return;
+      }
+      const done = [];
+      actions.forEach(a => {
+        try {
+          if (applyVoiceAction(a)) done.push(a.label || a.type);
+        } catch (e) {}
+      });
+      if (done.length) {
+        setVoiceStatus(`방금 기록: ${done.join(' · ')}`, 'listening');
+        toast(`✅ ${done.join(' · ')} 기록했어요`, 'ok');
+      } else if (actions.length) {
+        setVoiceStatus('기록하지 못했어요');
+      }
+    }
+
+    function createRecognition(mode) {
+      const r = new SRClass();
+      r.lang = 'ko-KR';
+      r.interimResults = true;
+      r.maxAlternatives = 1;
+      r.continuous = (mode === 'wake') && !isIosDevice();
+      r.onstart = () => {
+        srActive = true;
+        srEverStarted = true;
+        srFailures = 0;
+        setMicUI(mode === 'once');
+        if (mode === 'once') {
+          setVoiceStatus('듣고 있어요… 말씀해 주세요', 'listening');
+          showListenBanner('듣고 있어요…', '말씀해 주세요');
+        } else {
+          setVoiceStatus('“복복아”를 부르면 기록해요 (듣는 중)', 'listening');
+        }
+      };
+      r.onresult = (ev) => handleSpeechResult(ev);
+      r.onerror = (ev) => handleSpeechError(ev);
+      r.onend = () => handleSpeechEnd(mode);
+      return r;
+    }
+
+    function handleSpeechResult(ev) {
+      let interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const res = ev.results[i];
+        const txt = ((res[0] && res[0].transcript) || '').trim();
+        if (!txt) continue;
+        if (res.isFinal) handleFinalSpeech(txt);
+        else interim += txt;
+      }
+      if (interim) {
+        setVoiceHeard(interim, false);
+        setListenText(interim);
+      }
+    }
+
+    function handleFinalSpeech(text) {
+      const clean = text.replace(/\s+/g, ' ').trim();
+      if (!clean) return;
+      setVoiceHeard(clean, true);
+
+      const now = Date.now();
+      if (clean === srLastFinal && now - srLastFinalAt < 2500) return;
+      srLastFinal = clean;
+      srLastFinalAt = now;
+
+      const after = extractAfterWake(clean);
+
+      if (srMode === 'wake') {
+        if (after !== null) {
+          // 호출어 감지 → 바로 "듣고 있음" 표시 + 신호음
+          armCommandWindow(WAKE_CMD_WINDOW_MS);
+          signalWakeCue();
+          if (!after) {            // "복복아"만 말한 경우 → 명령 대기
+            setListenText('');
+            return;
+          }
+          runVoiceBody(after);
+          return;
+        }
+        // 호출어 뒤 잠깐 쉬었다 이어 말한 명령
+        if (now < cmdWindowUntil) {
+          runVoiceBody(clean);
+          return;
+        }
+        return;                    // 호출어 없는 잡음 → 무시
+      }
+
+      // 원탭 모드: 한 문장만 듣고 처리
+      runVoiceBody(after ? after : clean);
+      srWantStop = true;
+      try { sr && sr.stop(); } catch (e) {}
+    }
+
+    function runVoiceBody(body) {
+      runVoiceCommand(body);
+      cmdWindowUntil = Date.now() + 5000;   // 이어서 말해도 받도록 연장
+      showListenBanner('네, 말씀하세요!', '듣는 중…');
+      startListenTick();
+    }
+
+    function armCommandWindow(ms) {
+      cmdWindowUntil = Date.now() + (ms || WAKE_CMD_WINDOW_MS);
+      showListenBanner('네, 말씀하세요!', '듣는 중…');
+      startListenTick();
+    }
+
+    function showListenBanner(title, sub) {
+      const box = document.getElementById('listenBanner');
+      if (!box) return;
+      const t = document.getElementById('listenTitle');
+      const s = document.getElementById('listenSub');
+      if (t && title) t.textContent = title;
+      if (s) s.textContent = sub ? `(${sub})` : '';
+      box.classList.add('show');
+    }
+
+    function hideListenBanner() {
+      const box = document.getElementById('listenBanner');
+      if (box) box.classList.remove('show');
+      setListenText('');
+      const timerEl = document.getElementById('listenTimer');
+      if (timerEl) timerEl.textContent = '';
+      clearInterval(listenTick);
+      listenTick = null;
+    }
+
+    function setListenText(t) {
+      const el = document.getElementById('listenText');
+      if (el) el.textContent = t ? `“${t}”` : '';
+    }
+
+    function startListenTick() {
+      clearInterval(listenTick);
+      const tick = () => {
+        const left = Math.ceil((cmdWindowUntil - Date.now()) / 1000);
+        const timerEl = document.getElementById('listenTimer');
+        if (timerEl) timerEl.textContent = left > 0 ? `${left}초` : '';
+        if (left <= 0) {
+          clearInterval(listenTick);
+          listenTick = null;
+          if (srMode === 'once' && srActive) return;
+          hideListenBanner();
+          if (wakeOn) setVoiceStatus('“복복아”를 부르면 기록해요 (듣는 중)', 'listening');
+        }
+      };
+      listenTick = setInterval(tick, 250);
+      tick();
+    }
+
+    function signalWakeCue() {
+      const now = Date.now();
+      if (now - lastCueAt < 1200) return;
+      lastCueAt = now;
+      playCueBeep();
+      if (navigator.vibrate) {
+        try { navigator.vibrate(28); } catch (e) {}
+      }
+    }
+
+    function handleSpeechError(ev) {
+      const err = (ev && ev.error) || 'unknown';
+      if (err === 'aborted') return;
+      if (err === 'no-speech') {
+        if (srMode === 'wake') setVoiceStatus('“복복아”를 기다리는 중…', 'listening');
+        else setVoiceStatus('소리가 들리지 않았어요 · 🎤를 다시 눌러 주세요');
+        return;
+      }
+      if (err === 'not-allowed' || err === 'service-not-allowed') {
+        srWantStop = true;
+        if (srEverStarted) {
+          // iOS가 잠시 마이크를 막은 경우: 상태를 꺼서 실제와 화면을 맞춘다
+          if (wakeOn) setWakeMode(false);
+          setVoiceStatus('잠시 멈췄어요 · 👂를 다시 눌러 주세요', 'error');
+          toast('아이폰이 마이크를 잠시 막았어요. 👂 버튼을 한 번 더 눌러 주세요.', 'warn', 4200);
+        } else {
+          srFatal = true;
+          if (wakeOn) setWakeMode(false);
+          setVoiceStatus('마이크 권한이 꺼져 있어요', 'error');
+          toast('마이크를 허용해 주세요. (아이폰: 설정 → Safari → 마이크)', 'err', 5200);
+        }
+        return;
+      }
+      if (err === 'audio-capture') {
+        srFatal = true;
+        srWantStop = true;
+        if (wakeOn) setWakeMode(false);
+        setVoiceStatus('마이크를 찾을 수 없어요', 'error');
+        toast('마이크를 사용할 수 없어요. 다른 앱이 쓰고 있지 않은지 확인해 주세요.', 'err');
+        return;
+      }
+      if (err === 'language-not-supported') {
+        srFatal = true;
+        srWantStop = true;
+        if (wakeOn) setWakeMode(false);
+        setVoiceStatus('한국어 음성인식을 지원하지 않아요', 'error');
+        toast('이 브라우저에서는 한국어 음성인식을 쓸 수 없어요.', 'err');
+        return;
+      }
+      // network 등 일시 오류 → onend에서 재시작
+      srFailures++;
+      setVoiceStatus('음성인식 연결을 다시 시도하는 중…', 'queue');
+    }
+
+    function handleSpeechEnd(mode) {
+      srActive = false;
+      if (srWantStop || srFatal) {
+        setMicUI(false);
+        if (!wakeOn && mode === 'once') setVoiceStatus('🎤를 누르면 다시 들을 수 있어요');
+        return;
+      }
+      if (mode === 'once') {
+        srWantStop = true;
+        setMicUI(false);
+        hideListenBanner();
+        setVoiceStatus('🎤를 누르면 다시 들을 수 있어요');
+        return;
+      }
+      scheduleWakeRestart();
+    }
+
+    function scheduleWakeRestart() {
+      clearTimeout(srRestartTimer);
+      if (!wakeOn || srFatal || document.hidden) return;
+      const delay = Math.min(2500, 400 + srFailures * 450);
+      srRestartTimer = setTimeout(() => {
+        if (wakeOn && !srActive && !srFatal) startRecognition('wake', true);
+      }, delay);
+    }
+
+    function startRecognition(mode, isRestart) {
+      if (!SRClass) {
+        toast('이 브라우저는 음성인식을 지원하지 않아요. Safari·Chrome 최신 버전에서 사용해 주세요.', 'err', 4800);
+        return false;
+      }
+      clearTimeout(srRestartTimer);
+      if (sr) {
+        try { srWantStop = true; sr.abort(); } catch (e) {}
+      }
+      srMode = mode;
+      srWantStop = false;
+      sr = createRecognition(mode);
+      try {
+        sr.start();
+        srActive = true;
+        return true;
+      } catch (e) {
+        srActive = false;
+        srFailures++;
+        if (!isRestart) {
+          setVoiceStatus('음성인식을 시작하지 못했어요', 'error');
+          toast('음성인식을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.', 'warn');
+        }
+        if (wakeOn && !srFatal) scheduleWakeRestart();
+        return false;
+      }
+    }
+
+    function startMicOnce() {
+      if (!SRClass) {
+        toast('음성인식은 아이폰 Safari(iOS 14.5+)·크롬에서 쓸 수 있어요.', 'warn', 4800);
+        return;
+      }
+      srFatal = false;
+      srFailures = 0;
+      if (wakeOn) setWakeMode(false);
+      getAudioCtx();
+      startRecognition('once', false);
+    }
+
+    function toggleWakeMode() {
+      if (wakeOn) {
+        setWakeMode(false);
+        toast('“복복아” 상시 듣기를 껐어요.', 'ok', 2200);
+        return;
+      }
+      if (!SRClass) {
+        toast('음성인식은 아이폰 Safari(iOS 14.5+)·크롬에서 쓸 수 있어요.', 'warn', 4800);
+        return;
+      }
+      srFatal = false;
+      srFailures = 0;
+      getAudioCtx();
+      setWakeMode(true);
+      requestVoiceWakeLock();
+      startRecognition('wake', false);
+      toast(wnPlaying
+        ? '“복복아” 상시 듣기를 켰어요. (소음기가 켜져 있어 인식이 어려울 수 있어요)'
+        : '“복복아” 상시 듣기를 켰어요. 앱을 켜 둔 동안 계속 들어요.', 'ok', 4200);
+    }
+
+    function setWakeMode(on) {
+      wakeOn = !!on;
+      const btn = document.getElementById('wakeBtn');
+      if (btn) {
+        btn.textContent = wakeOn ? '👂 복복아: 켜짐' : '👂 복복아: 꺼짐';
+        btn.classList.toggle('on', wakeOn);
+      }
+      if (!wakeOn) {
+        clearTimeout(srRestartTimer);
+        cmdWindowUntil = 0;
+        hideListenBanner();
+        if (srActive && sr) {
+          srWantStop = true;
+          try { sr.abort(); } catch (e) {}
+        }
+        srActive = false;
+        setMicUI(false);
+        releaseVoiceWakeLock();
+        setVoiceStatus('마이크를 누르면 말로 기록할 수 있어요');
+      }
+    }
+
+    async function requestVoiceWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !voiceWakeLock) {
+          voiceWakeLock = await navigator.wakeLock.request('screen');
+          voiceWakeLock.addEventListener('release', () => { voiceWakeLock = null; });
+        }
+      } catch (e) {}
+    }
+
+    async function releaseVoiceWakeLock() {
+      try { if (voiceWakeLock) await voiceWakeLock.release(); } catch (e) {}
+      voiceWakeLock = null;
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearTimeout(srRestartTimer);
+        if (srActive && sr) {
+          srWantStop = true;
+          try { sr.abort(); } catch (e) {}
+        }
+        srActive = false;
+        if (wakeOn) setVoiceStatus('화면이 꺼져 있어 잠시 멈췄어요', 'queue');
+      } else if (wakeOn && !srActive) {
+        requestVoiceWakeLock();
+        startRecognition('wake', true);
+      }
+    });
+
+    /* ==================================================================
+       Web Audio: 호출음 + 백색소음기 (외부 파일 없이 합성)
+       ================================================================== */
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { audioCtx = new AC(); } catch (e) { return null; }
+      }
+      if (audioCtx.state === 'suspended') {
+        try { audioCtx.resume(); } catch (e) {}
+      }
+      return audioCtx;
+    }
+
+    // 호출어 감지 알림음: 아주 짧고 부드러운 두 음
+    function playCueBeep() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const t0 = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, t0);
+        osc.frequency.exponentialRampToValueAtTime(1245, t0 + 0.1);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.18);
+      } catch (e) {}
+    }
+
+    const WN_LABELS = { white: '화이트', pink: '핑크', brown: '브라운', rain: '빗소리', shh: '쉬~' };
+    let wnPlaying = false;
+    let wnFading = false;
+    let wnPreset = 'white';
+    let wnVolume = (() => {
+      const v = Number(localStorage.getItem('baby_wn_vol_v1'));
+      return Number.isFinite(v) && v >= 0 && v <= 100 ? v : 55;
+    })();
+    let wnNodes = null;
+    let wnTimerMin = 0;
+    let wnTimerEnd = null;
+    let wnTimerInt = null;
+    let wnFadeTimer = null;
+    const wnBufferCache = {};
+
+    // 노이즈 샘플 생성 (white / pink / brown)
+    function getNoiseSamples(ctx, kind) {
+      const key = `${kind}_${ctx.sampleRate}`;
+      if (wnBufferCache[key]) return wnBufferCache[key];
+      const sr = ctx.sampleRate;
+      const len = Math.floor(sr * 3);
+      const data = new Float32Array(len);
+
+      if (kind === 'pink') {
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+          b6 = w * 0.115926;
+        }
+      } else if (kind === 'brown') {
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          last = (last + 0.02 * w) / 1.02;
+          data[i] = last * 3.2;
+        }
+      } else {
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+
+      // 이음매 클릭 방지용 짧은 페이드
+      const fade = Math.min(2000, Math.floor(len / 10));
+      for (let i = 0; i < fade; i++) {
+        const k = i / fade;
+        data[i] *= k;
+        data[len - 1 - i] *= k;
+      }
+      wnBufferCache[key] = data;
+      return data;
+    }
+
+    function stopWhiteNoise(silent) {
+      clearTimeout(wnFadeTimer);
+      wnFadeTimer = null;
+      wnFading = false;
+      if (wnNodes) {
+        try { wnNodes.src.stop(); } catch (e) {}
+        try { if (wnNodes.lfo) wnNodes.lfo.stop(); } catch (e) {}
+        try { wnNodes.master.disconnect(); } catch (e) {}
+        try { wnNodes.src.disconnect(); } catch (e) {}
+      }
+      wnNodes = null;
+      wnPlaying = false;
+      clearInterval(wnTimerInt);
+      wnTimerInt = null;
+      wnTimerEnd = null;
+      updateWnUI();
+      if (!silent) toast('백색소음을 꾼어요.', 'ok', 2000);
+    }
+
+    // 타이머 종료용: 소리 없이 마지막 몇 초 동안 서서히 볼륨을 0으로 낮추고 정지
+    function fadeOutWhiteNoise(seconds) {
+      if (!wnNodes || wnFading) return;
+      const ctx = audioCtx;
+      const nodes = wnNodes;
+      const dur = Math.max(1, Number(seconds) || 4);
+      clearInterval(wnTimerInt);
+      wnTimerInt = null;
+      wnFading = true;
+      try {
+        const now = ctx ? ctx.currentTime : 0;
+        const g = nodes.master.gain;
+        g.cancelScheduledValues(now);
+        g.setValueAtTime(g.value, now);
+        g.linearRampToValueAtTime(0.0001, now + dur);
+      } catch (e) {}
+      updateWnUI();
+      clearTimeout(wnFadeTimer);
+      wnFadeTimer = setTimeout(() => {
+        wnFadeTimer = null;
+        stopWhiteNoise(true);
+        updateWnUI();
+      }, Math.round(dur * 1000) + 150);
+    }
+
+    function buildNoiseGraph(preset) {
+      const ctx = getAudioCtx();
+      if (!ctx) return null;
+      const baseKind = (preset === 'pink') ? 'pink' : (preset === 'brown' || preset === 'rain') ? 'brown' : 'white';
+      const samples = getNoiseSamples(ctx, baseKind);
+      const buffer = ctx.createBuffer(1, samples.length, ctx.sampleRate);
+      buffer.copyToChannel(samples, 0);
+
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+
+      let node = src;
+      let lfo = null;
+
+      if (preset === 'white') {
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 220;
+        node.connect(hp);
+        node = hp;
+      } else if (preset === 'pink') {
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 2600;
+        node.connect(lp);
+        node = lp;
+      } else if (preset === 'brown') {
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 850;
+        node.connect(lp);
+        node = lp;
+      } else if (preset === 'rain') {
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 700;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 7000;
+        const flutter = ctx.createGain();
+        flutter.gain.value = 1;
+        node.connect(hp);
+        hp.connect(lp);
+        lp.connect(flutter);
+        node = flutter;
+        lfo = ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.55;
+        const lfoGain = ctx.createGain();
+        lfoGain.gain.value = 0.16;
+        lfo.connect(lfoGain);
+        lfoGain.connect(flutter.gain);
+        lfo.start();
+      } else if (preset === 'shh') {
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1250;
+        bp.Q.value = 0.7;
+        const env = ctx.createGain();
+        env.gain.value = 0.45;
+        node.connect(bp);
+        bp.connect(env);
+        node = env;
+        lfo = ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.42;
+        const lfoGain = ctx.createGain();
+        lfoGain.gain.value = 0.4;
+        lfo.connect(lfoGain);
+        lfoGain.connect(env.gain);
+        lfo.start();
+      }
+
+      const master = ctx.createGain();
+      master.gain.value = (wnVolume / 100) * 0.8;
+      node.connect(master);
+      master.connect(ctx.destination);
+      src.start();
+      return { src, master, lfo };
+    }
+
+    function startWhiteNoise() {
+      const ctx = getAudioCtx();
+      if (!ctx) {
+        toast('이 브라우저는 소리 재생을 지원하지 않아요.', 'err');
+        return;
+      }
+      stopWhiteNoise(true);
+      try {
+        wnNodes = buildNoiseGraph(wnPreset);
+        if (!wnNodes) throw new Error('no graph');
+        wnPlaying = true;
+      } catch (e) {
+        wnPlaying = false;
+        toast('소리를 시작하지 못했어요. 다시 시도해 주세요.', 'err');
+        updateWnUI();
+        return;
+      }
+      if (wnTimerMin > 0) startWnTimer(wnTimerMin);
+      updateWnUI();
+    }
+
+    function toggleWhiteNoise() {
+      if (wnPlaying || wnFading) stopWhiteNoise(false);
+      else startWhiteNoise();
+    }
+
+    function setWhiteNoisePreset(preset, el) {
+      wnPreset = preset;
+      document.querySelectorAll('#wnPresets .wn-preset').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-wn') === preset);
+      });
+      if (wnPlaying || wnFading) startWhiteNoise();
+      else updateWnUI();
+    }
+
+    function setWhiteNoiseVolume(val) {
+      wnVolume = Math.max(0, Math.min(100, Number(val) || 0));
+      localStorage.setItem('baby_wn_vol_v1', String(wnVolume));
+      if (wnNodes && wnNodes.master) {
+        try {
+          const g = wnNodes.master.gain;
+          g.cancelScheduledValues(audioCtx ? audioCtx.currentTime : 0);
+          g.value = (wnVolume / 100) * 0.8;
+        } catch (e) {}
+      }
+      const label = document.getElementById('wnVolLabel');
+      if (label) label.textContent = String(wnVolume);
+    }
+
+    function setWhiteNoiseTimer(min, el) {
+      wnTimerMin = Number(min) || 0;
+      document.querySelectorAll('.wn-timer').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-wn-timer') === String(wnTimerMin));
+      });
+      if (wnPlaying && wnTimerMin > 0) startWnTimer(wnTimerMin);
+      else if (wnTimerMin === 0) {
+        clearInterval(wnTimerInt);
+        wnTimerInt = null;
+        wnTimerEnd = null;
+        updateWnUI();
+      }
+    }
+
+    function startWnTimer(min) {
+      clearInterval(wnTimerInt);
+      wnTimerEnd = Date.now() + min * 60000;
+      wnTimerInt = setInterval(() => {
+        if (!wnPlaying) {
+          clearInterval(wnTimerInt);
+          wnTimerInt = null;
+          wnTimerEnd = null;
+          updateWnUI();
+          return;
+        }
+        if (wnTimerEnd && Date.now() >= wnTimerEnd) {
+          // 알람음 없이 3초에 걸쳐 서서히 줄이다 정지 (아기가 깨지 않도록)
+          clearInterval(wnTimerInt);
+          wnTimerInt = null;
+          fadeOutWhiteNoise(3);
+          toast('타이머가 끝나 소리를 서서히 줄여 꾼어요.', 'ok', 3600);
+          return;
+        }
+        updateWnUI();
+      }, 1000);
+      updateWnUI();
+    }
+
+    function updateWnUI() {
+      const playBtn = document.getElementById('wnPlayBtn');
+      const stateEl = document.getElementById('wnStateLabel');
+      const quickBtn = document.getElementById('wnQuickBtn');
+      const remainEl = document.getElementById('wnRemain');
+      const volEl = document.getElementById('wnVolume');
+      const volLabel = document.getElementById('wnVolLabel');
+
+      if (playBtn) {
+        playBtn.textContent = (wnPlaying && !wnFading) ? '⏸ 일시정지' : '▶ 재생';
+        playBtn.classList.toggle('btn-active', wnPlaying && !wnFading);
+      }
+      if (stateEl) {
+        if (wnFading) stateEl.textContent = '서서히 끄는 중…';
+        else stateEl.textContent = wnPlaying ? `재생 중 · ${WN_LABELS[wnPreset] || ''}` : '꾼짐';
+        stateEl.classList.toggle('on', wnPlaying || wnFading);
+      }
+      if (quickBtn) quickBtn.textContent = (wnPlaying || wnFading) ? '🔇 소음 끄기' : '🔊 소음기';
+      if (volEl && Number(volEl.value) !== wnVolume) volEl.value = String(wnVolume);
+      if (volLabel) volLabel.textContent = String(wnVolume);
+
+      if (remainEl) {
+        if (wnPlaying && wnTimerEnd && !wnFading) {
+          const left = Math.max(0, Math.ceil((wnTimerEnd - Date.now()) / 1000));
+          const mm = String(Math.floor(left / 60)).padStart(2, '0');
+          const ss = String(left % 60).padStart(2, '0');
+          remainEl.textContent = `남은 시간 ${mm}:${ss}`;
+        } else {
+          remainEl.textContent = '';
+        }
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && (wnPlaying || wnFading) && audioCtx && audioCtx.state === 'suspended') {
+        try { audioCtx.resume(); } catch (e) {}
+      }
+    });
+
+    setWhiteNoiseVolume(wnVolume);
+    updateWnUI();
+
+    /* ==================================================================
+       화면 테마 (시스템 / 라이트 / 다크)
+       ================================================================== */
+    const THEME_KEY = 'baby_theme_v1';
+    let themePref = (() => {
+      const v = localStorage.getItem(THEME_KEY);
+      return (v === 'light' || v === 'dark') ? v : 'system';
+    })();
+
+    function systemTheme() {
+      try {
+        return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      } catch (e) {
+        return 'dark';
+      }
+    }
+
+    function applyTheme(pref, save) {
+      themePref = (pref === 'light' || pref === 'dark') ? pref : 'system';
+      const resolved = themePref === 'system' ? systemTheme() : themePref;
+      document.documentElement.setAttribute('data-theme', resolved);
+      document.documentElement.setAttribute('data-theme-pref', themePref);
+
+      const themeColor = resolved === 'light' ? '#eef1f5' : '#0d1117';
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', themeColor);
+      const statusBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      if (statusBar) statusBar.setAttribute('content', resolved === 'light' ? 'default' : 'black-translucent');
+
+      document.querySelectorAll('#themeSeg .theme-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-theme-set') === themePref);
+      });
+      if (save) {
+        try { localStorage.setItem(THEME_KEY, themePref); } catch (e) {}
+      }
+    }
+
+    function setTheme(pref) {
+      applyTheme(pref, true);
+      const label = themePref === 'system' ? '시스템' : (themePref === 'light' ? '라이트' : '다크');
+      toast(`화면 테마: ${label}`, 'ok', 2000);
+    }
+
+    try {
+      const mq = window.matchMedia('(prefers-color-scheme: light)');
+      const onChange = () => { if (themePref === 'system') applyTheme('system', false); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    } catch (e) {}
+
+    applyTheme(themePref, false);
+
+    updateFullscreenBtn();
+
+    /* 검증용(개발 확인): 음성 문장이 어떤 기록으로 해석되는지 반환 */
+    window.__voiceParse = (s) => parseVoiceActions(extractAfterWake(s) == null ? s : (extractAfterWake(s) || s));
 
     initSession();
     setInterval(updateStandbyAndTimers, 1000);
