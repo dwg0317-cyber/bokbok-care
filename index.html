@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>아기 수유·육아 기록기</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-main: #0d1117;
+      --bg-card: #161b22;
+      --bg-btn: #21262d;
+      --border: #30363d;
+      --text-main: #e6edf3;
+      --text-sub: #8b949e;
+      --accent-blue: #388bfd;
+      --accent-green: #2ea043;
+      --accent-amber: #d29922;
+      --accent-purple: #8957e5;
+      --accent-red: #f85149;
+      --accent-cyan: #39c5cf;
+      --accent-pink: #db61a2;
+      --tab-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px 14px calc(var(--tab-h) + 22px) 14px;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .sync-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #8b949e;
+      flex-shrink: 0;
+    }
+    .dot.online { background: #3fb950; }
+    .dot.queue { background: #e3b341; }
+    .dot.offline { background: #f85149; }
+
+    /* 1탭: 대기화면 */
+    .standby-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      padding: 24px 18px;
+    }
+
+    .standby-avatar {
+      width: 168px;
+      height: 168px;
+      border-radius: 36px;
+      border: 3px solid var(--border);
+      background: var(--bg-main);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.5rem;
+    }
+
+    .standby-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .standby-clock {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .standby-date {
+      font-size: 1rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .standby-dday {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #79c0ff;
+      background: rgba(56, 139, 253, 0.14);
+      border: 1px solid rgba(56, 139, 253, 0.35);
+      padding: 6px 16px;
+      border-radius: 999px;
+    }
+
+    .standby-mini-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .standby-mini {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+    }
+
+    /* 프로필 설정 행 */
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .mini-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      background: var(--bg-main);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      flex-shrink: 0;
+    }
+
+    .mini-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .auth-box {
+      max-width: 420px;
+      margin: 40px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .top-grid { grid-template-columns: 1fr; }
+    }
+
+    .elapsed-card {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .elapsed-card.feed { border-left: 4px solid var(--accent-blue); }
+    .elapsed-card.diaper { border-left: 4px solid var(--accent-amber); }
+    .elapsed-card.sleep { border-left: 4px solid var(--accent-cyan); }
+
+    .elapsed-label { font-size: 0.82rem; color: var(--text-sub); margin-bottom: 3px; }
+    .elapsed-val { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .elapsed-sub {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .summary-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .date-picker-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 210px;
+      max-width: 310px;
+    }
+
+    .date-picker-group input[type="date"] {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+    }
+
+    @media (max-width: 680px) {
+      .date-picker-group {
+        max-width: none;
+        width: 100%;
+      }
+    }
+
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    @media (max-width: 820px) {
+      .summary-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+    }
+
+    .stat-title { font-size: 0.78rem; color: var(--text-sub); }
+    .stat-num { font-size: 1.1rem; font-weight: 700; margin-top: 2px; }
+
+    .option-row {
+      display: grid;
+      grid-template-columns: 190px 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .option-row { grid-template-columns: 1fr; }
+    }
+
+    input[type="datetime-local"],
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="date"] {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      user-select: text;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+
+    @media (max-width: 820px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 11px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    button {
+      background: var(--bg-btn);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: rgba(56, 139, 253, 0.18);
+      border-color: var(--accent-blue);
+      color: #79c0ff;
+    }
+
+    .btn-active {
+      background: var(--accent-green) !important;
+      border-color: #3fb950 !important;
+      color: #ffffff !important;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.82; }
+      100% { opacity: 1; }
+    }
+
+    .value-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+
+    .big-num { font-size: 1.65rem; font-weight: 800; }
+    .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .preset-btn { padding: 10px 6px; font-size: 0.88rem; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .timer-display {
+      text-align: center;
+      font-size: 1.85rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 10px;
+      background: var(--bg-main);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      color: var(--accent-green);
+    }
+
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .btn-pee { border-color: var(--accent-amber); color: #e3b341; }
+    .btn-poop { border-color: #bc8cff; color: #d2a8ff; }
+    .btn-sleep { border-color: var(--accent-cyan); color: #56d4dd; }
+
+    .poop-panel {
+      margin-top: 10px;
+      padding: 12px;
+      background: var(--bg-main);
+      border: 1px dashed #8957e5;
+      border-radius: 12px;
+      display: none;
+    }
+    .poop-panel.open { display: block; }
+
+    .tag-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag-chip { padding: 7px 11px; font-size: 0.84rem; border-radius: 999px; background: var(--bg-card); }
+    .tag-chip.selected { background: rgba(188, 140, 255, 0.25); border-color: #bc8cff; color: #e2c5ff; }
+
+    .med-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 8px; }
+    .btn-temp { border-color: #f78166; color: #ffa198; }
+    .btn-med { border-color: var(--accent-pink); color: #ff9bce; }
+
+    .log-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn-small { padding: 8px 11px; font-size: 0.83rem; border-radius: 9px; white-space: nowrap; }
+
+    .filter-active {
+      background: rgba(56, 139, 253, 0.22);
+      border-color: var(--accent-blue);
+      color: #79c0ff;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .log-main { display: flex; flex-direction: column; gap: 3px; }
+    .log-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .log-memo { font-size: 0.84rem; color: #a5d6ff; }
+
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; }
+    .badge-feed { background: rgba(56, 139, 253, 0.2); color: #79c0ff; }
+    .badge-breast { background: rgba(46, 160, 67, 0.2); color: #56d364; }
+    .badge-diaper { background: rgba(210, 153, 34, 0.2); color: #e3b341; }
+    .badge-sleep { background: rgba(57, 197, 207, 0.2); color: #56d4dd; }
+    .badge-temp { background: rgba(247, 129, 102, 0.22); color: #ffa198; }
+    .badge-fever { background: rgba(248, 81, 73, 0.3); color: #ff7b72; }
+    .badge-med { background: rgba(219, 97, 162, 0.22); color: #ff9bce; }
+    .badge-note { background: rgba(137, 87, 229, 0.22); color: #d2a8ff; }
+    .badge-plan { background: rgba(63, 185, 80, 0.2); color: #7ee787; }
+
+    .btn-del {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      background: transparent;
+      border: 1px solid transparent;
+    }
+    .btn-del:hover { color: var(--accent-red); border-color: var(--border); }
+
+    /* 3탭: 달력 */
+    .cal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cal-month { font-size: 1.05rem; font-weight: 800; }
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .cal-wd {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      font-weight: 700;
+      padding: 3px 0;
+    }
+    .cal-wd:first-child { color: #ff7b72; }
+    .cal-wd:last-child { color: #79c0ff; }
+    .cal-day {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 52px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .cal-day.other { opacity: 0.35; }
+    .cal-day.today { border-color: var(--accent-green); }
+    .cal-day.selected { border-color: var(--accent-blue); background: rgba(56, 139, 253, 0.16); }
+    .cal-num { font-size: 0.84rem; font-weight: 700; }
+    .cal-day:nth-child(7n + 1) .cal-num { color: #ff7b72; }
+    .cal-day:nth-child(7n) .cal-num { color: #79c0ff; }
+    .cal-dots { display: flex; gap: 3px; flex-wrap: wrap; }
+    .c-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .c-dot.f { background: #58a6ff; }
+    .c-dot.d { background: #e3b341; }
+    .c-dot.s { background: #56d4dd; }
+    .c-dot.p { background: #7ee787; }
+
+    /* 4탭: 통계 */
+    .chart-wrap {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 150px;
+      padding: 12px 6px 4px 6px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .bar-fill {
+      width: 100%;
+      max-width: 28px;
+      border-radius: 6px 6px 0 0;
+      background: var(--accent-blue);
+      min-height: 3px;
+    }
+    .bar-fill.sleep { background: var(--accent-cyan); }
+    .bar-lbl { font-size: 0.72rem; color: var(--text-sub); }
+    .bar-val { font-size: 0.7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* 하단 5탭 고정 바 */
+    .bottom-tabs {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--tab-h);
+      background: rgba(22, 27, 34, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 50;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--text-sub);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .tab-btn:active { transform: none; }
+    .tab-btn .t-icon { font-size: 1.15rem; line-height: 1.1; }
+    .tab-btn.active {
+      color: #79c0ff;
+      background: rgba(56, 139, 253, 0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 로그인 화면 -->
+  <div id="authSection" class="card auth-box" style="display:none;">
+    <h2 style="margin:0 0 4px 0;">🍼 부부 계정 로그인</h2>
+    <div style="font-size:0.9rem; color:var(--text-sub);">등록된 가족 계정으로 로그인해야 기록을 조회·수정할 수 있습니다.</div>
+    <input type="email" id="loginEmail" placeholder="이메일 주소" autocomplete="email" />
+    <input type="password" id="loginPassword" placeholder="비밀번호" autocomplete="current-password" />
+    <button class="btn-primary" onclick="signIn()">로그인</button>
+    <div id="authError" style="color:#f85149; font-size:0.85rem;"></div>
+  </div>
+
+  <!-- 메인 앱 -->
+  <div id="appSection" class="stack" style="display:none;">
+
+    <!-- 동기화 상태 바 -->
+    <div class="card sync-bar">
+      <div class="sync-status">
+        <span id="syncDot" class="dot"></span>
+        <span id="syncText">연결 확인 중...</span>
+        <span id="queueBadge" style="font-size:0.8rem; color:#e3b341;"></span>
+      </div>
+      <button class="btn-small" onclick="flushQueue()">즉시 동기화</button>
+    </div>
+
+    <!-- 1탭: 대기화면 (시계 · 날짜 · D-day · 대표사진) -->
+    <section id="tab-standby" class="tab-panel active">
+      <div class="card standby-card">
+        <div class="standby-avatar" id="standbyAvatar">👶</div>
+        <div class="standby-dday" id="standbyDday">출생일 미설정</div>
+        <div class="standby-clock" id="standbyClock">00:00:00</div>
+        <div class="standby-date" id="standbyDate">-</div>
+
+        <div class="standby-mini-grid">
+          <div class="standby-mini">
+            <div style="font-size:0.78rem; color:var(--text-sub);">마지막 수유 후</div>
+            <div style="font-size:1.25rem; font-weight:800; color:#58a6ff; margin-top:2px;" id="standbyLastFeed">기록 없음</div>
+          </div>
+          <div class="standby-mini">
+            <div style="font-size:0.78rem; color:var(--text-sub);">마지막 기저귀 후</div>
+            <div style="font-size:1.25rem; font-weight:800; color:#e3b341; margin-top:2px;" id="standbyLastDiaper">기록 없음</div>
+          </div>
+        </div>
+
+        <button class="btn-small" id="btnWakeLock" onclick="toggleWakeLock()">화면 켜짐 유지: 꺼짐</button>
+      </div>
+    </section>
+
+    <!-- 2탭: 기록용 -->
+    <section id="tab-record" class="tab-panel">
+      <div class="card">
+        <div class="top-grid">
+          <div class="elapsed-card feed">
+            <div class="elapsed-label">마지막 수유 후 경과</div>
+            <div class="elapsed-val" id="elapsedFeed" style="color:#58a6ff;">기록 없음</div>
+            <div class="elapsed-sub" id="subFeed">첫 수유를 기록해 주세요.</div>
+          </div>
+          <div class="elapsed-card diaper">
+            <div class="elapsed-label">마지막 기저귀 후 경과</div>
+            <div class="elapsed-val" id="elapsedDiaper" style="color:#e3b341;">기록 없음</div>
+            <div class="elapsed-sub" id="subDiaper">기저귀 기록이 없습니다.</div>
+          </div>
+          <div class="elapsed-card sleep">
+            <div class="elapsed-label">마지막 수면/기상 후 경과</div>
+            <div class="elapsed-val" id="elapsedSleep" style="color:#56d4dd;">기록 없음</div>
+            <div class="elapsed-sub" id="subSleep">수면 기록이 없습니다.</div>
+          </div>
+        </div>
+
+        <div class="summary-header">
+          <span style="font-size:0.9rem; font-weight:700;">📅 선택 날짜 누적 요약</span>
+          <div class="date-picker-group">
+            <input type="date" id="selectedDateInput" onchange="onDateInputChange(this.value)" />
+            <button class="btn-small" onclick="setTodayDate()">오늘</button>
+          </div>
+        </div>
+
+        <div class="summary-bar">
+          <div class="stat-box">
+            <div class="stat-title">총 수유량</div>
+            <div class="stat-num" id="sumMl" style="color:#79c0ff;">0 ml</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-title">수유 횟수</div>
+            <div class="stat-num" id="sumFeedCount" style="color:#56d364;">0 회</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-title">기저귀</div>
+            <div class="stat-num" id="sumDiaperCount" style="color:#e3b341;">0 회</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-title">누적 수면</div>
+            <div class="stat-num" id="sumSleepMin" style="color:#56d4dd;">0분</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-title">최근 체온 / 투약</div>
+            <div class="stat-num" id="sumHealth" style="color:#ffa198; font-size:0.98rem;">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="option-row">
+          <input type="datetime-local" id="customTimeInput" />
+          <input type="text" id="memoInput" placeholder="메모 (게워냄, 보챔, 소아과 등)" />
+          <div style="display:flex; gap:6px;">
+            <button class="btn-small" onclick="resetCustomTime()">현재시각</button>
+            <button class="btn-small btn-primary" onclick="addNoteOnly()">메모 저장</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <div class="card">
+          <div class="section-title">🍼 분유 · 유축 기록</div>
+          <div class="value-control">
+            <button onclick="adjustMl(-10)" style="padding: 10px 18px;">-10</button>
+            <div class="big-num" style="color:#79c0ff;"><span id="mlAmount">100</span> ml</div>
+            <button onclick="adjustMl(10)" style="padding: 10px 18px;">+10</button>
+          </div>
+          <div class="preset-grid">
+            <button class="preset-btn" onclick="setMl(60)">60ml</button>
+            <button class="preset-btn" onclick="setMl(80)">80ml</button>
+            <button class="preset-btn" onclick="setMl(100)">100ml</button>
+            <button class="preset-btn" onclick="setMl(120)">120ml</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary" onclick="recordBottle('분유')">분유 기록</button>
+            <button class="btn-primary" onclick="recordBottle('유축')">유축 수유 기록</button>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+          <div>
+            <div class="section-title">
+              <span>🤱 직수 타이머</span>
+              <span id="activeSideLabel" style="font-size:0.84rem; color:var(--text-sub);">대기 중</span>
+            </div>
+            <div class="timer-display" id="breastTimerDisplay">00:00</div>
+            <div class="btn-row">
+              <button id="btnLeft" onclick="toggleBreast('왼쪽 직수')">왼쪽 시작</button>
+              <button id="btnRight" onclick="toggleBreast('오른쪽 직수')">오른쪽 시작</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-title">🧷 기저귀 · 💤 수면 원터치</div>
+            <div class="quick-grid">
+              <button class="btn-pee" onclick="addLog('diaper', '소변 기저귀')">💧 소변</button>
+              <button class="btn-poop" onclick="togglePoopPanel()">💩 대변</button>
+              <button class="btn-sleep" id="btnSleep" onclick="toggleSleep()">💤 수면 시작</button>
+            </div>
+
+            <div class="poop-panel" id="poopPanel">
+              <div style="font-size:0.84rem; color:#d2a8ff; font-weight:700; margin-bottom:8px;">대변 상태 태그 선택</div>
+              <div class="tag-chips" id="poopTagChips">
+                <button type="button" class="tag-chip" data-tag="황금변" onclick="selectPoopTag(this)">황금변</button>
+                <button type="button" class="tag-chip" data-tag="묽음/설사" onclick="selectPoopTag(this)">묽음/설사</button>
+                <button type="button" class="tag-chip" data-tag="단단함/변비" onclick="selectPoopTag(this)">단단함/변비</button>
+                <button type="button" class="tag-chip" data-tag="녹변" onclick="selectPoopTag(this)">녹변</button>
+                <button type="button" class="tag-chip" data-tag="소량" onclick="selectPoopTag(this)">소량</button>
+              </div>
+              <div class="btn-row">
+                <button class="btn-small" onclick="togglePoopPanel()">취소</button>
+                <button class="btn-small btn-primary" onclick="confirmPoopRecord()">대변 기록 저장</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <div class="card">
+          <div class="section-title">🌡️ 체온 기록</div>
+          <div class="value-control">
+            <button onclick="adjustTemp(-0.1)" style="padding: 10px 18px;">-0.1</button>
+            <div class="big-num" id="tempDisplay" style="color:#ffa198;">36.5°C</div>
+            <button onclick="adjustTemp(0.1)" style="padding: 10px 18px;">+0.1</button>
+          </div>
+          <div class="preset-grid">
+            <button class="preset-btn" onclick="setTemp(36.5)">36.5°</button>
+            <button class="preset-btn" onclick="setTemp(37.0)">37.0°</button>
+            <button class="preset-btn" onclick="setTemp(37.5)">37.5°</button>
+            <button class="preset-btn" onclick="setTemp(38.0)">38.0°</button>
+          </div>
+          <button class="btn-temp" style="width:100%;" onclick="recordTemp()">체온 기록 저장</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title">💊 투약 기록</div>
+          <div class="med-row">
+            <input type="text" id="medNameInput" placeholder="약/영양제 이름 (비타민D, 유산균 등)" />
+            <button class="btn-small" onclick="document.getElementById('medNameInput').value=''">지움</button>
+          </div>
+          <div class="preset-grid">
+            <button class="preset-btn" onclick="setMed('비타민D')">비타민D</button>
+            <button class="preset-btn" onclick="setMed('유산균')">유산균</button>
+            <button class="preset-btn" onclick="setMed('해열제')">해열제</button>
+            <button class="preset-btn" onclick="setMed('철분제')">철분제</button>
+          </div>
+          <button class="btn-med" style="width:100%;" onclick="recordMed()">투약 기록 저장</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="log-toolbar">
+          <div class="filter-group">
+            <button class="btn-small filter-active" data-filter="all" onclick="setFilter('all', this)">전체</button>
+            <button class="btn-small" data-filter="feedGroup" onclick="setFilter('feedGroup', this)">수유</button>
+            <button class="btn-small" data-filter="diaper" onclick="setFilter('diaper', this)">기저귀</button>
+            <button class="btn-small" data-filter="sleep" onclick="setFilter('sleep', this)">수면</button>
+            <button class="btn-small" data-filter="healthGroup" onclick="setFilter('healthGroup', this)">체온·투약</button>
+            <button class="btn-small" data-filter="note" onclick="setFilter('note', this)">메모</button>
+          </div>
+        </div>
+        <div class="log-list" id="logList"></div>
+      </div>
+    </section>
+
+    <!-- 3탭: 메모 및 달력 (자체 일정 추가/삭제, 외부 연동 없음) -->
+    <section id="tab-calendar" class="tab-panel">
+      <div class="card">
+        <div class="cal-head">
+          <button class="btn-small" onclick="moveCalMonth(-1)">◀</button>
+          <div class="cal-month" id="calMonthLabel">2026년 12월</div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-small" onclick="goCalToday()">오늘</button>
+            <button class="btn-small" onclick="moveCalMonth(1)">▶</button>
+          </div>
+        </div>
+
+        <div class="cal-weekdays">
+          <div class="cal-wd">일</div>
+          <div class="cal-wd">월</div>
+          <div class="cal-wd">화</div>
+          <div class="cal-wd">수</div>
+          <div class="cal-wd">목</div>
+          <div class="cal-wd">금</div>
+          <div class="cal-wd">토</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span id="calSelectedTitle">📌 선택일 일정·메모</span>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="planTitleInput" placeholder="예: 소아과 예방접종, 영유아 검진, 100일 촬영" />
+          <button class="btn-small btn-primary" onclick="addCalendarPlan()">일정 추가</button>
+        </div>
+        <div class="log-list" id="calDayItems"></div>
+      </div>
+    </section>
+
+    <!-- 4탭: 통계 -->
+    <section id="tab-stats" class="tab-panel">
+      <div class="card">
+        <div class="section-title">📊 최근 7일 일별 수유량 (ml)</div>
+        <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="avgFeedText">7일 평균: 0 ml / 일</div>
+        <div class="chart-wrap" id="feedChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">💤 최근 7일 일별 누적 수면 (분)</div>
+        <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="avgSleepText">7일 평균: 0분 / 일</div>
+        <div class="chart-wrap" id="sleepChart"></div>
+      </div>
+    </section>
+
+    <!-- 5탭: 설정·백업 -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="section-title">👶 아기 프로필 · 생후일수 설정</div>
+        <div class="profile-row">
+          <div class="mini-avatar" id="settingsAvatar">👶</div>
+          <div>
+            <div style="font-size:1.15rem; font-weight:800; color:#79c0ff;" id="settingsAgeText">출생일 미설정</div>
+            <div style="font-size:0.84rem; color:var(--text-sub);" id="settingsBirthText">출생일을 입력해 주세요.</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <input type="date" id="birthDateInput" onchange="onBirthDateChange(this.value)" />
+          <div class="btn-row">
+            <button class="btn-small btn-primary" onclick="document.getElementById('avatarFileInput').click()">대표사진 선택</button>
+            <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="onAvatarFileChange(event)" />
+            <button class="btn-small" onclick="clearAvatar()">사진 초기화</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">💾 백업 · 데이터 관리</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <button class="btn-small" onclick="exportCSV()">CSV 내보내기</button>
+          <button class="btn-small" onclick="exportJSON()">백업(JSON)</button>
+          <button class="btn-small" onclick="document.getElementById('importFile').click()">JSON 복원</button>
+          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
+          <button class="btn-small" onclick="signOut()">로그아웃</button>
+        </div>
+        <button class="btn-small" style="width:100%; color:#f85149;" onclick="clearAllLogs()">전체 기록 삭제</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 하단 5탭 내비게이션 -->
+  <nav class="bottom-tabs" id="bottomTabs" style="display:none;">
+    <button class="tab-btn active" data-tab="tab-standby" onclick="switchTab('tab-standby', this)">
+      <span class="t-icon">🕒</span>
+      <span>대기</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-record" onclick="switchTab('tab-record', this)">
+      <span class="t-icon">🍼</span>
+      <span>기록</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-calendar" onclick="switchTab('tab-calendar', this)">
+      <span class="t-icon">🗓️</span>
+      <span>달력·메모</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-stats" onclick="switchTab('tab-stats', this)">
+      <span class="t-icon">📊</span>
+      <span>통계</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-settings" onclick="switchTab('tab-settings', this)">
+      <span class="t-icon">⚙️</span>
+      <span>설정</span>
+    </button>
+  </nav>
+
+  <script>
+    // [필수 입력] Supabase Project Settings -> API에서 복사
+    const SUPABASE_URL = 'https://kracmtepgwfcxyrdjsnq.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_UiMxJTNdgIOA2l3RVhNn-w_Tg0rcxCD';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const LOGS_KEY = 'baby_sync_logs_v1';
+    const STATE_KEY = 'baby_sync_state_v1';
+    const QUEUE_KEY = 'baby_sync_queue_v1';
+
+    let familyId = null;
+    let logs = JSON.parse(localStorage.getItem(LOGS_KEY) || '[]');
+    let state = JSON.parse(localStorage.getItem(STATE_KEY) || '{"ml":100,"temp":36.5,"breastSide":null,"breastStart":null,"sleepStart":null,"birthDate":null,"avatarUrl":null}');
+    let queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+    let currentFilter = 'all';
+    let selectedPoopTag = null;
+    let realtimeChannel = null;
+    let wakeLockSentinel = null;
+
+    function getLocalDateStr(ts = Date.now()) {
+      const d = new Date(ts);
+      const off = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - off).toISOString().slice(0, 10);
+    }
+
+    let knownTodayStr = getLocalDateStr();
+    const initDateParts = knownTodayStr.split('-').map(Number);
+    let calYear = initDateParts[0];
+    let calMonth = initDateParts[1];
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.bottom-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      if (tabId === 'tab-calendar') renderCalendarTab();
+      if (tabId === 'tab-stats') renderStatsTab();
+      if (tabId === 'tab-settings') renderSettingsTab();
+      if (tabId === 'tab-standby') updateStandbyAndTimers();
+    }
+
+    function onDateInputChange(val) {
+      if (!val) return;
+      const parts = val.split('-').map(Number);
+      if (parts.length === 3 && !parts.some(Number.isNaN)) {
+        calYear = parts[0];
+        calMonth = parts[1];
+      }
+      renderSummaryAndLogs();
+      renderCalendarTab();
+    }
+
+    function setTodayDate() {
+      knownTodayStr = getLocalDateStr();
+      document.getElementById('selectedDateInput').value = knownTodayStr;
+      const parts = knownTodayStr.split('-').map(Number);
+      calYear = parts[0];
+      calMonth = parts[1];
+      renderSummaryAndLogs();
+      renderCalendarTab();
+    }
+    document.getElementById('selectedDateInput').value = knownTodayStr;
+
+    function toLocalInputValue(ts = Date.now()) {
+      const d = new Date(ts);
+      const off = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - off).toISOString().slice(0, 16);
+    }
+    function resetCustomTime() {
+      document.getElementById('customTimeInput').value = toLocalInputValue();
+    }
+    resetCustomTime();
+
+    function calcBabyAgeText(birthDateStr) {
+      if (!birthDateStr) return { main: '출생일 미설정', sub: '설정 탭에서 출생일을 지정해 주세요.' };
+      const parts = birthDateStr.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) {
+        return { main: '출생일 미설정', sub: '올바른 출생일을 선택해 주세요.' };
+      }
+      const nowParts = getLocalDateStr().split('-').map(Number);
+      const birthUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+      const todayUtc = Date.UTC(nowParts[0], nowParts[1] - 1, nowParts[2]);
+      const diffDays = Math.floor((todayUtc - birthUtc) / 86400000);
+
+      if (diffDays < 0) return { main: `출생 예정 D${diffDays}`, sub: `출생일: ${birthDateStr}` };
+      if (diffDays === 0) return { main: '생후 0일 · D+0', sub: `출생일: ${birthDateStr}` };
+      return { main: `생후 ${diffDays}일 · D+${diffDays}`, sub: `출생일: ${birthDateStr}` };
+    }
+
+    function renderSettingsTab() {
+      const birthInput = document.getElementById('birthDateInput');
+      if (birthInput && birthInput.value !== (state.birthDate || '')) {
+        birthInput.value = state.birthDate || '';
+      }
+      const age = calcBabyAgeText(state.birthDate);
+      document.getElementById('settingsAgeText').textContent = age.main;
+      document.getElementById('settingsBirthText').textContent = age.sub;
+
+      const sAv = document.getElementById('settingsAvatar');
+      sAv.innerHTML = state.avatarUrl ? `<img src="${escapeHtml(state.avatarUrl)}" alt="대표사진" />` : '👶';
+    }
+
+    function onBirthDateChange(val) {
+      state.birthDate = val || null;
+      syncState();
+      renderSettingsTab();
+      updateStandbyAndTimers();
+    }
+
+    function onAvatarFileChange(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 480;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          state.avatarUrl = canvas.toDataURL('image/jpeg', 0.82);
+          syncState();
+          renderSettingsTab();
+          updateStandbyAndTimers();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function clearAvatar() {
+      state.avatarUrl = null;
+      syncState();
+      renderSettingsTab();
+      updateStandbyAndTimers();
+    }
+
+    async function toggleWakeLock() {
+      const btn = document.getElementById('btnWakeLock');
+      if (!('wakeLock' in navigator)) {
+        return alert('이 브라우저에서는 화면 켜짐 유지 기능을 지원하지 않습니다.');
+      }
+      if (wakeLockSentinel) {
+        await wakeLockSentinel.release();
+        wakeLockSentinel = null;
+        btn.textContent = '화면 켜짐 유지: 꺼짐';
+        btn.classList.remove('btn-primary');
+      } else {
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          btn.textContent = '화면 켜짐 유지: 켜짐';
+          btn.classList.add('btn-primary');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+            btn.textContent = '화면 켜짐 유지: 꺼짐';
+            btn.classList.remove('btn-primary');
+          });
+        } catch {
+          alert('화면 켜짐 유지를 활성화할 수 없었습니다.');
+        }
+      }
+    }
+
+    /* 3탭: 달력 & 자체 일정 */
+    function moveCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 1) { calMonth = 12; calYear -= 1; }
+      else if (calMonth > 12) { calMonth = 1; calYear += 1; }
+      renderCalendarTab();
+    }
+
+    function goCalToday() {
+      const parts = getLocalDateStr().split('-').map(Number);
+      calYear = parts[0];
+      calMonth = parts[1];
+      document.getElementById('selectedDateInput').value = getLocalDateStr();
+      renderSummaryAndLogs();
+      renderCalendarTab();
+    }
+
+    function selectCalendarDate(dateStr) {
+      document.getElementById('selectedDateInput').value = dateStr;
+      const parts = dateStr.split('-').map(Number);
+      calYear = parts[0];
+      calMonth = parts[1];
+      renderSummaryAndLogs();
+      renderCalendarTab();
+    }
+
+    function addCalendarPlan() {
+      const input = document.getElementById('planTitleInput');
+      const title = input.value.trim();
+      if (!title) return alert('일정 내용을 입력해 주세요.');
+      const dateStr = document.getElementById('selectedDateInput').value || getLocalDateStr();
+      const ts = new Date(`${dateStr}T09:00:00`).getTime();
+      input.value = '';
+      addLog('plan', title, 0, 0, '', null, ts);
+    }
+
+    function renderCalendarTab() {
+      document.getElementById('calMonthLabel').textContent = `${calYear}년 ${calMonth}월`;
+      const selectedDate = document.getElementById('selectedDateInput').value || getLocalDateStr();
+      const todayStr = getLocalDateStr();
+
+      const dayFlags = {};
+      logs.forEach(l => {
+        const d = getLocalDateStr(l.timestamp);
+        if (!dayFlags[d]) dayFlags[d] = { f: false, d: false, s: false, p: false };
+        if (l.category === 'feed' || l.category === 'breast') dayFlags[d].f = true;
+        else if (l.category === 'diaper') dayFlags[d].d = true;
+        else if (l.category === 'sleep') dayFlags[d].s = true;
+        else if (l.category === 'plan') dayFlags[d].p = true;
+      });
+
+      const firstDay = new Date(calYear, calMonth - 1, 1);
+      const startWd = firstDay.getDay();
+      const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+      const prevDays = new Date(calYear, calMonth - 1, 0).getDate();
+      const totalCells = Math.ceil((startWd + daysInMonth) / 7) * 7;
+
+      const html = [];
+      for (let i = 0; i < totalCells; i++) {
+        let y = calYear, m = calMonth, day = 0, other = false;
+        if (i < startWd) {
+          other = true;
+          day = prevDays - startWd + 1 + i;
+          m -= 1;
+          if (m < 1) { m = 12; y -= 1; }
+        } else if (i >= startWd + daysInMonth) {
+          other = true;
+          day = i - (startWd + daysInMonth) + 1;
+          m += 1;
+          if (m > 12) { m = 1; y += 1; }
+        } else {
+          day = i - startWd + 1;
+        }
+        const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const flags = dayFlags[dateStr] || {};
+        const cls = ['cal-day'];
+        if (other) cls.push('other');
+        if (dateStr === todayStr) cls.push('today');
+        if (dateStr === selectedDate) cls.push('selected');
+
+        const dots = [
+          flags.f ? '<span class="c-dot f"></span>' : '',
+          flags.d ? '<span class="c-dot d"></span>' : '',
+          flags.s ? '<span class="c-dot s"></span>' : '',
+          flags.p ? '<span class="c-dot p"></span>' : ''
+        ].join('');
+
+        html.push(`
+          <div class="${cls.join(' ')}" onclick="selectCalendarDate('${dateStr}')">
+            <div class="cal-num">${day}</div>
+            <div class="cal-dots">${dots}</div>
+          </div>
+        `);
+      }
+      document.getElementById('calGrid').innerHTML = html.join('');
+      document.getElementById('calSelectedTitle').textContent = `📌 ${selectedDate} 일정·메모`;
+
+      const dayItems = logs.filter(l => isSameDate(l.timestamp, selectedDate) && (l.category === 'plan' || l.category === 'note' || l.memo));
+      const listEl = document.getElementById('calDayItems');
+      if (dayItems.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; color:#8b949e; padding:18px;">등록된 일정이나 메모가 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = dayItems.map(l => {
+        const isPlan = l.category === 'plan';
+        const text = isPlan ? l.detail : (l.memo || l.detail);
+        const badgeCls = isPlan ? 'badge-plan' : 'badge-note';
+        const badgeTxt = isPlan ? '일정' : '메모';
+        return `
+          <div class="log-item">
+            <div class="log-main">
+              <div class="log-top">
+                <span class="badge ${badgeCls}">${badgeTxt}</span>
+                <strong>${escapeHtml(text)}</strong>
+              </div>
+            </div>
+            <button class="btn-del" onclick="deleteLog('${l.id}')">삭제</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* 4탭: 7일 통계 */
+    function renderStatsTab() {
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const ts = Date.now() - i * 86400000;
+        const dStr = getLocalDateStr(ts);
+        let ml = 0, sleepMin = 0;
+        logs.forEach(l => {
+          if (isSameDate(l.timestamp, dStr)) {
+            if (l.category === 'feed') ml += (l.ml || 0);
+            if (l.category === 'sleep') sleepMin += (l.sleepMin || 0);
+          }
+        });
+        days.push({ label: dStr.slice(5), ml, sleepMin });
+      }
+
+      const maxMl = Math.max(100, ...days.map(d => d.ml));
+      const maxSleep = Math.max(60, ...days.map(d => d.sleepMin));
+      const avgMl = Math.round(days.reduce((a, b) => a + b.ml, 0) / 7);
+      const avgSleep = Math.round(days.reduce((a, b) => a + b.sleepMin, 0) / 7);
+
+      document.getElementById('avgFeedText').textContent = `7일 평균: ${avgMl} ml / 일`;
+      document.getElementById('avgSleepText').textContent = `7일 평균: ${avgSleep}분 / 일`;
+
+      document.getElementById('feedChart').innerHTML = days.map(d => {
+        const pct = Math.max(4, Math.round((d.ml / maxMl) * 100));
+        return `
+          <div class="bar-col">
+            <div class="bar-val">${d.ml}</div>
+            <div class="bar-fill" style="height:${pct}%;"></div>
+            <div class="bar-lbl">${d.label}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('sleepChart').innerHTML = days.map(d => {
+        const pct = Math.max(4, Math.round((d.sleepMin / maxSleep) * 100));
+        return `
+          <div class="bar-col">
+            <div class="bar-val">${d.sleepMin}</div>
+            <div class="bar-fill sleep" style="height:${pct}%;"></div>
+            <div class="bar-lbl">${d.label}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateSyncBadge(mode, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncText');
+      const qBadge = document.getElementById('queueBadge');
+      dot.className = `dot ${mode}`;
+      label.textContent = text;
+      qBadge.textContent = queue.length > 0 ? `(대기 ${queue.length}건)` : '';
+    }
+
+    function persistLocal() {
+      logs.sort((a, b) => b.timestamp - a.timestamp);
+      localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+      updateSyncBadge(queue.length > 0 ? 'queue' : 'online', queue.length > 0 ? '오프라인 대기 중' : '실시간 동기화됨');
+    }
+
+    function enqueueOp(op) {
+      queue.push({ ...op, queuedAt: Date.now() });
+      persistLocal();
+      flushQueue();
+    }
+
+    async function flushQueue() {
+      if (!familyId || queue.length === 0 || !navigator.onLine) return;
+      const remaining = [];
+      for (const op of queue) {
+        try {
+          if (op.type === 'upsert_log') {
+            const { error } = await sb.from('baby_logs').upsert(op.payload);
+            if (error) throw error;
+          } else if (op.type === 'delete_log') {
+            const { error } = await sb.from('baby_logs').delete().eq('id', op.id).eq('family_id', familyId);
+            if (error) throw error;
+          } else if (op.type === 'clear_logs') {
+            const { error } = await sb.from('baby_logs').delete().eq('family_id', familyId);
+            if (error) throw error;
+          } else if (op.type === 'upsert_state') {
+            const { error } = await sb.from('baby_state').upsert({ ...op.payload, family_id: familyId, updated_at: new Date().toISOString() });
+            if (error) throw error;
+          }
+        } catch {
+          remaining.push(op);
+        }
+      }
+      queue = remaining;
+      persistLocal();
+    }
+
+    async function initSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        document.getElementById('authSection').style.display = 'flex';
+        document.getElementById('appSection').style.display = 'none';
+        document.getElementById('bottomTabs').style.display = 'none';
+        return;
+      }
+
+      const { data: member, error } = await sb
+        .from('family_members')
+        .select('family_id')
+        .eq('user_id', session.user.id)
+        .single();
+
+      if (error || !member) {
+        alert('가족 그룹(family_members)에 등록되지 않은 계정입니다.');
+        await sb.auth.signOut();
+        return;
+      }
+
+      familyId = member.family_id;
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('appSection').style.display = 'flex';
+      document.getElementById('bottomTabs').style.display = 'grid';
+
+      await flushQueue();
+      await pullInitialData();
+      subscribeRealtime();
+      refreshControls();
+      render();
+    }
+
+    async function signIn() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      document.getElementById('authError').textContent = '';
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById('authError').textContent = error.message;
+        return;
+      }
+      await initSession();
+    }
+
+    async function signOut() {
+      if (realtimeChannel) await sb.removeChannel(realtimeChannel);
+      await sb.auth.signOut();
+      familyId = null;
+      initSession();
+    }
+
+    async function pullInitialData() {
+      if (!familyId) return;
+      const { data: dbLogs, error: logErr } = await sb
+        .from('baby_logs')
+        .select('*')
+        .eq('family_id', familyId)
+        .order('timestamp', { ascending: false })
+        .limit(1000);
+
+      if (!logErr && Array.isArray(dbLogs)) {
+        logs = dbLogs.map(r => ({
+          id: r.id,
+          timestamp: Number(r.timestamp),
+          category: r.category,
+          detail: r.detail,
+          ml: Number(r.ml || 0),
+          sleepMin: Number(r.sleep_min || 0),
+          tempVal: r.temp_val != null ? Number(r.temp_val) : null,
+          memo: r.memo || ''
+        }));
+      }
+
+      const { data: dbState, error: stErr } = await sb
+        .from('baby_state')
+        .select('*')
+        .eq('family_id', familyId)
+        .single();
+
+      if (!stErr && dbState) {
+        state = {
+          ml: Number(dbState.ml ?? 100),
+          temp: Number(dbState.temp ?? 36.5),
+          breastSide: dbState.breast_side || null,
+          breastStart: dbState.breast_start ? Number(dbState.breast_start) : null,
+          sleepStart: dbState.sleep_start ? Number(dbState.sleep_start) : null,
+          birthDate: dbState.birth_date || null,
+          avatarUrl: dbState.avatar_url || null
+        };
+      }
+      persistLocal();
+    }
+
+    function subscribeRealtime() {
+      if (realtimeChannel) sb.removeChannel(realtimeChannel);
+      realtimeChannel = sb
+        .channel(`family_${familyId}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'baby_logs', filter: `family_id=eq.${familyId}` }, payload => {
+          if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+            const r = payload.new;
+            const item = {
+              id: r.id,
+              timestamp: Number(r.timestamp),
+              category: r.category,
+              detail: r.detail,
+              ml: Number(r.ml || 0),
+              sleepMin: Number(r.sleep_min || 0),
+              tempVal: r.temp_val != null ? Number(r.temp_val) : null,
+              memo: r.memo || ''
+            };
+            logs = [item, ...logs.filter(x => x.id !== item.id)];
+          } else if (payload.eventType === 'DELETE') {
+            logs = logs.filter(x => x.id !== payload.old.id);
+          }
+          persistLocal();
+          render();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'baby_state', filter: `family_id=eq.${familyId}` }, payload => {
+          if (payload.new) {
+            const s = payload.new;
+            state = {
+              ml: Number(s.ml ?? 100),
+              temp: Number(s.temp ?? 36.5),
+              breastSide: s.breast_side || null,
+              breastStart: s.breast_start ? Number(s.breast_start) : null,
+              sleepStart: s.sleep_start ? Number(s.sleep_start) : null,
+              birthDate: s.birth_date || null,
+              avatarUrl: s.avatar_url || null
+            };
+            persistLocal();
+            refreshControls();
+            renderSettingsTab();
+            updateStandbyAndTimers();
+          }
+        })
+        .subscribe(status => {
+          if (status === 'SUBSCRIBED') {
+            updateSyncBadge(queue.length > 0 ? 'queue' : 'online', queue.length > 0 ? '오프라인 대기 중' : '실시간 동기화됨');
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            updateSyncBadge('offline', '연결 재시도 중');
+          }
+        });
+    }
+
+    function syncState() {
+      persistLocal();
+      refreshControls();
+      enqueueOp({
+        type: 'upsert_state',
+        payload: {
+          ml: state.ml,
+          temp: state.temp,
+          breast_side: state.breastSide,
+          breast_start: state.breastStart,
+          sleep_start: state.sleepStart,
+          birth_date: state.birthDate || null,
+          avatar_url: state.avatarUrl || null
+        }
+      });
+    }
+
+    function refreshControls() {
+      document.getElementById('mlAmount').textContent = state.ml;
+      document.getElementById('tempDisplay').textContent = `${Number(state.temp || 36.5).toFixed(1)}°C`;
+      document.getElementById('tempDisplay').style.color = Number(state.temp) >= 37.5 ? '#ff7b72' : '#ffa198';
+    }
+
+    function getSelectedTimestamp() {
+      const val = document.getElementById('customTimeInput').value;
+      if (!val) return Date.now();
+      const parsed = new Date(val).getTime();
+      return Number.isNaN(parsed) ? Date.now() : parsed;
+    }
+
+    function consumeMemo() {
+      const el = document.getElementById('memoInput');
+      const text = el.value.trim();
+      el.value = '';
+      return text;
+    }
+
+    function setMl(val) { state.ml = val; syncState(); }
+    function adjustMl(delta) { state.ml = Math.max(10, state.ml + delta); syncState(); }
+    function recordBottle(type) { addLog('feed', `${type} ${state.ml}ml`, state.ml, 0); }
+
+    function setTemp(val) { state.temp = Number(val.toFixed(1)); syncState(); }
+    function adjustTemp(delta) {
+      const next = Math.min(42.0, Math.max(34.0, Number(state.temp || 36.5) + delta));
+      state.temp = Number(next.toFixed(1));
+      syncState();
+    }
+    function recordTemp() {
+      const t = Number(state.temp || 36.5).toFixed(1);
+      const isFever = Number(t) >= 37.5;
+      addLog('temp', `체온 ${t}°C${isFever ? ' (발열 주의)' : ''}`, 0, 0, null, Number(t));
+    }
+
+    function setMed(name) { document.getElementById('medNameInput').value = name; }
+    function recordMed() {
+      const inputEl = document.getElementById('medNameInput');
+      const medName = inputEl.value.trim() || '기타 투약';
+      addLog('med', `${medName} 복용`);
+      inputEl.value = '';
+    }
+
+    function togglePoopPanel() {
+      const panel = document.getElementById('poopPanel');
+      panel.classList.toggle('open');
+      if (!panel.classList.contains('open')) {
+        selectedPoopTag = null;
+        document.querySelectorAll('#poopTagChips .tag-chip').forEach(c => c.classList.remove('selected'));
+      }
+    }
+
+    function selectPoopTag(el) {
+      const tag = el.getAttribute('data-tag');
+      if (selectedPoopTag === tag) {
+        selectedPoopTag = null;
+        el.classList.remove('selected');
+      } else {
+        selectedPoopTag = tag;
+        document.querySelectorAll('#poopTagChips .tag-chip').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+      }
+    }
+
+    function confirmPoopRecord() {
+      const detail = selectedPoopTag ? `대변 기저귀 (${selectedPoopTag})` : '대변 기저귀';
+      addLog('diaper', detail);
+      selectedPoopTag = null;
+      document.querySelectorAll('#poopTagChips .tag-chip').forEach(c => c.classList.remove('selected'));
+      document.getElementById('poopPanel').classList.remove('open');
+    }
+
+    function addNoteOnly() {
+      const memo = consumeMemo();
+      if (!memo) return alert('저장할 메모를 입력해 주세요.');
+      addLog('note', memo, 0, 0, '');
+    }
+
+    function toggleBreast(side) {
+      const now = Date.now();
+      if (state.breastSide === side && state.breastStart) {
+        const sec = Math.max(1, Math.round((now - state.breastStart) / 1000));
+        const min = Math.floor(sec / 60);
+        const remSec = sec % 60;
+        const durText = min > 0 ? `${min}분 ${remSec}초` : `${remSec}초`;
+        addLog('breast', `${side} (${durText})`, 0, 0);
+        state.breastSide = null;
+        state.breastStart = null;
+      } else {
+        if (state.breastSide && state.breastStart) {
+          const sec = Math.max(1, Math.round((now - state.breastStart) / 1000));
+          const min = Math.floor(sec / 60);
+          const remSec = sec % 60;
+          const durText = min > 0 ? `${min}분 ${remSec}초` : `${remSec}초`;
+          addLog('breast', `${state.breastSide} (${durText})`, 0, 0);
+        }
+        state.breastSide = side;
+        state.breastStart = now;
+      }
+      syncState();
+    }
+
+    function toggleSleep() {
+      const ts = getSelectedTimestamp();
+      if (state.sleepStart) {
+        const min = Math.max(1, Math.round((ts - state.sleepStart) / 60000));
+        const h = Math.floor(min / 60);
+        const m = min % 60;
+        const durText = h > 0 ? `${h}시간 ${m}분` : `${m}분`;
+        addLog('sleep', `수면 종료 (${durText})`, 0, min);
+        state.sleepStart = null;
+      } else {
+        state.sleepStart = ts;
+        addLog('sleep', `수면 시작`, 0, 0);
+      }
+      resetCustomTime();
+      syncState();
+    }
+
+    function addLog(category, detail, ml = 0, sleepMin = 0, forcedMemo = null, tempVal = null, customTs = null) {
+      const memo = forcedMemo !== null ? forcedMemo : consumeMemo();
+      const ts = customTs != null ? customTs : (category === 'breast' ? Date.now() : getSelectedTimestamp());
+      const id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const item = { id, timestamp: ts, category, detail, ml, sleepMin, tempVal, memo };
+      logs.unshift(item);
+      persistLocal();
+      render();
+      if (category !== 'breast' && customTs == null) resetCustomTime();
+
+      enqueueOp({
+        type: 'upsert_log',
+        payload: {
+          id: item.id,
+          family_id: familyId,
+          timestamp: item.timestamp,
+          category: item.category,
+          detail: item.detail,
+          ml: item.ml,
+          sleep_min: item.sleepMin,
+          temp_val: item.tempVal,
+          memo: item.memo
+        }
+      });
+    }
+
+    function deleteLog(id) {
+      logs = logs.filter(item => item.id !== id);
+      persistLocal();
+      render();
+      enqueueOp({ type: 'delete_log', id });
+    }
+
+    function clearAllLogs() {
+      if (confirm('모든 기록을 삭제할까요? 삭제 전 백업(JSON)을 권장합니다.')) {
+        logs = [];
+        state.breastSide = null;
+        state.breastStart = null;
+        state.sleepStart = null;
+        syncState();
+        enqueueOp({ type: 'clear_logs' });
+      }
+    }
+
+    function setFilter(filterName, btnEl) {
+      currentFilter = filterName;
+      document.querySelectorAll('.filter-group button').forEach(b => b.classList.remove('filter-active'));
+      btnEl.classList.add('filter-active');
+      renderSummaryAndLogs();
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function formatElapsedShort(diffSec) {
+      if (diffSec < 0) return '방금 전';
+      const h = Math.floor(diffSec / 3600);
+      const m = Math.floor((diffSec % 3600) / 60);
+      return h > 0 ? `${h}시간 ${m}분` : `${m}분`;
+    }
+
+    function isSameDate(ts, dateStr) {
+      return getLocalDateStr(ts) === dateStr;
+    }
+
+    function updateStandbyAndTimers() {
+      const now = Date.now();
+      const currentToday = getLocalDateStr(now);
+      if (currentToday !== knownTodayStr) {
+        const prevToday = knownTodayStr;
+        knownTodayStr = currentToday;
+        const dateEl = document.getElementById('selectedDateInput');
+        if (dateEl && dateEl.value === prevToday) dateEl.value = currentToday;
+        renderSummaryAndLogs();
+        renderCalendarTab();
+        renderStatsTab();
+        renderSettingsTab();
+      }
+
+      const dObj = new Date(now);
+      const hh = String(dObj.getHours()).padStart(2, '0');
+      const mm = String(dObj.getMinutes()).padStart(2, '0');
+      const ss = String(dObj.getSeconds()).padStart(2, '0');
+      document.getElementById('standbyClock').textContent = `${hh}:${mm}:${ss}`;
+      document.getElementById('standbyDate').textContent = dObj.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+
+      const age = calcBabyAgeText(state.birthDate);
+      document.getElementById('standbyDday').textContent = age.main;
+
+      const sAv = document.getElementById('standbyAvatar');
+      sAv.innerHTML = state.avatarUrl ? `<img src="${escapeHtml(state.avatarUrl)}" alt="아기 대표사진" />` : '👶';
+
+      const lastFeed = logs.find(l => l.category === 'feed' || l.category === 'breast');
+      const feedText = lastFeed ? formatElapsedShort(Math.floor((now - lastFeed.timestamp) / 1000)) : '기록 없음';
+      document.getElementById('elapsedFeed').textContent = feedText;
+      document.getElementById('standbyLastFeed').textContent = feedText;
+      document.getElementById('subFeed').textContent = lastFeed ? `${formatTime(lastFeed.timestamp)} · ${lastFeed.detail}` : '첫 수유를 기록해 주세요.';
+
+      const lastDiaper = logs.find(l => l.category === 'diaper');
+      const diaperText = lastDiaper ? formatElapsedShort(Math.floor((now - lastDiaper.timestamp) / 1000)) : '기록 없음';
+      document.getElementById('elapsedDiaper').textContent = diaperText;
+      document.getElementById('standbyLastDiaper').textContent = diaperText;
+      document.getElementById('subDiaper').textContent = lastDiaper ? `${formatTime(lastDiaper.timestamp)} · ${lastDiaper.detail}` : '기저귀 기록이 없습니다.';
+
+      const lastSleep = logs.find(l => l.category === 'sleep');
+      document.getElementById('elapsedSleep').textContent = lastSleep ? formatElapsedShort(Math.floor((now - lastSleep.timestamp) / 1000)) : '기록 없음';
+      document.getElementById('subSleep').textContent = lastSleep ? `${formatTime(lastSleep.timestamp)} · ${lastSleep.detail}` : '수면 기록이 없습니다.';
+
+      const breastEl = document.getElementById('breastTimerDisplay');
+      const sideLabel = document.getElementById('activeSideLabel');
+      const btnLeft = document.getElementById('btnLeft');
+      const btnRight = document.getElementById('btnRight');
+
+      if (state.breastSide && state.breastStart) {
+        const sec = Math.floor((now - state.breastStart) / 1000);
+        const bmm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const bss = String(sec % 60).padStart(2, '0');
+        breastEl.textContent = `${bmm}:${bss}`;
+        sideLabel.textContent = `${state.breastSide} 진행 중`;
+        sideLabel.style.color = '#56d364';
+        btnLeft.className = state.breastSide === '왼쪽 직수' ? 'btn-active' : '';
+        btnLeft.textContent = state.breastSide === '왼쪽 직수' ? '왼쪽 종료·저장' : '왼쪽 전환';
+        btnRight.className = state.breastSide === '오른쪽 직수' ? 'btn-active' : '';
+        btnRight.textContent = state.breastSide === '오른쪽 직수' ? '오른쪽 종료·저장' : '오른쪽 전환';
+      } else {
+        breastEl.textContent = '00:00';
+        sideLabel.textContent = '대기 중';
+        sideLabel.style.color = '#8b949e';
+        btnLeft.className = '';
+        btnLeft.textContent = '왼쪽 시작';
+        btnRight.className = '';
+        btnRight.textContent = '오른쪽 시작';
+      }
+
+      const btnSleep = document.getElementById('btnSleep');
+      if (state.sleepStart) {
+        const sMin = Math.floor((now - state.sleepStart) / 60000);
+        btnSleep.className = 'btn-active';
+        btnSleep.textContent = `💤 기상 (${sMin}분째)`;
+      } else {
+        btnSleep.className = 'btn-sleep';
+        btnSleep.textContent = '💤 수면 시작';
+      }
+    }
+
+    function renderSummaryAndLogs() {
+      const targetDate = document.getElementById('selectedDateInput').value;
+      const dayLogs = logs.filter(l => isSameDate(l.timestamp, targetDate));
+
+      let totalMl = 0, feedCount = 0, diaperCount = 0, sleepMin = 0;
+      dayLogs.forEach(l => {
+        if (l.category === 'feed') { totalMl += (l.ml || 0); feedCount++; }
+        else if (l.category === 'breast') { feedCount++; }
+        else if (l.category === 'diaper') { diaperCount++; }
+        else if (l.category === 'sleep') { sleepMin += (l.sleepMin || 0); }
+      });
+
+      document.getElementById('sumMl').textContent = `${totalMl} ml`;
+      document.getElementById('sumFeedCount').textContent = `${feedCount} 회`;
+      document.getElementById('sumDiaperCount').textContent = `${diaperCount} 회`;
+      const h = Math.floor(sleepMin / 60);
+      const m = sleepMin % 60;
+      document.getElementById('sumSleepMin').textContent = h > 0 ? `${h}시간 ${m}분` : `${m}분`;
+
+      const lastTemp = dayLogs.find(l => l.category === 'temp') || logs.find(l => l.category === 'temp');
+      const lastMed = dayLogs.find(l => l.category === 'med') || logs.find(l => l.category === 'med');
+      const tStr = lastTemp && lastTemp.tempVal != null ? `${Number(lastTemp.tempVal).toFixed(1)}°` : '-';
+      const mStr = lastMed ? lastMed.detail.replace(' 복용', '') : '-';
+      document.getElementById('sumHealth').textContent = `${tStr} / ${mStr}`;
+
+      const listEl = document.getElementById('logList');
+      const filtered = dayLogs.filter(l => {
+        if (l.category === 'plan') return false;
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'feedGroup') return l.category === 'feed' || l.category === 'breast';
+        if (currentFilter === 'healthGroup') return l.category === 'temp' || l.category === 'med';
+        return l.category === currentFilter;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; color:#8b949e; padding:24px;">선택한 날짜에 표시할 기록이 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(l => {
+        let label = '기타', cls = 'badge-feed';
+        if (l.category === 'feed') { label = '수유'; cls = 'badge-feed'; }
+        else if (l.category === 'breast') { label = '직수'; cls = 'badge-breast'; }
+        else if (l.category === 'diaper') { label = '기저귀'; cls = 'badge-diaper'; }
+        else if (l.category === 'sleep') { label = '수면'; cls = 'badge-sleep'; }
+        else if (l.category === 'temp') {
+          label = Number(l.tempVal) >= 37.5 ? '발열' : '체온';
+          cls = Number(l.tempVal) >= 37.5 ? 'badge-fever' : 'badge-temp';
+        }
+        else if (l.category === 'med') { label = '투약'; cls = 'badge-med'; }
+        else if (l.category === 'note') { label = '메모'; cls = 'badge-note'; }
+
+        return `
+          <div class="log-item">
+            <div class="log-main">
+              <div class="log-top">
+                <span style="color:#8b949e; font-variant-numeric:tabular-nums;">${formatTime(l.timestamp)}</span>
+                <span class="badge ${cls}">${label}</span>
+                <strong>${escapeHtml(l.detail)}</strong>
+              </div>
+              ${l.memo ? `<div class="log-memo">📝 ${escapeHtml(l.memo)}</div>` : ''}
+            </div>
+            <button class="btn-del" onclick="deleteLog('${l.id}')">삭제</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function render() {
+      renderSummaryAndLogs();
+      renderCalendarTab();
+      renderStatsTab();
+      renderSettingsTab();
+      updateStandbyAndTimers();
+    }
+
+    function exportCSV() {
+      if (logs.length === 0) return alert('내보낼 기록이 없습니다.');
+      const rows = [['날짜/시간', '구분', '상세내용', '수유량(ml)', '수면(분)', '체온(°C)', '메모']];
+      logs.forEach(l => {
+        const dt = new Date(l.timestamp).toLocaleString('ko-KR');
+        rows.push([`"${dt}"`, l.category, `"${String(l.detail).replace(/"/g, '""')}"`, l.ml || 0, l.sleepMin || 0, l.tempVal != null ? l.tempVal : '', `"${String(l.memo || '').replace(/"/g, '""')}"`]);
+      });
+      const csvContent = '\uFEFF' + rows.map(e => e.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `육아기록_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ logs, state }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `육아기록_백업_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.logs)) {
+            logs = data.logs;
+            if (data.state) state = { ...state, ...data.state };
+            persistLocal();
+            render();
+            logs.forEach(l => enqueueOp({
+              type: 'upsert_log',
+              payload: {
+                id: String(l.id),
+                family_id: familyId,
+                timestamp: l.timestamp,
+                category: l.category,
+                detail: l.detail,
+                ml: l.ml || 0,
+                sleep_min: l.sleepMin || 0,
+                temp_val: l.tempVal ?? null,
+                memo: l.memo || ''
+              }
+            }));
+            alert('로컬 복원 및 클라우드 동기화 큐 등록이 완료되었습니다.');
+          }
+        } catch {
+          alert('파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    window.addEventListener('online', () => flushQueue());
+    window.addEventListener('offline', () => updateSyncBadge('offline', '오프라인 모드 (로컬 저장)'));
+
+    initSession();
+    setInterval(updateStandbyAndTimers, 1000);
+  </script>
+</body>
+</html>
