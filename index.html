@@ -2895,6 +2895,7 @@
         setMicUI(mode === 'once');
         if (mode === 'once') {
           setVoiceStatus('듣고 있어요… 말씀해 주세요', 'listening');
+          setListenText('');
           showListenBanner('듣고 있어요…', '말씀해 주세요');
         } else {
           setVoiceStatus('“복복아”를 부르면 기록해요 (듣는 중)', 'listening');
@@ -2938,11 +2939,12 @@
           // 호출어 감지 → 바로 "듣고 있음" 표시 + 신호음
           armCommandWindow(WAKE_CMD_WINDOW_MS);
           signalWakeCue();
+          setListenText('');
           if (!after) {            // "복복아"만 말한 경우 → 명령 대기
-            setListenText('');
             return;
           }
           runVoiceBody(after);
+          setListenText(after);
           return;
         }
         // 호출어 뒤 잠깐 쉬었다 이어 말한 명령
