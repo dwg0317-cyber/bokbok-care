@@ -5327,7 +5327,10 @@
 
     function setListenText(t) {
       const el = document.getElementById('listenText');
-      if (el) el.textContent = t ? `“${t}”` : '';
+      if (!el) return;
+      el.textContent = t ? `“${t}”` : '';
+      // 아주 긴 문장은 6줄까지만 보이고, 방금 말한 끝부분이 보이도록 아래로 맞춘다
+      if (t) { try { el.scrollTop = el.scrollHeight; } catch (e) {} }
     }
 
     /* 배너 아래쪽 큰 미리보기 줄: "→ 🍼 분유 120ml로 기록돼요" / "✅ … 기록 완료!" */
