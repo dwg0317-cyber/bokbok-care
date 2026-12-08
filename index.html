@@ -6012,45 +6012,146 @@
       });
     }
 
-    /* 브라우저가 허용할 때만 기기 회전을 잠근다 (iOS Safari 등은 미지원 → 조용히 무시) */
-    function lockScreenOrientation(pref) {
+    /* ----------------------------------------------------------------
+       화면 회전 잠금
+       - 설치형 PWA·이미 전체화면이면 orientation.lock()이 바로 통한다.
+       - 일반 모바일 브라우저 탭은 lock()을 거부하므로, 버튼을 누른
+         제스처 안에서 전체화면을 열고 다시 잠근다(안드로이드 크롬·삼성인터넷).
+       - 전체화면에서도 안 되면(아이폰 사파리·인앱 웹뷰·데스크톱) 레이아웃만
+         바꾸고, 우리가 연 전체화면은 되돌린 뒤 부드럽게 안내한다.
+       ---------------------------------------------------------------- */
+    const ORIENT_FS_KEY = 'baby_orientation_fs_v1';
+    let orientFsOwned = (() => {
+      try { return sessionStorage.getItem(ORIENT_FS_KEY) === '1'; } catch (e) { return false; }
+    })();
+
+    function setOrientFsOwned(v) {
+      orientFsOwned = !!v;
+      try {
+        if (v) sessionStorage.setItem(ORIENT_FS_KEY, '1');
+        else sessionStorage.removeItem(ORIENT_FS_KEY);
+      } catch (e) {}
+    }
+
+    /* 전체화면 진입 (사용자 제스처가 살아 있을 때만 성공) */
+    function requestFullscreenAll() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen ||
+        el.mozRequestFullScreen || el.msRequestFullscreen;
+      if (!req) return Promise.resolve(false);
+      try {
+        const p = req.call(el, { navigationUI: 'hide' });
+        if (p && typeof p.then === 'function') return p.then(() => true).catch(() => false);
+        return Promise.resolve(true);
+      } catch (e) {
+        return Promise.resolve(false);
+      }
+    }
+
+    async function exitFullscreenAll() {
+      try {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
+        else if (document.msExitFullscreen) document.msExitFullscreen();
+        else return false;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /* 전체화면 전환이 끝난 뒤에 잠그도록 잠깐 기다린다 */
+    function waitForFullscreenSettle(ms) {
       return new Promise(resolve => {
-        const so = (typeof screen !== 'undefined') ? screen.orientation : null;
-        if (!so || typeof so.lock !== 'function') { resolve({ supported: false, locked: false }); return; }
-        if (pref === 'auto') {
-          try { if (typeof so.unlock === 'function') so.unlock(); } catch (e) {}
-          resolve({ supported: true, locked: false });
-          return;
-        }
-        let p = null;
-        try {
-          p = so.lock(pref === 'landscape' ? 'landscape' : 'portrait');
-        } catch (e) {
-          resolve({ supported: true, locked: false });
-          return;
-        }
-        if (p && typeof p.then === 'function') {
-          p.then(() => resolve({ supported: true, locked: true }))
-            .catch(() => resolve({ supported: true, locked: false }));
-        } else {
-          resolve({ supported: true, locked: true });
-        }
+        let done = false;
+        const finish = () => { if (done) return; done = true; resolve(); };
+        ['fullscreenchange', 'webkitfullscreenchange'].forEach(evt =>
+          document.addEventListener(evt, finish, { once: true }));
+        setTimeout(finish, ms || 400);
       });
     }
 
-    function orientationToast(pref, res) {
+    function tryOrientationLock(target) {
+      return new Promise(resolve => {
+        const so = (typeof screen !== 'undefined') ? screen.orientation : null;
+        if (!so || typeof so.lock !== 'function') { resolve(false); return; }
+        let p = null;
+        try {
+          p = so.lock(target);
+        } catch (e) {
+          resolve(false);
+          return;
+        }
+        if (p && typeof p.then === 'function') p.then(() => resolve(true)).catch(() => resolve(false));
+        else resolve(true);
+      });
+    }
+
+    async function lockScreenOrientation(pref, opts) {
+      const allowFullscreen = !opts || opts.allowFullscreen !== false;
+      const so = (typeof screen !== 'undefined') ? screen.orientation : null;
+      const canLock = !!(so && typeof so.lock === 'function');
+
+      /* 자동: 잠금 해제 + 잠금용으로 열었던 전체화면은 원래대로 되돌린다 */
       if (pref === 'auto') {
-        toast('화면 방향: 자동 · 기기 방향을 따라가요', 'ok', 2600);
+        let exited = false;
+        try { if (so && typeof so.unlock === 'function') so.unlock(); } catch (e) {}
+        if (orientFsOwned) {
+          if (currentFullscreenEl()) exited = await exitFullscreenAll();
+          setOrientFsOwned(false);
+        }
+        return { supported: canLock, locked: false, enteredFullscreen: false, exitedFullscreen: exited };
+      }
+
+      const target = pref === 'landscape' ? 'landscape' : 'portrait';
+
+      /* 1) 먼저 그냥 잠가 본다 (설치형 PWA·이미 전체화면이면 여기서 성공) */
+      if (canLock && await tryOrientationLock(target)) {
+        return { supported: true, locked: true, enteredFullscreen: false, exitedFullscreen: false };
+      }
+
+      /* 2) 거부됐으면: 사용자 제스처 안에서 전체화면을 열고 다시 시도 */
+      let enteredFullscreen = false;
+      if (canLock && allowFullscreen && !currentFullscreenEl()) {
+        enteredFullscreen = await requestFullscreenAll();
+        if (enteredFullscreen) {
+          setOrientFsOwned(true);
+          await waitForFullscreenSettle(500);
+          if (await tryOrientationLock(target)) {
+            return { supported: true, locked: true, enteredFullscreen: true, exitedFullscreen: false };
+          }
+          /* 전체화면에서도 잠금이 안 되면(데스크톱 크롬 등) 우리가 연 전체화면은 되돌린다 */
+          const exited = await exitFullscreenAll();
+          setOrientFsOwned(false);
+          return { supported: true, locked: false, enteredFullscreen: true, exitedFullscreen: exited };
+        }
+      }
+
+      return {
+        supported: canLock,
+        locked: false,
+        enteredFullscreen,
+        exitedFullscreen: false
+      };
+    }
+
+    function orientationToast(pref, res) {
+      res = res || {};
+      if (pref === 'auto') {
+        toast(res.exitedFullscreen
+          ? '화면 방향: 자동 · 기기 방향을 따라가요 (전체화면도 함께 풀었어요)'
+          : '화면 방향: 자동 · 기기 방향을 따라가요', 'ok', 2800);
         return;
       }
       const name = orientLabel(pref);
       if (res.locked) {
-        toast(`화면 방향: ${name} · 기기 회전도 ${name}로 고정했어요`, 'ok', 3000);
-      } else if (!res.supported) {
-        toast(`${name} 레이아웃 적용 (기기가 ${pref === 'landscape' ? '세로' : '가로'} 고정이면 제어센터 회전 잠금을 풀어주세요)`, 'warn', 4800);
-      } else {
-        toast(`${name} 레이아웃 적용 · 화면 회전은 브라우저가 막고 있어요 (홈 화면 앱·전체화면에서 함께 고정돼요)`, 'warn', 4600);
+        toast(res.enteredFullscreen
+          ? `화면 방향: ${name} · 전체화면으로 바꿔 화면도 ${name}로 고정했어요`
+          : `화면 방향: ${name} · 화면도 ${name}로 고정했어요`, 'ok', 3200);
+        return;
       }
+      toast(`${name} 레이아웃 적용 · 기기를 돌리거나 홈 화면 앱으로 열면 화면도 함께 돌아가요`, 'warn', 5000);
     }
 
     async function applyOrientation(pref, opts) {
@@ -6058,8 +6159,10 @@
       orientPref = (pref === 'landscape' || pref === 'portrait') ? pref : 'auto';
       if (save) { try { localStorage.setItem(ORIENT_KEY, orientPref); } catch (e) {} }
       refreshOrientation();
-      const res = await lockScreenOrientation(orientPref);
+      /* 초기 로드(save:false)에서는 자동 전체화면을 브라우저가 막으므로 시도하지 않는다 */
+      const res = await lockScreenOrientation(orientPref, { allowFullscreen: save });
       refreshOrientation();
+      updateFullscreenBtn();
       if (save) orientationToast(orientPref, res);
       return res;
     }
@@ -6091,7 +6194,7 @@
 
     updateFullscreenBtn();
     refreshOrientation();
-    if (orientPref !== 'auto') lockScreenOrientation(orientPref);
+    if (orientPref !== 'auto') lockScreenOrientation(orientPref, { allowFullscreen: false });
 
     /* 검증용(개발 확인): 음성 문장이 어떤 기록으로 해석되는지 반환 */
     window.__voiceParse = (s) => parseVoiceActions(extractAfterWake(s) == null ? s : (extractAfterWake(s) || s));
