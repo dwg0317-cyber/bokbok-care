@@ -1453,10 +1453,7 @@
     .tleg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
     .tleg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .week-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 3px 10px;
+      display: block;
       padding: 9px 12px;
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -1464,7 +1461,8 @@
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--text-sub);
-      line-height: 1.45;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
     }
     .week-strip b { color: var(--text-main); font-variant-numeric: tabular-nums; }
 
@@ -1941,7 +1939,7 @@
         </div>
         <div class="temp-sum-grid" id="tempSumGrid"></div>
         <div id="tempChartWrap"></div>
-        <div class="temp-legend">
+        <div class="temp-legend" id="tempLegend">
           <span class="tleg"><span class="tleg-dot" style="background:#58a6ff;"></span>정상</span>
           <span class="tleg"><span class="tleg-dot" style="background:#f85149;"></span>37.5°C 이상 발열</span>
           <span class="tleg"><span class="tleg-dot" style="background:#d29922;"></span>37.5°C 기준선</span>
@@ -3196,6 +3194,7 @@
         else if (l.category === 'wash') { label = '세척'; cls = 'badge-wash'; }
         else if (l.category === 'supp') { label = '영양제'; cls = 'badge-med'; }
         else if (l.category === 'care') { label = '케어'; cls = 'badge-plan'; }
+        else if (l.category === 'growth') { label = '성장'; cls = 'badge-plan'; }
 
         return `
           <div class="log-item">
@@ -4224,6 +4223,8 @@
       const { dayList, recs } = tempWindowData();
       const lbl = document.getElementById('tempRangeLabel');
       if (lbl) lbl.textContent = `${Number(dayList[0].slice(5, 7))}/${Number(dayList[0].slice(8, 10))} ~ ${Number(dayList[6].slice(5, 7))}/${Number(dayList[6].slice(8, 10))}`;
+      const legend = document.getElementById('tempLegend');
+      if (legend) legend.style.display = recs.length ? 'flex' : 'none';
       const sumEl = document.getElementById('tempSumGrid');
       const wrap = document.getElementById('tempChartWrap');
       if (!sumEl || !wrap) return;
