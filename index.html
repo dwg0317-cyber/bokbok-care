@@ -3252,7 +3252,8 @@
     let wnVolume = (() => {
       const raw = localStorage.getItem('baby_wn_vol_v1');
       const v = (raw === null || raw === '') ? NaN : Number(raw);
-      return Number.isFinite(v) && v >= 0 && v <= 100 ? v : 55;
+      // 5% 미만은 사실상 무음이라 잘못 저장된 값으로 보고 기본값을 쓴다
+      return (Number.isFinite(v) && v >= 5 && v <= 100) ? Math.round(v) : 55;
     })();
     let wnNodes = null;
     let wnTimerMin = 0;
@@ -3465,9 +3466,11 @@
       else updateWnUI();
     }
 
-    function setWhiteNoiseVolume(val) {
+    function setWhiteNoiseVolume(val, skipSave) {
       wnVolume = Math.max(0, Math.min(100, Number(val) || 0));
-      localStorage.setItem('baby_wn_vol_v1', String(wnVolume));
+      if (!skipSave) {
+        try { localStorage.setItem('baby_wn_vol_v1', String(wnVolume)); } catch (e) {}
+      }
       if (wnNodes && wnNodes.master) {
         try {
           const g = wnNodes.master.gain;
@@ -3556,7 +3559,7 @@
       }
     });
 
-    setWhiteNoiseVolume(wnVolume);
+    setWhiteNoiseVolume(wnVolume, true);
     updateWnUI();
 
     /* ==================================================================
