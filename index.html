@@ -23,6 +23,15 @@
         document.documentElement.setAttribute('data-theme-pref', pref);
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute('content', mode === 'light' ? '#eef1f5' : '#0d1117');
+        /* 화면 방향 선적용 (가로/세로 레이아웃이 한 번에 그려지도록) */
+        var op = 'auto';
+        try { op = localStorage.getItem('baby_orientation_v1') || 'auto'; } catch (e2) {}
+        if (op !== 'portrait' && op !== 'landscape') op = 'auto';
+        var physLand = window.innerWidth > window.innerHeight;
+        var orientMode = (op === 'auto') ? (physLand ? 'landscape' : 'portrait') : op;
+        document.documentElement.setAttribute('data-orientation-pref', op);
+        document.documentElement.setAttribute('data-orientation', orientMode);
+        document.documentElement.setAttribute('data-orientation-forced', (op !== 'auto' && ((op === 'landscape') !== physLand)) ? '1' : '0');
       } catch (e) {}
     })();
   </script>
@@ -1089,6 +1098,58 @@
       .btn-mic { flex: 1 1 100%; }
       .btn-wake { flex: 1 1 0; }
     }
+
+    /* ============================================================
+       2026-12-08 화면 방향 (자동 / 세로 / 가로)
+       ============================================================ */
+
+    /* 상단 바 방향 전환 버튼 */
+    #orientBtn {
+      flex: 0 0 auto;
+      min-height: 46px;
+      white-space: nowrap;
+    }
+    #orientBtn.btn-primary { font-weight: 800; }
+
+    /* 설정 탭: 화면 방향 선택기 */
+    .orient-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    /* 가로 레이아웃: 넓은 화면에서 카드·대기·소음기·달력을 2열로 시원하게
+       (좁은 폭에서 억지로 2열을 만들면 잘리므로 560px 이상에서만 적용) */
+    @media (min-width: 560px) {
+      html[data-orientation="landscape"] .top-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      html[data-orientation="landscape"] .main-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      html[data-orientation="landscape"] .summary-bar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      html[data-orientation="landscape"] .summary-bar > .stat-box:last-child { grid-column: auto; }
+      html[data-orientation="landscape"] .option-row { grid-template-columns: 190px minmax(0, 1fr) auto; }
+      html[data-orientation="landscape"] .date-picker-group { max-width: 310px; }
+
+      html[data-orientation="landscape"] #tab-standby.active,
+      html[data-orientation="landscape"] #tab-calendar.active,
+      html[data-orientation="landscape"] #tab-stats.active,
+      html[data-orientation="landscape"] #tab-settings.active {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 13px;
+      }
+      html[data-orientation="landscape"] #tab-settings.active > .card:nth-child(n + 3) { grid-column: 1 / -1; }
+      html[data-orientation="landscape"] .standby-card { height: 100%; }
+      html[data-orientation="landscape"] .log-list { max-height: min(52vh, 420px); }
+    }
+
+    /* 세로 레이아웃을 강제한 경우: 회전이 막힌 기기에서도 폰 폭으로 가운데 정렬 */
+    html[data-orientation="portrait"][data-orientation-forced="1"] body {
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    html[data-orientation="portrait"][data-orientation-forced="1"] .bottom-tabs {
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      width: min(100%, 520px);
+    }
   </style>
 </head>
 <body>
@@ -1114,6 +1175,7 @@
         </button>
         <button class="btn-small btn-wake" id="wakeBtn" onclick="toggleWakeMode()" title="예) 복복아 분유 120 · 복복아 소변 · 복복아 체온 37.5">👂 복복아: 꺼짐</button>
         <button class="btn-small" id="fsBtn" onclick="toggleFullscreen()">⛶ 전체화면</button>
+        <button class="btn-small" id="orientBtn" onclick="cycleOrientation()" title="화면 방향 전환">🔄 자동</button>
       </div>
       <div class="voice-line">
         <span class="dot" id="voiceDot"></span>
@@ -1420,6 +1482,15 @@
           <button class="btn-small theme-btn" data-theme-set="dark" onclick="setTheme('dark')">다크</button>
         </div>
         <div class="theme-note">‘시스템’을 고르면 아이폰 설정의 라이트·다크 모드를 그대로 따라가요. 선택한 값은 다음에 앱을 열어도 유지됩니다.</div>
+      </div>
+      <div class="card">
+        <div class="section-title">🔄 화면 방향</div>
+        <div class="orient-seg" id="orientSeg">
+          <button class="btn-small theme-btn orient-btn" data-orient-set="auto" onclick="setOrientation('auto')">자동</button>
+          <button class="btn-small theme-btn orient-btn" data-orient-set="portrait" onclick="setOrientation('portrait')">세로</button>
+          <button class="btn-small theme-btn orient-btn" data-orient-set="landscape" onclick="setOrientation('landscape')">가로</button>
+        </div>
+        <div class="theme-note">‘가로’를 고르면 카드가 2열로 넓게 펼쳐지고, 홈 화면 앱·전체화면에서는 기기 회전까지 함께 고정돼요. 아이폰 Safari처럼 회전이 막힌 브라우저에서는 화면 배치만 바뀌니, 기기를 직접 가로로 돌리고 제어센터의 ‘세로 방향 잠금’을 풀어 주세요. 고른 방향은 다음에 앱을 열어도 유지됩니다.</div>
       </div>
       <div class="card">
         <div class="section-title">👶 아기 프로필 · 생후일수 설정</div>
@@ -2571,8 +2642,12 @@
        음성 기록 + "복복아" 상시 듣기 (Web Speech API)
        ================================================================== */
     const SRClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-    // 호출어: 복복아 / 복복이 / 복보가 / 뽁뽁아 … (오인식 대비, 띄어쓰기 무관)
-    const WAKE_RE = /(복\s*복\s*[아이야앙]|복\s*보\s*가|뽁\s*뽁\s*[아이]|복\s*복)/;
+    // 호출어: 복복아 / 복복이 / 복보가 / 복보야 / 뽁뽁아 / 폭보야 / 폭복아 … (오인식 대비, 띄어쓰기 무관)
+    //  - STT가 ㅂ·ㅍ·ㅃ 과 ㅗ·ㅜ 를 섞어 적는 경우(폭보야, 뽁뽁아, 북복아, 복부가 …)를 자모 유사 패턴으로 받아 준다
+    const WAKE_HEADS = '보부포푸뽀뿌복북폭푹뽁뿍봅붑폽풉뽑뿝';
+    const WAKE_RE = new RegExp(
+      '(?:[' + WAKE_HEADS + ']\\s*[' + WAKE_HEADS + ']\\s*[아야이앙가]|[' + WAKE_HEADS + ']\\s*[' + WAKE_HEADS + '])'
+    );
 
     let wakeOn = false;
     let sr = null;
@@ -2693,7 +2768,7 @@
       if (!n) return [];
 
       // 1) "메모 …" 는 통째로 메모로
-      const memoPrefix = src.match(/^(?:메모|노트)\s*[:：]?\s*(.+)$/);
+      const memoPrefix = src.match(/^(?:메모|매모|메무|노트)\s*[:：]?\s*(.+)$/);
       if (memoPrefix && memoPrefix[1].trim()) {
         return [{ type: 'note', text: memoPrefix[1].trim(), label: '메모' }];
       }
@@ -2701,7 +2776,7 @@
       const actions = [];
 
       // 2) 체온
-      if (/체온|열\s*(재|측정|나|있)|온도|발열/.test(n)) {
+      if (/체온|채온|제온|체운|열\s*(재|측정|나|있)|온도|발열/.test(n)) {
         const tm = src.match(/(\d{2}(?:\.\d)?)\s*(?:도|℃|도씨)?/);
         let v = tm ? parseFloat(tm[1]) : Number(state.temp || 36.5);
         if (!(v >= 34 && v <= 42)) v = Number(state.temp || 36.5);
@@ -2711,22 +2786,22 @@
 
       // 3) 투약
       const medTable = [
-        { re: /비타민\s*d|비타민디|비타민/, name: '비타민D' },
-        { re: /유산균|프로바이오/, name: '유산균' },
-        { re: /해열제|타이레놀|아세트아미노펜|부루펜/, name: '해열제' },
-        { re: /철분/, name: '철분제' }
+        { re: /비타민\s*[d디]|비타민|비타민듀/, name: '비타민D' },
+        { re: /유산균|유산규|유상균|프로바이오/, name: '유산균' },
+        { re: /해열제|해열재|해열져|타이레놀|타이래놀|아세트아미노펜|부루펜|부르펜/, name: '해열제' },
+        { re: /철분|철분제|처분제/, name: '철분제' }
       ];
       let medHit = medTable.find(m => m.re.test(n)) || null;
-      if (!medHit && /약\s*(먹|줬|투약|복용|발라)/.test(n)) medHit = { name: '약' };
+      if (!medHit && /약\s*(먹|줬|줌|투약|복용|발라)|투약|투얌|복용했/.test(n)) medHit = { name: '약' };
       if (medHit) actions.push({ type: 'med', name: medHit.name, label: `${medHit.name} 투약` });
 
       // 4) 수유 (유축 → 모유/직수 → 분유 순서로 판별)
-      const mlM = src.match(/(\d{1,3})\s*(?:ml|미리리터|미리|밀리리터|밀리|씨씨|cc)/i) ||
+      const mlM = src.match(/(\d{1,3})\s*(?:ml|미리리터|미리리타|미리|밀리리터|밀리리타|밀리|씨씨|cc|엠엘)/i) ||
         src.match(/(\d{1,3})\s*(?:먹|모금|정도|씩)/);
       let ml = mlM ? parseInt(mlM[1], 10) : null;
       if (ml == null) {
         // 단위 없이 말한 수유량 (예: "분유 120")
-        const bareM = src.match(/(?:분유|우유|유축|착유|짜낸|젖병)\s*(?:을|를|은|는|이|가)?\s*(\d{1,3})(?=\s|$|[^\d])/);
+        const bareM = src.match(/(?:분유|분뇨|분뉴|분류|분우|본유|븐유|븐뉴|부뉴|붕유|뿐유|우유|유축|유측|유촉|우축|착유|짠유|짜낸|젖병)\s*(?:을|를|은|는|이|가)?\s*(\d{1,3})(?=\s|$|[^\d])/);
         if (bareM) ml = parseInt(bareM[1], 10);
       }
       if (ml != null) ml = Math.min(400, Math.max(5, ml));
@@ -2739,12 +2814,12 @@
 
       const side = /왼쪽|왼\s*쪽|왼|좌측/.test(n) ? '왼쪽' : (/오른쪽|오른\s*쪽|오른|우측/.test(n) ? '오른쪽' : null);
 
-      if (/유축|착유|짠\s*유|짜낸/.test(n)) {
+      if (/유축|유측|유촉|우축|유추|착유|짠\s*유|짜낸/.test(n)) {
         const v = ml || Number(state.ml || 100);
         actions.push({ type: 'feed', kind: '유축', ml: v, label: `유축 ${v}ml` });
-      } else if (/모유|직수|젖\s*(먹|물|을)/.test(n) || (side && minutes)) {
+      } else if (/모유|모요|모우|직수|직쑤|즉수|즉쑤|젖\s*(먹|물|을)/.test(n) || (side && minutes)) {
         actions.push({ type: 'breast', side, minutes, label: `모유${side ? ' ' + side : ''}${minutes ? ' ' + minutes + '분' : ''}` });
-      } else if (/분유|우유|젖병|파우더|수유/.test(n)) {
+      } else if (/분유|분뇨|분뉴|분류|분우|본유|븐유|븐뉴|부뉴|붕유|뿐유|우유|젖병|파우더|수유/.test(n)) {
         const v = ml || Number(state.ml || 100);
         actions.push({ type: 'feed', kind: '분유', ml: v, label: `분유 ${v}ml` });
       }
@@ -2757,8 +2832,8 @@
       else if (/녹|초록/.test(n)) poopTag = '녹변';
       else if (/소량|조금|약간/.test(n)) poopTag = '소량';
 
-      const wantPoop = /대변|똥|응가|변이/.test(n);
-      const wantPee = /소변|오줌|쉬야|쉬\s*(했|마|를|기저귀)/.test(n);
+      const wantPoop = /대변|대병|배변|응가|응아|똥|변이/.test(n);
+      const wantPee = /소변|소병|서변|오줌|쉬야|쉬\s*(했|마|를|기저귀|한)/.test(n);
 
       if (wantPoop) {
         actions.push({
@@ -2770,13 +2845,13 @@
       if (wantPee) {
         actions.push({ type: 'diaper', detail: '소변 기저귀', label: '소변' });
       }
-      if (!wantPoop && !wantPee && /기저귀/.test(n)) {
+      if (!wantPoop && !wantPee && /기저귀|기저기|기저긔/.test(n)) {
         actions.push({ type: 'diaper', detail: '기저귀', label: '기저귀' });
       }
 
       // 6) 수면 시작 / 기상
-      const sleepStart = /수면\s*(시작|재우)|재웠|잠들|자러|낮잠\s*(시작|자)/.test(n);
-      const sleepEnd = /기상|깼|깨어|일어났|일어나|수면\s*(종료|끝)|깨웠|잠\s*깨/.test(n);
+      const sleepStart = /(?:수면|수멘|숨면)\s*(?:시작|재우)|재웠|재우자|잠들|잠들었|자러|낮잠\s*(?:시작|자)/.test(n);
+      const sleepEnd = /기상|기산|깼|깨어|깨어났|일어났|일어나|(?:수면|수멘)\s*(?:종료|끝)|깨웠|잠\s*깨/.test(n);
       if (sleepEnd) actions.push({ type: 'sleep', action: 'end', label: '수면 종료' });
       else if (sleepStart) actions.push({ type: 'sleep', action: 'start', label: '수면 시작' });
 
@@ -2791,7 +2866,7 @@
 
       // 8) 그래도 못 알아들었으면 "… 메모" 형태만 처리
       if (actions.length === 0) {
-        const tailMemo = src.match(/(.+?)\s*(?:이라고|라고)?\s*메모/);
+        const tailMemo = src.match(/(.+?)\s*(?:이라고|라고)?\s*(?:메모|매모|메무|노트)/);
         if (tailMemo && tailMemo[1].trim()) {
           actions.push({ type: 'note', text: tailMemo[1].trim(), label: '메모' });
         }
@@ -2876,7 +2951,9 @@
       });
       if (done.length) {
         setVoiceStatus(`방금 기록: ${done.join(' · ')}`, 'listening');
-        toast(`✅ ${done.join(' · ')} 기록했어요`, 'ok');
+        const heard = String(text || '').replace(/\s+/g, ' ').trim();
+        const heardTail = heard ? ` (인식: “${heard}”)` : '';
+        toast(`✅ ${done.join(' · ')} 기록했어요${heardTail}`, 'ok', heard ? 5200 : 3400);
       } else if (actions.length) {
         setVoiceStatus('기록하지 못했어요');
       }
@@ -2962,16 +3039,35 @@
     }
 
     function runVoiceBody(body) {
+      focusRecordTabForVoice();
       runVoiceCommand(body);
       cmdWindowUntil = Date.now() + 5000;   // 이어서 말해도 받도록 연장
       showListenBanner('네, 말씀하세요!', '듣는 중…');
       startListenTick();
+      scrollToLatestLog();
     }
 
     function armCommandWindow(ms) {
       cmdWindowUntil = Date.now() + (ms || WAKE_CMD_WINDOW_MS);
+      focusRecordTabForVoice();
       showListenBanner('네, 말씀하세요!', '듣는 중…');
       startListenTick();
+    }
+
+    /* 호출어가 잡히면 "기록" 탭으로 자동 전환 (이제 기록할 준비가 된 걸 바로 보이게) */
+    function focusRecordTabForVoice() {
+      const panel = document.getElementById('tab-record');
+      if (!panel || panel.classList.contains('active')) return;
+      const btn = document.querySelector('.bottom-tabs .tab-btn[data-tab="tab-record"]');
+      switchTab('tab-record', btn);
+    }
+
+    /* 방금 기록한 항목이 보이도록 기록 목록으로 부드럽게 이동 */
+    function scrollToLatestLog() {
+      try {
+        const list = document.getElementById('logList');
+        if (list) list.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (e) {}
     }
 
     function showListenBanner(title, sub) {
@@ -3616,7 +3712,129 @@
 
     applyTheme(themePref, false);
 
+    /* ==================================================================
+       화면 방향 (자동 / 세로 / 가로)
+       ================================================================== */
+    const ORIENT_KEY = 'baby_orientation_v1';
+    let orientPref = (() => {
+      try {
+        const v = localStorage.getItem(ORIENT_KEY);
+        return (v === 'portrait' || v === 'landscape') ? v : 'auto';
+      } catch (e) {
+        return 'auto';
+      }
+    })();
+
+    function physicalOrientation() {
+      return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+    }
+
+    function orientLabel(pref) {
+      return pref === 'landscape' ? '가로' : (pref === 'portrait' ? '세로' : '자동');
+    }
+
+    function refreshOrientation() {
+      const phys = physicalOrientation();
+      const resolved = (orientPref === 'auto') ? phys : orientPref;
+      const root = document.documentElement;
+      root.setAttribute('data-orientation-pref', orientPref);
+      root.setAttribute('data-orientation', resolved);
+      root.setAttribute('data-orientation-forced', (orientPref !== 'auto' && orientPref !== phys) ? '1' : '0');
+
+      const btn = document.getElementById('orientBtn');
+      if (btn) {
+        const now = orientLabel(orientPref);
+        const next = orientLabel(orientPref === 'auto' ? 'landscape' : (orientPref === 'landscape' ? 'portrait' : 'auto'));
+        btn.textContent = `🔄 ${now}`;
+        btn.title = `화면 방향: ${now} · 누르면 ${next}`;
+        btn.setAttribute('aria-label', `화면 방향 ${now}, 누르면 ${next}로 바꿔요`);
+        btn.classList.toggle('btn-primary', orientPref !== 'auto');
+      }
+      document.querySelectorAll('#orientSeg .orient-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-orient-set') === orientPref);
+      });
+    }
+
+    /* 브라우저가 허용할 때만 기기 회전을 잠근다 (iOS Safari 등은 미지원 → 조용히 무시) */
+    function lockScreenOrientation(pref) {
+      return new Promise(resolve => {
+        const so = (typeof screen !== 'undefined') ? screen.orientation : null;
+        if (!so || typeof so.lock !== 'function') { resolve({ supported: false, locked: false }); return; }
+        if (pref === 'auto') {
+          try { if (typeof so.unlock === 'function') so.unlock(); } catch (e) {}
+          resolve({ supported: true, locked: false });
+          return;
+        }
+        let p = null;
+        try {
+          p = so.lock(pref === 'landscape' ? 'landscape' : 'portrait');
+        } catch (e) {
+          resolve({ supported: true, locked: false });
+          return;
+        }
+        if (p && typeof p.then === 'function') {
+          p.then(() => resolve({ supported: true, locked: true }))
+            .catch(() => resolve({ supported: true, locked: false }));
+        } else {
+          resolve({ supported: true, locked: true });
+        }
+      });
+    }
+
+    function orientationToast(pref, res) {
+      if (pref === 'auto') {
+        toast('화면 방향: 자동 · 기기 방향을 따라가요', 'ok', 2600);
+        return;
+      }
+      const name = orientLabel(pref);
+      if (res.locked) {
+        toast(`화면 방향: ${name} · 기기 회전도 ${name}로 고정했어요`, 'ok', 3000);
+      } else if (!res.supported) {
+        toast(`${name} 레이아웃 적용 (기기가 ${pref === 'landscape' ? '세로' : '가로'} 고정이면 제어센터 회전 잠금을 풀어주세요)`, 'warn', 4800);
+      } else {
+        toast(`${name} 레이아웃 적용 · 화면 회전은 브라우저가 막고 있어요 (홈 화면 앱·전체화면에서 함께 고정돼요)`, 'warn', 4600);
+      }
+    }
+
+    async function applyOrientation(pref, opts) {
+      const save = !opts || opts.save !== false;
+      orientPref = (pref === 'landscape' || pref === 'portrait') ? pref : 'auto';
+      if (save) { try { localStorage.setItem(ORIENT_KEY, orientPref); } catch (e) {} }
+      refreshOrientation();
+      const res = await lockScreenOrientation(orientPref);
+      refreshOrientation();
+      if (save) orientationToast(orientPref, res);
+      return res;
+    }
+
+    function setOrientation(pref) {
+      applyOrientation(pref, { save: true });
+    }
+
+    function cycleOrientation() {
+      const next = orientPref === 'auto' ? 'landscape' : (orientPref === 'landscape' ? 'portrait' : 'auto');
+      applyOrientation(next, { save: true });
+    }
+
+    (function orientationListeners() {
+      let t = null;
+      const later = () => { clearTimeout(t); t = setTimeout(refreshOrientation, 90); };
+      window.addEventListener('resize', later);
+      window.addEventListener('orientationchange', () => setTimeout(refreshOrientation, 180));
+      try {
+        if (screen.orientation && screen.orientation.addEventListener) {
+          screen.orientation.addEventListener('change', later);
+        } else if (window.matchMedia) {
+          const mq = window.matchMedia('(orientation: landscape)');
+          if (mq.addEventListener) mq.addEventListener('change', later);
+          else if (mq.addListener) mq.addListener(later);
+        }
+      } catch (e) {}
+    })();
+
     updateFullscreenBtn();
+    refreshOrientation();
+    if (orientPref !== 'auto') lockScreenOrientation(orientPref);
 
     /* 검증용(개발 확인): 음성 문장이 어떤 기록으로 해석되는지 반환 */
     window.__voiceParse = (s) => parseVoiceActions(extractAfterWake(s) == null ? s : (extractAfterWake(s) || s));
