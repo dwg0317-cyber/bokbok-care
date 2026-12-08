@@ -647,7 +647,7 @@
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       z-index: 50;
     }
 
@@ -1151,6 +1151,7 @@
 
       html[data-orientation="landscape"] #tab-standby.active,
       html[data-orientation="landscape"] #tab-alerts.active,
+      html[data-orientation="landscape"] #tab-guide.active,
       html[data-orientation="landscape"] #tab-calendar.active,
       html[data-orientation="landscape"] #tab-stats.active,
       html[data-orientation="landscape"] #tab-settings.active {
@@ -1201,8 +1202,8 @@
     .tab-badge.show { display: block; }
 
     @media (max-width: 430px) {
-      .tab-btn { font-size: 0.66rem; gap: 1px; padding: 6px 1px; }
-      .tab-btn .t-icon { font-size: 1.02rem; }
+      .tab-btn { font-size: 0.62rem; gap: 1px; padding: 6px 0; letter-spacing: -0.02em; }
+      .tab-btn .t-icon { font-size: 0.98rem; }
     }
 
     .bottle-state { font-size: 0.85rem; font-weight: 800; color: var(--text-sub); }
@@ -1248,6 +1249,68 @@
     .care-btn { flex: 0 0 auto; padding: 8px 10px; font-size: 0.8rem; white-space: nowrap; }
     #tab-alerts .btn-row > button { white-space: normal; line-height: 1.25; padding: 10px 6px; font-size: 0.84rem; }
     html[data-theme="light"] .care-row.done .care-name { color: #1a7f37; }
+
+    /* 가이드 탭: 예방접종 · 행정 타임라인 */
+    .guide-head { font-size: 0.95rem; font-weight: 800; line-height: 1.45; margin-bottom: 8px; overflow-wrap: anywhere; }
+    .gd-group { display: flex; flex-direction: column; gap: 8px; }
+    .gd-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .gd-row.now { border-color: var(--accent-amber); background: rgba(210, 153, 34, 0.08); }
+    .gd-row.done { opacity: 0.66; }
+    .gd-check {
+      flex: 0 0 auto;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: transparent;
+      font-size: 0.9rem;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gd-row.done .gd-check { background: var(--accent-green); border-color: #3fb950; color: #ffffff; }
+    .gd-body { flex: 1 1 auto; min-width: 0; }
+    .gd-title { font-size: 0.9rem; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+    .gd-row.done .gd-title { text-decoration: line-through; color: var(--text-sub); }
+    .gd-note { font-size: 0.78rem; color: var(--text-sub); margin-top: 2px; line-height: 1.45; overflow-wrap: anywhere; }
+    .gd-badge {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: rgba(210, 153, 34, 0.2);
+      color: #e3b341;
+      border: 1px solid rgba(210, 153, 34, 0.45);
+      vertical-align: middle;
+    }
+    .gd-call {
+      flex: 0 0 auto;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-btn);
+      color: var(--text-main);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    html[data-theme="light"] .gd-row.now { background: rgba(154, 103, 0, 0.07); }
 
     /* 대기탭: 날씨 · 미세먼지 카드 */
     .wx-updated { font-size: 0.72rem; font-weight: 700; color: var(--text-sub); text-align: right; }
@@ -1760,6 +1823,62 @@
       </div>
     </section>
 
+    <!-- 4.5탭: 예방접종 · 정부지원 가이드 -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="card">
+        <div class="section-title">
+          <span>👶 지금 챙길 시기</span>
+          <span class="bottle-state" id="guideNowLabel">-</span>
+        </div>
+        <div class="guide-head" id="guideHead">출생일을 설정하면 시기가 자동으로 계산돼요.</div>
+        <div class="theme-note">체크한 항목은 기록으로 저장돼 부부 계정 기기끼리 함께 맞춰집니다. 시기는 일반적인 권장 일정이며, 실제 접종·검진 일정은 소아과·보건소 안내를 따라 주세요.</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>💉 국가필수 예방접종</span></div>
+        <div class="gd-group" id="vaxList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>🩺 영유아 건강검진</span></div>
+        <div class="gd-group" id="checkupList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>🏛️ 서산시 · 정부 지원금 및 행정</span></div>
+        <div class="gd-group" id="adminList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>🏥 병원 퀵 정보</span></div>
+        <div class="care-list">
+          <div class="care-row">
+            <span class="care-ico">🏥</span>
+            <div class="care-body">
+              <div class="care-name">서산 달빛어린이병원 · 유니연합소아청소년과</div>
+              <div class="care-sub">1661-0150 · 야간 진료</div>
+            </div>
+            <a class="gd-call" href="tel:16610150">전화</a>
+          </div>
+          <div class="care-row">
+            <span class="care-ico">🌙</span>
+            <div class="care-body">
+              <div class="care-name">서산의료원 영유아 야간진료</div>
+              <div class="care-sub">19:00~01:00 · 방문 전 전화 확인</div>
+            </div>
+          </div>
+          <div class="care-row">
+            <span class="care-ico">🚑</span>
+            <div class="care-body">
+              <div class="care-name">순천향대 천안병원 (중증 소아응급)</div>
+              <div class="care-sub">041-570-3911</div>
+            </div>
+            <a class="gd-call" href="tel:0415703911">전화</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 5탭: 설정·백업 -->
     <section id="tab-settings" class="tab-panel">
       <div class="card">
@@ -1874,6 +1993,10 @@
       <span class="t-icon">📊</span>
       <span>통계</span>
     </button>
+    <button class="tab-btn" data-tab="tab-guide" onclick="switchTab('tab-guide', this)">
+      <span class="t-icon">📋</span>
+      <span>가이드</span>
+    </button>
     <button class="tab-btn" data-tab="tab-alerts" onclick="switchTab('tab-alerts', this)">
       <span class="t-icon">🔔</span>
       <span class="tab-badge" id="tabBottleBadge">4</span>
@@ -1928,6 +2051,7 @@
       if (tabId === 'tab-stats') renderStatsTab();
       if (tabId === 'tab-settings') renderSettingsTab();
       if (tabId === 'tab-alerts') { renderAlertsTab(); updateBottleIndicators(); }
+      if (tabId === 'tab-guide') renderGuideTab();
       if (tabId === 'tab-standby') updateStandbyAndTimers();
     }
 
@@ -1996,6 +2120,7 @@
       state.birthDate = val || null;
       syncState();
       renderSettingsTab();
+      renderGuideTab();
       updateStandbyAndTimers();
     }
 
@@ -2740,6 +2865,7 @@
       const listEl = document.getElementById('logList');
       const filtered = dayLogs.filter(l => {
         if (l.category === 'plan') return false;
+        if (l.category === 'check') return false;
         if (currentFilter === 'all') return true;
         if (currentFilter === 'feedGroup') return l.category === 'feed' || l.category === 'breast';
         if (currentFilter === 'healthGroup') return l.category === 'temp' || l.category === 'med';
@@ -3089,6 +3215,128 @@
     }
 
     /* ==================================================================
+       가이드 탭 — 예방접종 · 건강검진 · 정부지원 타임라인
+       (체크는 baby_logs category 'check'로 저장 → 부부 기기끼리 동기화)
+       ================================================================== */
+    const GUIDE_VAX = [
+      { id: 'vax-hepb1', age: '출생 직후', day: 0, dayEnd: 3, title: 'B형간염 1차', note: '병원에서 출생 직후 접종' },
+      { id: 'vax-bcg', age: '생후 4주 이내', day: 0, dayEnd: 28, title: 'BCG (피내·경피)', note: '결핵 예방 · 4주 이내 권장' },
+      { id: 'vax-hepb2', age: '1개월', day: 30, dayEnd: 60, title: 'B형간염 2차' },
+      { id: 'vax-2m', age: '2개월', day: 60, dayEnd: 95, title: 'DTaP 1차 · 폴리오 1차 · Hib 1차 · 폐렴구균 1차 · 로타 1차' },
+      { id: 'vax-4m', age: '4개월', day: 120, dayEnd: 155, title: 'DTaP 2차 · 폴리오 2차 · Hib 2차 · 폐렴구균 2차 · 로타 2차' },
+      { id: 'vax-6m', age: '6개월', day: 180, dayEnd: 215, title: 'B형간염 3차 · DTaP 3차 · 폴리오 3차 · Hib 3차 · 폐렴구균 3차 · 로타 3차' },
+      { id: 'vax-flu', age: '6개월~', day: 180, dayEnd: 400, title: '인플루엔자 (6개월부터)', note: '매년 가을 접종' },
+      { id: 'vax-12m', age: '12개월', day: 365, dayEnd: 420, title: 'MMR 1차 · 수두 1차 · 일본뇌염 1차 · A형간염 1차' },
+      { id: 'vax-15m', age: '15개월', day: 450, dayEnd: 500, title: 'Hib 4차 · 폐렴구균 4차' },
+      { id: 'vax-18m', age: '18개월', day: 540, dayEnd: 600, title: 'DTaP 4차 · 폴리오 4차 · A형간염 2차' },
+      { id: 'vax-4y', age: '만 4세', day: 1460, dayEnd: 1550, title: 'DTaP 5차 · 폴리오 5차 · MMR 2차' }
+    ];
+
+    const GUIDE_CHECKUP = [
+      { id: 'chk-1', age: '생후 14~35일', day: 14, dayEnd: 35, title: '영유아 건강검진 1차' },
+      { id: 'chk-2', age: '생후 4~6개월', day: 120, dayEnd: 180, title: '영유아 건강검진 2차' },
+      { id: 'chk-3', age: '생후 9~12개월', day: 270, dayEnd: 365, title: '영유아 건강검진 3차' },
+      { id: 'chk-4', age: '생후 18~24개월', day: 540, dayEnd: 730, title: '영유아 건강검진 4차' },
+      { id: 'chk-5', age: '생후 30~36개월', day: 900, dayEnd: 1095, title: '영유아 건강검진 5차' }
+    ];
+
+    const GUIDE_ADMIN = [
+      { id: 'adm-preg', age: '출산 전', day: -60, dayEnd: -1, title: '서산시 임신축하금 10만 원', note: '서산시 보건소 모자보건실 041-661-6542 · 출산 전 신청 필수!' },
+      { id: 'adm-birth', age: '출생 후 1개월 이내', day: 0, dayEnd: 30, title: '출생신고', note: '주민센터 또는 전자가족관계등록시스템' },
+      { id: 'adm-onestop', age: '출생 후 14일 이내', day: 0, dayEnd: 14, title: '행복출산 원스톱 서비스 신청', note: '첫만남이용권 200만 원 · 부모급여 · 아동수당 · 전기료·도시가스 감면 일괄 신청' },
+      { id: 'adm-first', age: '출생 후 1년 내', day: 0, dayEnd: 365, title: '첫만남이용권 200만 원 사용', note: '출생신고 후 신청 · 국민행복카드 바우처' },
+      { id: 'adm-parent', age: '출생 후', day: 0, dayEnd: 365, title: '부모급여 신청 (0세 월 100만 · 1세 월 50만)' },
+      { id: 'adm-child', age: '출생 후 60일 내', day: 0, dayEnd: 60, title: '아동수당 신청 (월 10만 원)', note: '신청한 달부터 소급 지급' },
+      { id: 'adm-seosan', age: '출생 후', day: 0, dayEnd: 90, title: '서산시 출산지원금 · 출산용품 60만 원', note: '서산시 보건소 문의' },
+      { id: 'adm-postcare', age: '출생 후', day: 0, dayEnd: 60, title: '서산시 산후조리비 (관내 100만 · 관외 40만)' },
+      { id: 'adm-ins', age: '출생 후 30일 내', day: 0, dayEnd: 30, title: '건강보험 피부양자 등록', note: '건강보험공단' },
+      { id: 'adm-babyins', age: '출생 후', day: 0, dayEnd: 30, title: '아기 실손 · 태아보험 등재' },
+      { id: 'adm-leave', age: '출생 후', day: 0, dayEnd: 90, title: '배우자 출산휴가 20일 사용' },
+      { id: 'adm-parental', age: '상시', day: 0, dayEnd: 400, title: '육아휴직 · 육아기 근로시간 단축 확인' },
+      { id: 'adm-chungnam', age: '24~35개월', day: 730, dayEnd: 1080, title: '충남 행복키움수당 (월 10만 · 총 120만)' },
+      { id: 'adm-tax', age: '연말정산', day: 365, dayEnd: 420, title: '출산·입양 세액공제 (2026년 12월 출생 시 30만 원 적용)', note: '연말정산 또는 경정청구' }
+    ];
+
+    function babyAgeDays() {
+      if (!state.birthDate) return null;
+      const p = String(state.birthDate).split('-').map(Number);
+      if (p.length !== 3 || p.some(Number.isNaN)) return null;
+      const b = Date.UTC(p[0], p[1] - 1, p[2]);
+      const t = getLocalDateStr().split('-').map(Number);
+      const n = Date.UTC(t[0], t[1] - 1, t[2]);
+      return Math.round((n - b) / 86400000);
+    }
+
+    function guideStatus(item, age) {
+      if (age == null) return 'unknown';
+      if (age < 0) return item.id === 'adm-preg' ? 'now' : 'future';
+      if (age > item.dayEnd) return 'past';
+      if (age >= item.day) return 'now';
+      return 'future';
+    }
+
+    function isGuideDone(id) {
+      return logs.some(l => l.category === 'check' && String(l.detail) === id);
+    }
+
+    function guideRowHtml(item, age) {
+      const done = isGuideDone(item.id);
+      const now = guideStatus(item, age) === 'now' && !done;
+      const noteParts = [];
+      if (item.age) noteParts.push(item.age);
+      if (item.note) noteParts.push(item.note);
+      const note = noteParts.join(' · ');
+      return `
+        <div class="gd-row${done ? ' done' : ''}${now ? ' now' : ''}">
+          <button class="gd-check" onclick="toggleGuide('${item.id}')" role="checkbox" aria-checked="${done}" aria-label="${escapeHtml(item.title)}">✓</button>
+          <div class="gd-body">
+            <div class="gd-title">${escapeHtml(item.title)}${now ? '<span class="gd-badge">지금</span>' : ''}</div>
+            ${note ? `<div class="gd-note">${escapeHtml(note)}</div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function renderGuideTab() {
+      const age = babyAgeDays();
+      const head = document.getElementById('guideHead');
+      const nowLbl = document.getElementById('guideNowLabel');
+
+      if (head) {
+        if (age == null) {
+          head.textContent = '출생일을 설정하면 시기가 자동으로 계산돼요. 지금은 전체 일정을 순서대로 볼 수 있어요.';
+        } else if (age < 0) {
+          head.textContent = `출생 예정 D${age} · 태어나면 ‘지금 챙길 시기’가 자동으로 바뀌어요.`;
+        } else {
+          head.textContent = `생후 ${age}일 · D+${age}${age >= 30 ? ` (${Math.floor(age / 30)}개월 무렵)` : ''}`;
+        }
+      }
+      if (nowLbl) {
+        if (age == null) {
+          nowLbl.textContent = '출생일 미설정';
+          nowLbl.style.color = '';
+        } else {
+          const all = GUIDE_VAX.concat(GUIDE_CHECKUP, GUIDE_ADMIN);
+          const pending = all.filter(it => guideStatus(it, age) === 'now' && !isGuideDone(it.id)).length;
+          nowLbl.textContent = pending ? `지금 ${pending}개` : '지금 챙길 것 없음';
+          nowLbl.style.color = pending ? 'var(--accent-amber)' : 'var(--c-green)';
+        }
+      }
+
+      const vaxEl = document.getElementById('vaxList');
+      if (vaxEl) vaxEl.innerHTML = GUIDE_VAX.map(it => guideRowHtml(it, age)).join('');
+      const ckEl = document.getElementById('checkupList');
+      if (ckEl) ckEl.innerHTML = GUIDE_CHECKUP.map(it => guideRowHtml(it, age)).join('');
+      const adEl = document.getElementById('adminList');
+      if (adEl) adEl.innerHTML = GUIDE_ADMIN.map(it => guideRowHtml(it, age)).join('');
+    }
+
+    function toggleGuide(id) {
+      const ex = logs.find(l => l.category === 'check' && String(l.detail) === id);
+      if (ex) deleteLog(ex.id);
+      else addLog('check', id, 0, 0, '');
+    }
+
+    /* ==================================================================
        날씨 · 미세먼지 (Open-Meteo — API 키 없이 HTTPS/CORS 지원)
        위치: 현위치 우선 → 거부/오류 시 서산 석남동(36.7688, 126.4459)
        ================================================================== */
@@ -3314,6 +3562,7 @@
       renderSettingsTab();
       renderAlertsTab();
       updateBottleIndicators();
+      renderGuideTab();
       updateStandbyAndTimers();
     }
 
