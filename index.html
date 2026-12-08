@@ -2014,14 +2014,14 @@
       <span class="t-icon">📊</span>
       <span>통계</span>
     </button>
-    <button class="tab-btn" data-tab="tab-guide" onclick="switchTab('tab-guide', this)">
+    <button class="tab-btn" id="tabGuideBtn" data-tab="tab-guide" onclick="switchTab('tab-guide', this)">
       <span class="t-icon">📋</span>
-      <span class="tab-badge" id="tabGuideBadge">1</span>
+      <span class="tab-badge" id="tabGuideBadge" aria-hidden="true">1</span>
       <span>가이드</span>
     </button>
-    <button class="tab-btn" data-tab="tab-alerts" onclick="switchTab('tab-alerts', this)">
+    <button class="tab-btn" id="tabAlertsBtn" data-tab="tab-alerts" onclick="switchTab('tab-alerts', this)">
       <span class="t-icon">🔔</span>
-      <span class="tab-badge" id="tabBottleBadge">4</span>
+      <span class="tab-badge" id="tabBottleBadge" aria-hidden="true">4</span>
       <span>알림</span>
     </button>
     <button class="tab-btn" data-tab="tab-settings" onclick="switchTab('tab-settings', this)">
@@ -3032,15 +3032,17 @@
       if (badge) {
         badge.textContent = needCount > 9 ? '9+' : String(needCount);
         badge.classList.toggle('show', needCount > 0);
-        badge.setAttribute('aria-label', needCount > 0 ? `알림 ${needCount}건` : '알림 없음');
       }
+      const alertBtn = document.getElementById('tabAlertsBtn');
+      if (alertBtn) alertBtn.setAttribute('aria-label', needCount > 0 ? `알림, 확인 필요 ${needCount}건` : '알림, 확인 필요 없음');
       const gBadge = document.getElementById('tabGuideBadge');
       const pending = guidePendingNow().length;
       if (gBadge) {
         gBadge.textContent = pending > 9 ? '9+' : String(pending);
         gBadge.classList.toggle('show', pending > 0);
-        gBadge.setAttribute('aria-label', pending > 0 ? `가이드 ${pending}건` : '가이드 없음');
       }
+      const guideBtn = document.getElementById('tabGuideBtn');
+      if (guideBtn) guideBtn.setAttribute('aria-label', pending > 0 ? `가이드, 챙길 것 ${pending}건` : '가이드');
       return needCount;
     }
 
