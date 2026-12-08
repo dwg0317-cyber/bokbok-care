@@ -3271,7 +3271,9 @@
       if (age == null) return 'unknown';
       if (age < 0) return item.id === 'adm-preg' ? 'now' : 'future';
       if (age > item.dayEnd) return 'past';
-      if (age >= item.day) return 'now';
+      // 지금 창이 열려 있고 마감이 45일 안으로 다가온 것만 ‘지금’으로 강조
+      if (age >= item.day && (item.dayEnd - age) <= 45) return 'now';
+      if (age >= item.day) return 'open';
       return 'future';
     }
 
