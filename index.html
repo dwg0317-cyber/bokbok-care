@@ -4056,7 +4056,7 @@
             : `다음 예정 ${getLocalDateStr(st.nextTs)} (D-${st.dday})`;
         }
         if (stateEl) {
-          stateEl.textContent = st.due ? '확인' : `D-${st.dday}`;
+          stateEl.textContent = st.due ? `${st.elapsed}일` : `D-${st.dday}`;
           stateEl.style.color = st.due ? 'var(--accent-red)' : '';
         }
       }
