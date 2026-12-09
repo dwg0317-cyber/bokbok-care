@@ -5743,7 +5743,7 @@
             generationConfig
           };
           if (opts.system) body.systemInstruction = { parts: [{ text: String(opts.system) }] };
-          const res = await fetch(`${AI_API_BASE}/${encodeURIComponent(m)}:generateContent`, {
+          const res = await fetch(`${AI_API_BASE}/models/${encodeURIComponent(m)}:generateContent`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
             body: JSON.stringify(body),
