@@ -6052,15 +6052,16 @@
     async function refreshAiModels(showToast) {
       const box = document.getElementById('aiKeyStatus');
       const btn = document.getElementById('aiModelRefreshBtn');
-      const key = (document.getElementById('aiKeyInput') || {}).value ? document.getElementById('aiKeyInput').value.trim() : '';
-      const k = key || aiGetKey();
+      const inp = document.getElementById('aiKeyInput');
+      const k = (inp && inp.value.trim()) || aiGetKey();
       if (!k) { if (showToast) setAiBox(box, 'err', '먼저 API 키를 입력하거나 저장해 주세요.'); return { ok: false, kind: 'nokey' }; }
       if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
       const r = await fetchAvailableGeminiModels(k, { timeoutMs: 12000 });
       if (btn) { btn.disabled = false; btn.textContent = '모델 새로고침'; }
       if (r.ok && r.models.length) {
-        aiRememberModel(aiModelList()[0] || r.models[0]);
-        renderAiModelSelect();
+        const cur = aiModel();
+        if (r.models.indexOf(cur) < 0) aiRememberModel(r.models[0]);   // 지금 고른 모델이 목록에 없을 때만 바꿈
+        else renderAiModelSelect();
         if (showToast) setAiBoxDetail(box, 'ok', `✅ 이 키로 쓸 수 있는 모델 ${r.models.length}개를 받았어요. 1순위: ${r.models[0]}`);
         return r;
       }
