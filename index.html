@@ -2040,6 +2040,13 @@
     .ai-model-row label { font-size: 0.84rem; color: var(--text-sub); flex: 0 0 auto; }
     .ai-model-row select { flex: 1 1 auto; min-width: 0; padding: 8px 10px; }
     .ai-model-row .btn-small { flex: 0 0 auto; }
+    /* 폭이 좁은 폰에서는 모델 이름이 잘리지 않게 줄을 나눈다 */
+    @media (max-width: 360px) {
+      .ai-model-row { flex-wrap: wrap; }
+      .ai-model-row label { flex: 0 0 100%; }
+      .ai-model-row select { flex: 1 1 100%; }
+      .ai-model-row .btn-small { flex: 1 1 100%; }
+    }
     .ai-input-row, .ai-q-row { display: flex; gap: 8px; align-items: stretch; }
     .ai-input-row input, .ai-q-row input { flex: 1 1 auto; min-width: 0; }
     .ai-input-row .btn-small, .ai-q-row .btn-small { flex: 0 0 auto; }
