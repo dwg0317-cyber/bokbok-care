@@ -11,8 +11,10 @@
    v11: 화면 방향 전환 시 전체화면을 거쳐 실제 화면 회전까지 적용(일반 모바일 브라우저)
    v12: 대기 탭을 한 화면(100dvh) 안에 스크롤 없이 꽉 차는 컴팩트 레이아웃으로 최적화(세로·가로)
    v13: 대기 탭 사진·버튼·글자를 화면 크기에 맞춰 자동 최적화(--sbs 배율) · 같은 말이 두 번 기록되는
-        음성 중복 인식 차단(인덱스/정규화 문장/액션 시그니처) · 하단 탭 글자 조금 크게 */
-const CACHE_NAME = 'bokbok-care-v13';
+        음성 중복 인식 차단(인덱스/정규화 문장/액션 시그니처) · 하단 탭 글자 조금 크게
+   v14: ✨ Gemini AI 추가 — 설정 탭 API 키(이 기기 localStorage에만) · AI 자연어/음성 다중 기록 ·
+        통계 탭 AI 육아 브리핑·질문 (키 없음/실패/할당량 초과 시 기존 규칙 파서로 폴백) */
+const CACHE_NAME = 'bokbok-care-v14';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
