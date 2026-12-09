@@ -1682,7 +1682,7 @@
     body.standby-mode .voice-row { flex-wrap: nowrap; gap: calc(2px + 2px * var(--sbs)); }
     body.standby-mode .btn-mic {
       flex: 1 1 auto;
-      min-height: calc(22px + 14px * var(--sbs));
+      min-height: max(calc(22px + 14px * var(--sbs)), 38px);
       padding: calc(1px + 2.6px * var(--sbs)) calc(3px + 5px * var(--sbs));
       font-size: min(calc(6.4px + 4px * var(--sbs)), 3.3vw);
       border-radius: calc(6px + 3px * var(--sbs));
@@ -1693,7 +1693,7 @@
     body.standby-mode .mic-ico { font-size: calc(8px + 6px * var(--sbs)); }
     body.standby-mode .voice-row .btn-small {
       flex: 0 0 auto;
-      min-height: calc(22px + 14px * var(--sbs));
+      min-height: max(calc(22px + 14px * var(--sbs)), 38px);
       padding: calc(1px + 2.4px * var(--sbs)) calc(3px + 4px * var(--sbs));
       margin-bottom: 0;
       border-radius: calc(6px + 3px * var(--sbs));
@@ -1706,9 +1706,9 @@
     body.standby-mode #fsBtn,
     body.standby-mode #orientBtn {
       flex: 0 0 auto;
-      min-height: calc(22px + 14px * var(--sbs));
+      min-height: max(calc(22px + 14px * var(--sbs)), 38px);
     }
-    body.standby-mode .btn-wake { min-height: calc(22px + 14px * var(--sbs)); }
+    body.standby-mode .btn-wake { min-height: max(calc(22px + 14px * var(--sbs)), 38px); }
     body.standby-mode .voice-line {
       font-size: calc(5.8px + 3.2px * var(--sbs));
       gap: calc(3px + 2px * var(--sbs));
@@ -1864,11 +1864,11 @@
     body.standby-mode .sb-actions .btn-small {
       flex: 0 1 auto;
       min-width: 0;
-      min-height: calc(15px + 9px * var(--sbs));
+      min-height: max(calc(15px + 9px * var(--sbs)), 23px);
       padding: calc(1px + 2.2px * var(--sbs)) calc(3px + 3.6px * var(--sbs));
       margin-bottom: 0;
       border-radius: calc(6px + 3px * var(--sbs));
-      font-size: min(calc(5.8px + 3.2px * var(--sbs)), 3.15vw);
+      font-size: min(max(calc(5.8px + 3.2px * var(--sbs)), 9.6px), 3.15vw);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1899,9 +1899,9 @@
     body.standby-mode #tab-standby > .wn-card > .wn-presets { flex: 1 1 auto; }
     body.standby-mode .wn-preset { height: 100%; }
     body.standby-mode .wn-preset {
-      min-height: calc(14px + 10px * var(--sbs));
+      min-height: max(calc(14px + 10px * var(--sbs)), 24px);   /* 아주 작은 화면에서도 지금보다 작아지지 않게 */
       padding: calc(1px + 1.8px * var(--sbs)) 1px;
-      font-size: min(calc(5.8px + 3.6px * var(--sbs)), 3.05vw);
+      font-size: min(max(calc(5.8px + 3.6px * var(--sbs)), 9.6px), 3.05vw);
       line-height: 1.2;
       border-radius: calc(5px + 2px * var(--sbs));
       overflow: hidden;
@@ -1916,7 +1916,7 @@
     }
     body.standby-mode .wn-play {
       flex: 0 0 auto;
-      min-height: calc(16px + 11px * var(--sbs));
+      min-height: max(calc(16px + 11px * var(--sbs)), 31px);
       padding: calc(1px + 2.4px * var(--sbs)) calc(4px + 4px * var(--sbs));
       margin-bottom: 0;
       border-radius: calc(6px + 3px * var(--sbs));
@@ -1927,7 +1927,7 @@
     body.standby-mode .wn-vol input[type="range"] { height: calc(12px + 8px * var(--sbs)); }
     body.standby-mode .wn-timers { gap: calc(1px + 1.8px * var(--sbs)); flex-wrap: nowrap; }
     body.standby-mode .wn-timer {
-      min-height: calc(14px + 9px * var(--sbs));
+      min-height: max(calc(14px + 9px * var(--sbs)), 22px);
       padding: calc(1px + 1.8px * var(--sbs)) calc(2px + 2.6px * var(--sbs));
       margin-bottom: 0;
       border-radius: calc(5px + 2px * var(--sbs));
@@ -1988,10 +1988,10 @@
       align-self: flex-start;
       width: auto;
       margin-top: 0;
-      min-height: calc(15px + 9px * var(--sbs));
+      min-height: max(calc(15px + 9px * var(--sbs)), 23px);
       padding: calc(1px + 2.2px * var(--sbs)) calc(3px + 3.6px * var(--sbs));
       border-radius: calc(6px + 3px * var(--sbs));
-      font-size: calc(5.8px + 3.2px * var(--sbs));
+      font-size: max(calc(5.8px + 3.2px * var(--sbs)), 9.6px);
     }
 
     /* 가로 화면: 3장 카드를 나란히 (짧은 높이에서도 한 화면)
