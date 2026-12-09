@@ -1945,9 +1945,10 @@
       font-size: clamp(0.6rem, 1.75vw, 0.74rem);
     }
 
-    /* 가로 화면: 3장 카드를 나란히 (짧은 높이에서도 한 화면) */
+    /* 가로 화면: 3장 카드를 나란히 (짧은 높이에서도 한 화면)
+       세로 고정(forced portrait) 상태에서는 실제 화면이 가로여도 1열을 유지 */
     @media (orientation: landscape) and (min-width: 600px) {
-      html body.standby-mode #tab-standby.active {
+      html:not([data-orientation="portrait"]) body.standby-mode #tab-standby.active {
         grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr) minmax(0, 1fr);
         grid-template-rows: minmax(0, 1fr);
       }
