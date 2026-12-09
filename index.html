@@ -1682,7 +1682,7 @@
     body.standby-mode .voice-row { flex-wrap: nowrap; gap: calc(2px + 2px * var(--sbs)); }
     body.standby-mode .btn-mic {
       flex: 1 1 auto;
-      min-height: max(calc(22px + 14px * var(--sbs)), 38px);
+      min-height: max(calc(22px + 14px * var(--sbs)), 46px);
       padding: calc(1px + 2.6px * var(--sbs)) calc(3px + 5px * var(--sbs));
       font-size: min(calc(6.4px + 4px * var(--sbs)), 3.3vw);
       border-radius: calc(6px + 3px * var(--sbs));
@@ -1693,7 +1693,7 @@
     body.standby-mode .mic-ico { font-size: calc(8px + 6px * var(--sbs)); }
     body.standby-mode .voice-row .btn-small {
       flex: 0 0 auto;
-      min-height: max(calc(22px + 14px * var(--sbs)), 38px);
+      min-height: max(calc(22px + 14px * var(--sbs)), 46px);
       padding: calc(1px + 2.4px * var(--sbs)) calc(3px + 4px * var(--sbs));
       margin-bottom: 0;
       border-radius: calc(6px + 3px * var(--sbs));
@@ -1706,9 +1706,9 @@
     body.standby-mode #fsBtn,
     body.standby-mode #orientBtn {
       flex: 0 0 auto;
-      min-height: max(calc(22px + 14px * var(--sbs)), 38px);
+      min-height: max(calc(22px + 14px * var(--sbs)), 46px);
     }
-    body.standby-mode .btn-wake { min-height: max(calc(22px + 14px * var(--sbs)), 38px); }
+    body.standby-mode .btn-wake { min-height: max(calc(22px + 14px * var(--sbs)), 46px); }
     body.standby-mode .voice-line {
       font-size: calc(5.8px + 3.2px * var(--sbs));
       gap: calc(3px + 2px * var(--sbs));
@@ -2006,6 +2006,12 @@
       /* 가로는 세로보다 여유가 적다 → 열 폭에 맞춰 프리셋은 3열 2줄 */
       html body.standby-mode #tab-standby .wn-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       html body.standby-mode #tab-standby .wn-preset { font-size: min(calc(5.8px + 3.6px * var(--sbs)), 2.4vw); }
+      /* 가로는 세로 여유가 적어 상단 버튼 최소 높이를 조금 낮춘다 */
+      html body.standby-mode .btn-mic,
+      html body.standby-mode .voice-row .btn-small,
+      html body.standby-mode #fsBtn,
+      html body.standby-mode #orientBtn,
+      html body.standby-mode .btn-wake { min-height: max(calc(22px + 14px * var(--sbs)), 36px); }
     }
 
     /* 아주 짧은 화면(320×568 등): 날씨 문구를 한 줄로 */
