@@ -218,6 +218,17 @@
       text-align: left;
     }
 
+    /* 대기 카드 내부 묶음 (기본 배치 — 컴팩트 배치는 아래 standby-mode 규칙) */
+    .sb-head { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; min-width: 0; }
+    .sb-head-main { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+    .sb-meta { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+    .sb-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+    .sb-actions > button { margin-bottom: 0; }
+    .sm-label { font-size: 0.78rem; color: var(--text-sub); }
+    .sm-val { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+    .sm-val.feed { color: var(--c-feed); }
+    .sm-val.diaper { color: var(--c-diaper); }
+
     /* 프로필 설정 행 */
     .profile-row {
       display: flex;
@@ -1630,6 +1641,316 @@
     html[data-theme="light"] .bb-sub { color: #9a6700; }
     html[data-theme="light"] .bottle-chip.need { color: #7a5200; background: rgba(154, 103, 0, 0.12); }
     html[data-theme="light"] .badge-wash { background: rgba(154, 103, 0, 0.12); color: #9a6700; }
+
+    /* ============================================================
+       2026-12-09 대기 탭: 한 화면(100dvh) 안에 스크롤 없이 꽉 차게
+       (body.standby-mode 일 때만 적용 — 다른 탭 레이아웃은 그대로)
+       ============================================================ */
+    body.standby-mode {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: calc(6px + var(--safe-top)) calc(9px + var(--safe-right)) calc(var(--tab-h) + 6px + var(--safe-bottom)) calc(9px + var(--safe-left));
+    }
+    body.standby-mode #appSection {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.9vh, 9px);
+      overflow: hidden;
+    }
+
+    /* 상단 음성 기록 바 · 동기화 바: 대기 탭에서는 한 줄 컴팩트 */
+    body.standby-mode .voice-bar {
+      position: static;
+      flex: 0 0 auto;
+      gap: 3px;
+      padding: clamp(5px, 1.1vh, 9px) clamp(7px, 1.6vw, 12px);
+      border-radius: 12px;
+      box-shadow: none;
+    }
+    body.standby-mode .voice-row { flex-wrap: nowrap; gap: 4px; }
+    body.standby-mode .btn-mic {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 4px 8px;
+      font-size: clamp(0.7rem, 2.4vw, 0.88rem);
+      border-radius: 9px;
+      gap: 4px;
+      margin-bottom: 0;
+    }
+    body.standby-mode .mic-ico { font-size: 0.95rem; }
+    body.standby-mode .voice-row .btn-small {
+      flex: 0 0 auto;
+      min-height: 0;
+      padding: 4px 7px;
+      margin-bottom: 0;
+      border-radius: 9px;
+      font-size: clamp(0.64rem, 2.1vw, 0.8rem);
+      white-space: nowrap;
+    }
+    body.standby-mode #fsBtn,
+    body.standby-mode #orientBtn { flex: 0 0 auto; }
+    body.standby-mode .voice-line { font-size: clamp(0.62rem, 2vw, 0.76rem); gap: 5px; }
+    body.standby-mode .voice-line .dot { width: 8px; height: 8px; }
+    body.standby-mode .voice-heard {
+      max-height: 2.7em;
+      overflow: hidden;
+      font-size: clamp(0.66rem, 2.1vw, 0.8rem);
+    }
+
+    body.standby-mode .sync-bar {
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+      gap: 6px;
+      padding: clamp(4px, 0.9vh, 8px) clamp(8px, 1.8vw, 12px);
+      border-radius: 12px;
+    }
+    body.standby-mode .sync-status {
+      flex: 1 1 auto;
+      min-width: 0;
+      gap: 5px;
+      font-size: clamp(0.64rem, 2vw, 0.78rem);
+    }
+    body.standby-mode #syncText {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    body.standby-mode #queueBadge { flex: 0 0 auto; }
+    body.standby-mode .sync-bar .btn-small {
+      flex: 0 0 auto;
+      padding: 3px 7px;
+      margin-bottom: 0;
+      font-size: clamp(0.62rem, 1.9vw, 0.76rem);
+    }
+    body.standby-mode .sync-quick { flex: 0 0 auto; }
+
+    /* 대기 패널: 남은 높이를 카드 3장이 나눠 채움 */
+    body.standby-mode #tab-standby.active {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 1.08fr 1fr 0.92fr;
+      gap: clamp(5px, 1vh, 9px);
+      overflow: hidden;
+    }
+    body.standby-mode #tab-standby > .card {
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      border-radius: 13px;
+      padding: clamp(6px, 1.1vh, 11px) clamp(8px, 2vw, 13px);
+    }
+
+    /* 1) 시계 카드 */
+    body.standby-mode .standby-card {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      text-align: left;
+      gap: clamp(3px, 0.8vh, 7px);
+    }
+    body.standby-mode .sb-head {
+      flex-direction: row;
+      align-items: center;
+      gap: clamp(8px, 2.4vw, 16px);
+    }
+    body.standby-mode .standby-avatar {
+      flex: 0 0 auto;
+      width: clamp(38px, 7.4vh, 76px);
+      height: clamp(38px, 7.4vh, 76px);
+      border-width: 2px;
+      border-radius: clamp(10px, 1.8vh, 20px);
+      font-size: clamp(1.1rem, 3.2vh, 2.1rem);
+    }
+    body.standby-mode .sb-head-main {
+      flex: 1 1 auto;
+      align-items: flex-start;
+      gap: 0;
+    }
+    body.standby-mode .standby-clock {
+      font-size: clamp(1.4rem, 4.6vh, 2.4rem);
+      line-height: 1.06;
+      white-space: nowrap;
+    }
+    body.standby-mode .sb-meta {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px 7px;
+      margin-top: 2px;
+      width: 100%;
+    }
+    body.standby-mode .standby-date {
+      font-size: clamp(0.6rem, 1.7vh, 0.82rem);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    body.standby-mode .standby-dday {
+      flex: 0 0 auto;
+      font-size: clamp(0.6rem, 1.7vh, 0.82rem);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    body.standby-mode .standby-mini-grid {
+      gap: clamp(4px, 1vw, 8px);
+      margin-top: 0;
+    }
+    body.standby-mode .standby-mini {
+      padding: clamp(3px, 0.8vh, 7px) clamp(6px, 1.6vw, 10px);
+      border-radius: 9px;
+    }
+    body.standby-mode .sm-label { font-size: clamp(0.58rem, 1.6vh, 0.72rem); }
+    body.standby-mode .sm-val { font-size: clamp(0.8rem, 2.2vh, 1.1rem); margin-top: 0; }
+    body.standby-mode .sb-actions {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      gap: 4px;
+    }
+    body.standby-mode .bottle-chip {
+      align-self: auto;
+      flex: 0 1 auto;
+      padding: 2px 8px;
+      font-size: clamp(0.56rem, 1.8vw, 0.72rem);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.standby-mode .sb-actions .btn-small {
+      flex: 0 1 auto;
+      padding: 3px 7px;
+      margin-bottom: 0;
+      border-radius: 8px;
+      font-size: clamp(0.54rem, 1.8vw, 0.72rem);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 2) 백색소음기 카드 */
+    body.standby-mode .wn-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(3px, 0.8vh, 7px);
+    }
+    body.standby-mode .wn-card .section-title {
+      margin: 0;
+      font-size: clamp(0.72rem, 1.9vh, 0.9rem);
+      gap: 6px;
+    }
+    body.standby-mode .wn-state { font-size: clamp(0.6rem, 1.7vh, 0.76rem); }
+    body.standby-mode .wn-presets {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 3px;
+      margin-bottom: 0;
+    }
+    body.standby-mode .wn-preset {
+      padding: 4px 1px;
+      font-size: clamp(0.54rem, 1.75vw, 0.74rem);
+      border-radius: 7px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 0;
+    }
+    body.standby-mode .wn-controls {
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-bottom: 0;
+    }
+    body.standby-mode .wn-play {
+      flex: 0 0 auto;
+      min-height: 0;
+      padding: 5px 10px;
+      margin-bottom: 0;
+      border-radius: 9px;
+      font-size: clamp(0.62rem, 1.9vh, 0.8rem);
+    }
+    body.standby-mode .wn-vol { flex: 1 1 auto; gap: 5px; }
+    body.standby-mode .wn-vol span { font-size: clamp(0.56rem, 1.65vh, 0.74rem); }
+    body.standby-mode .wn-timers { gap: 3px; flex-wrap: nowrap; }
+    body.standby-mode .wn-timer {
+      padding: 3px 6px;
+      margin-bottom: 0;
+      border-radius: 7px;
+      font-size: clamp(0.54rem, 1.75vw, 0.72rem);
+    }
+    body.standby-mode .wn-remain {
+      margin-left: auto;
+      font-size: clamp(0.56rem, 1.7vh, 0.72rem);
+    }
+
+    /* 3) 날씨 · 미세먼지 카드 */
+    body.standby-mode #weatherCard {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(3px, 0.8vh, 7px);
+    }
+    body.standby-mode #weatherCard .section-title {
+      margin: 0;
+      font-size: clamp(0.72rem, 1.9vh, 0.9rem);
+      gap: 6px;
+    }
+    body.standby-mode #weatherCard .wx-updated { font-size: clamp(0.56rem, 1.6vh, 0.72rem); }
+    body.standby-mode #weatherCard .wx-main { flex-wrap: nowrap; gap: 6px; }
+    body.standby-mode #weatherCard .wx-now { flex: 1 1 auto; gap: 7px; }
+    body.standby-mode #weatherCard .wx-ico { font-size: clamp(1.05rem, 3vh, 1.8rem); }
+    body.standby-mode #weatherCard .wx-temp { font-size: clamp(0.98rem, 2.9vh, 1.6rem); }
+    body.standby-mode #weatherCard .wx-desc { font-size: clamp(0.58rem, 1.7vh, 0.78rem); }
+    body.standby-mode #weatherCard .wx-air { flex: 0 0 auto; gap: 0; }
+    body.standby-mode #weatherCard .wx-air-row { gap: 4px; font-size: clamp(0.54rem, 1.6vh, 0.72rem); }
+    body.standby-mode #weatherCard .wx-air-row b { font-size: clamp(0.6rem, 1.7vh, 0.76rem); }
+    body.standby-mode #weatherCard .wx-walk {
+      margin-top: 0;
+      padding: clamp(3px, 0.8vh, 7px) clamp(6px, 1.6vw, 10px);
+      border-radius: 9px;
+      font-size: clamp(0.6rem, 1.8vh, 0.8rem);
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+    body.standby-mode #weatherCard .btn-small {
+      align-self: flex-start;
+      width: auto;
+      margin-top: 0;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: clamp(0.54rem, 1.75vw, 0.72rem);
+    }
+
+    /* 가로 화면: 3장 카드를 나란히 (짧은 높이에서도 한 화면) */
+    @media (orientation: landscape) and (min-width: 600px) {
+      html body.standby-mode #tab-standby.active {
+        grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+      }
+      html body.standby-mode #tab-standby > .card { height: 100%; }
+      html body.standby-mode #tab-standby #weatherCard { grid-column: auto; }
+      /* 가로에서는 세로보다 세로 여유가 적어 카드 폭이 좁다 → 글자를 조금 키우고 프리셋은 2줄 */
+      html body.standby-mode #tab-standby .standby-clock { font-size: clamp(1.5rem, 8vh, 3rem); }
+      html body.standby-mode #tab-standby .standby-avatar {
+        width: clamp(44px, 12vh, 110px);
+        height: clamp(44px, 12vh, 110px);
+        font-size: clamp(1.2rem, 5vh, 2.6rem);
+      }
+      html body.standby-mode #tab-standby .sm-val { font-size: clamp(0.9rem, 3.2vh, 1.35rem); }
+      html body.standby-mode #tab-standby .wx-temp { font-size: clamp(1.1rem, 4.4vh, 2rem); }
+      html body.standby-mode #tab-standby .wn-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -1680,30 +2001,37 @@
     <!-- 1탭: 대기화면 (시계 · 날짜 · D-day · 대표사진) -->
     <section id="tab-standby" class="tab-panel active">
       <div class="card standby-card">
-        <div class="standby-avatar" id="standbyAvatar">👶</div>
-        <div class="standby-dday" id="standbyDday">출생일 미설정</div>
-        <div class="standby-clock" id="standbyClock">00:00:00</div>
-        <div class="standby-date" id="standbyDate">-</div>
-
-        <div class="standby-mini-grid">
-          <div class="standby-mini">
-            <div style="font-size:0.78rem; color:var(--text-sub);">마지막 수유 후</div>
-            <div style="font-size:1.25rem; font-weight:800; color:var(--c-feed); margin-top:2px;" id="standbyLastFeed">기록 없음</div>
-          </div>
-          <div class="standby-mini">
-            <div style="font-size:0.78rem; color:var(--text-sub);">마지막 기저귀 후</div>
-            <div style="font-size:1.25rem; font-weight:800; color:var(--c-diaper); margin-top:2px;" id="standbyLastDiaper">기록 없음</div>
+        <div class="sb-head">
+          <div class="standby-avatar" id="standbyAvatar">👶</div>
+          <div class="sb-head-main">
+            <div class="standby-clock" id="standbyClock">00:00:00</div>
+            <div class="sb-meta">
+              <span class="standby-date" id="standbyDate">-</span>
+              <span class="standby-dday" id="standbyDday">출생일 미설정</span>
+            </div>
           </div>
         </div>
 
-        <div class="bottle-chip" id="standbyBottleChip">🍼 젖병 0/4</div>
+        <div class="standby-mini-grid">
+          <div class="standby-mini">
+            <div class="sm-label">마지막 수유 후</div>
+            <div class="sm-val feed" id="standbyLastFeed">기록 없음</div>
+          </div>
+          <div class="standby-mini">
+            <div class="sm-label">마지막 기저귀 후</div>
+            <div class="sm-val diaper" id="standbyLastDiaper">기록 없음</div>
+          </div>
+        </div>
 
-        <button class="btn-small" id="btnWakeLock" onclick="toggleWakeLock()">화면 켜짐 유지: 꺼짐</button>
-        <button class="btn-small" id="btnCopyToday" onclick="copyTodaySummary()">📋 오늘 요약 복사</button>
+        <div class="sb-actions">
+          <div class="bottle-chip" id="standbyBottleChip">🍼 젖병 0/4</div>
+          <button class="btn-small" id="btnWakeLock" onclick="toggleWakeLock()">화면 켜짐 유지: 꺼짐</button>
+          <button class="btn-small" id="btnCopyToday" onclick="copyTodaySummary()">📋 오늘 요약 복사</button>
+        </div>
       </div>
 
       <!-- 백색소음기 (Web Audio 합성, 오프라인 동작) -->
-      <div class="card">
+      <div class="card wn-card">
         <div class="section-title">
           <span>🎵 백색소음기</span>
           <span class="wn-state" id="wnStateLabel">꺼짐</span>
@@ -2382,6 +2710,11 @@
     let realtimeChannel = null;
     let wakeLockSentinel = null;
 
+    /* 대기 탭 전용: 한 화면(100dvh) 무스크롤 레이아웃 스위치 */
+    function setStandbyMode(on) {
+      document.body.classList.toggle('standby-mode', !!on);
+    }
+
     function getLocalDateStr(ts = Date.now()) {
       const d = new Date(ts);
       const off = d.getTimezoneOffset() * 60000;
@@ -2400,6 +2733,8 @@
 
       document.querySelectorAll('.bottom-tabs .tab-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
+
+      setStandbyMode(tabId === 'tab-standby');
 
       if (tabId === 'tab-calendar') renderCalendarTab();
       if (tabId === 'tab-stats') renderStatsTab();
@@ -2767,6 +3102,7 @@
         document.getElementById('authSection').style.display = 'flex';
         document.getElementById('appSection').style.display = 'none';
         document.getElementById('bottomTabs').style.display = 'none';
+        setStandbyMode(false);
         return;
       }
 
@@ -2786,6 +3122,7 @@
       document.getElementById('authSection').style.display = 'none';
       document.getElementById('appSection').style.display = 'flex';
       document.getElementById('bottomTabs').style.display = 'grid';
+      setStandbyMode(document.getElementById('tab-standby').classList.contains('active'));
 
       await flushQueue();
       await pullInitialData();

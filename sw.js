@@ -8,8 +8,9 @@
    v8: 알림·가이드 탭 빨간 숫자 배지(체크 필요 건수) 추가
    v9: 가이드 3분할(아기·엄마아빠·다곰이 심장사상충 일지) · 체온 추이 · 성장 기록 · 오늘 요약 복사
    v10: 음성인식 배너 크게(인식 문장 크게 표시 + 기록 예정/완료 미리보기, 원탭 모드 통일)
-   v11: 화면 방향 전환 시 전체화면을 거쳐 실제 화면 회전까지 적용(일반 모바일 브라우저) */
-const CACHE_NAME = 'bokbok-care-v11';
+   v11: 화면 방향 전환 시 전체화면을 거쳐 실제 화면 회전까지 적용(일반 모바일 브라우저)
+   v12: 대기 탭을 한 화면(100dvh) 안에 스크롤 없이 꽉 차는 컴팩트 레이아웃으로 최적화(세로·가로) */
+const CACHE_NAME = 'bokbok-care-v12';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
