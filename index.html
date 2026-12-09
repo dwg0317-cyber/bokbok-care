@@ -2758,7 +2758,7 @@
           </select>
           <button class="btn-small" id="aiModelRefreshBtn" onclick="refreshAiModels(true)">모델 새로고침</button>
         </div>
-        <div class="theme-note">모델은 이 키로 실제 쓸 수 있는 목록을 Google에서 자동으로 받아옵니다. 저장된 모델이 사라졌으면(404) 자동으로 다른 모델을 찾아 연결해요.</div>
+        <div class="theme-note" id="aiModelNote">모델 목록은 이 키로 실제 쓸 수 있는 것을 Google에서 받아옵니다. 저장된 모델이 사라졌으면(404) 자동으로 다른 모델을 찾아 연결해요.</div>
         <div class="theme-note">🔒 키는 이 기기 브라우저(localStorage)에만 저장되고 서버·Supabase·저장소에는 올라가지 않아요. 부부가 각자 폰에서 쓰려면 각 폰에서 한 번씩, 홈 화면 앱으로 열 때는 그 앱에서 한 번 더 저장해 주세요.</div>
       </div>
 
@@ -6021,11 +6021,7 @@
 
     /* 모델 드롭다운을 '지금 쓸 수 있는 모델' 목록으로 그린다 */
     function aiModelOptionLabel(m, list) {
-      if (AI_DEAD_MODEL_RE.test(m)) return `${m} (Google 종료됨)`;
-      if (list.length && m === list[0]) return `${m} (자동 추천 · 빠름)`;
-      if (list.length && list.indexOf(m) >= 0) return `${m} (가능)`;
-      const preset = { 'gemini-3.8-flash': '권장 · 빠름', 'gemini-3.6-flash': '안정판', 'gemini-3.5-flash-lite': '가장 가벼움' };
-      if (preset[m]) return `${m} (${preset[m]})`;
+      if (AI_DEAD_MODEL_RE.test(m) && list.indexOf(m) < 0) return `${m} (Google 종료됨)`;
       return m;
     }
     function renderAiModelSelect() {
@@ -6046,6 +6042,11 @@
         sel.appendChild(opt);
       });
       sel.value = cur;
+      const note = document.getElementById('aiModelNote');
+      if (note) {
+        note.textContent = (found.length ? `자동 추천 1순위: ${found[0]}. ` : '')
+          + '모델 목록은 이 키로 실제 쓸 수 있는 것을 Google에서 받아옵니다. 저장된 모델이 사라졌으면(404) 자동으로 다른 모델을 찾아 연결해요.';
+      }
     }
 
     /* '모델 새로고침' — 이 키로 쓸 수 있는 모델을 Google에 직접 물어보고 드롭다운을 갱신 */
