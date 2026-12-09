@@ -1788,7 +1788,7 @@
     }
     body.standby-mode .standby-avatar {
       flex: 0 0 auto;
-      align-self: stretch;
+      align-self: center;
       height: 100%;
       width: auto;
       aspect-ratio: 1;
@@ -1842,7 +1842,7 @@
     body.standby-mode .sm-label { font-size: calc(5.8px + 3px * var(--sbs)); line-height: 1.25; }
     body.standby-mode .sm-val { font-size: calc(9px + 7px * var(--sbs)); margin-top: 0; line-height: 1.2; }
     body.standby-mode .sb-actions {
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       justify-content: flex-start;
       gap: calc(2px + 2.2px * var(--sbs));
     }
@@ -1891,6 +1891,7 @@
       margin-bottom: 0;
       flex: 1 1 auto;            /* 카드에 남는 세로 공간만큼 프리셋 버튼을 키운다 */
       align-items: stretch;
+      max-height: calc(20px + 22px * var(--sbs));
     }
     body.standby-mode #tab-standby > .wn-card > .wn-presets { flex: 1 1 auto; }
     body.standby-mode .wn-preset { height: 100%; }
@@ -2858,7 +2859,7 @@
           return false;
         };
 
-        const MIN = 0.7, MAX = 2.4;
+        const MIN = 0.7, MAX = 2.6;   /* 아주 큰 화면(태블릿)은 더 크게 */
         if (bad()) { setS(MIN); return; }        // 아주 좁은 화면: 최소 배율로
         let lo = MIN, hi = MAX, best = MIN;
         for (let k = 0; k < 9; k++) {
