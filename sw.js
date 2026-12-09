@@ -14,7 +14,7 @@
         음성 중복 인식 차단(인덱스/정규화 문장/액션 시그니처) · 하단 탭 글자 조금 크게
    v14: ✨ Gemini AI 추가 — 설정 탭 API 키(이 기기 localStorage에만) · AI 자연어/음성 다중 기록 ·
         통계 탭 AI 육아 브리핑·질문 (키 없음/실패/할당량 초과 시 기존 규칙 파서로 폴백) */
-const CACHE_NAME = 'bokbok-care-v14';
+const CACHE_NAME = 'bokbok-care-v15';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
