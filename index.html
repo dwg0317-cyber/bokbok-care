@@ -1754,7 +1754,7 @@
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      justify-content: center;
+      justify-content: space-evenly;
       text-align: left;
       gap: clamp(3px, 0.8vh, 7px);
     }
@@ -1765,11 +1765,11 @@
     }
     body.standby-mode .standby-avatar {
       flex: 0 0 auto;
-      width: clamp(38px, 7.4vh, 76px);
-      height: clamp(38px, 7.4vh, 76px);
+      width: clamp(38px, 8vh, 96px);
+      height: clamp(38px, 8vh, 96px);
       border-width: 2px;
       border-radius: clamp(10px, 1.8vh, 20px);
-      font-size: clamp(1.1rem, 3.2vh, 2.1rem);
+      font-size: clamp(1.1rem, 3.4vh, 2.4rem);
     }
     body.standby-mode .sb-head-main {
       flex: 1 1 auto;
@@ -1777,7 +1777,7 @@
       gap: 0;
     }
     body.standby-mode .standby-clock {
-      font-size: clamp(1.4rem, 4.6vh, 2.4rem);
+      font-size: clamp(1.4rem, 5vh, 2.9rem);
       line-height: 1.06;
       white-space: nowrap;
     }
@@ -1810,10 +1810,10 @@
       padding: clamp(3px, 0.8vh, 7px) clamp(6px, 1.6vw, 10px);
       border-radius: 9px;
     }
-    body.standby-mode .sm-label { font-size: clamp(0.58rem, 1.6vh, 0.72rem); }
-    body.standby-mode .sm-val { font-size: clamp(0.8rem, 2.2vh, 1.1rem); margin-top: 0; }
+    body.standby-mode .sm-label { font-size: clamp(0.6rem, 1.7vh, 0.78rem); }
+    body.standby-mode .sm-val { font-size: clamp(0.82rem, 2.5vh, 1.3rem); margin-top: 0; }
     body.standby-mode .sb-actions {
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       justify-content: flex-start;
       gap: 4px;
     }
@@ -1821,17 +1821,17 @@
       align-self: auto;
       flex: 0 1 auto;
       padding: 2px 8px;
-      font-size: clamp(0.56rem, 1.8vw, 0.72rem);
+      font-size: clamp(0.6rem, 2.2vw, 0.76rem);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     body.standby-mode .sb-actions .btn-small {
       flex: 0 1 auto;
-      padding: 3px 7px;
+      padding: 3px 8px;
       margin-bottom: 0;
       border-radius: 8px;
-      font-size: clamp(0.54rem, 1.8vw, 0.72rem);
+      font-size: clamp(0.62rem, 2.4vw, 0.8rem);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1841,7 +1841,7 @@
     body.standby-mode .wn-card {
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: space-evenly;
       gap: clamp(3px, 0.8vh, 7px);
     }
     body.standby-mode .wn-card .section-title {
@@ -1849,7 +1849,7 @@
       font-size: clamp(0.72rem, 1.9vh, 0.9rem);
       gap: 6px;
     }
-    body.standby-mode .wn-state { font-size: clamp(0.6rem, 1.7vh, 0.76rem); }
+    body.standby-mode .wn-state { font-size: clamp(0.62rem, 1.7vh, 0.78rem); }
     body.standby-mode .wn-presets {
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 3px;
@@ -1857,7 +1857,7 @@
     }
     body.standby-mode .wn-preset {
       padding: 4px 1px;
-      font-size: clamp(0.54rem, 1.75vw, 0.74rem);
+      font-size: clamp(0.6rem, 1.75vw, 0.78rem);
       border-radius: 7px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1884,7 +1884,7 @@
       padding: 3px 6px;
       margin-bottom: 0;
       border-radius: 7px;
-      font-size: clamp(0.54rem, 1.75vw, 0.72rem);
+      font-size: clamp(0.6rem, 1.75vw, 0.74rem);
     }
     body.standby-mode .wn-remain {
       margin-left: auto;
@@ -1895,7 +1895,7 @@
     body.standby-mode #weatherCard {
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: space-evenly;
       gap: clamp(3px, 0.8vh, 7px);
     }
     body.standby-mode #weatherCard .section-title {
@@ -1903,15 +1903,15 @@
       font-size: clamp(0.72rem, 1.9vh, 0.9rem);
       gap: 6px;
     }
-    body.standby-mode #weatherCard .wx-updated { font-size: clamp(0.56rem, 1.6vh, 0.72rem); }
+    body.standby-mode #weatherCard .wx-updated { font-size: clamp(0.6rem, 1.6vh, 0.74rem); }
     body.standby-mode #weatherCard .wx-main { flex-wrap: nowrap; gap: 6px; }
     body.standby-mode #weatherCard .wx-now { flex: 1 1 auto; gap: 7px; }
     body.standby-mode #weatherCard .wx-ico { font-size: clamp(1.05rem, 3vh, 1.8rem); }
-    body.standby-mode #weatherCard .wx-temp { font-size: clamp(0.98rem, 2.9vh, 1.6rem); }
-    body.standby-mode #weatherCard .wx-desc { font-size: clamp(0.58rem, 1.7vh, 0.78rem); }
+    body.standby-mode #weatherCard .wx-temp { font-size: clamp(1rem, 3.4vh, 1.8rem); }
+    body.standby-mode #weatherCard .wx-desc { font-size: clamp(0.6rem, 1.7vh, 0.8rem); }
     body.standby-mode #weatherCard .wx-air { flex: 0 0 auto; gap: 0; }
-    body.standby-mode #weatherCard .wx-air-row { gap: 4px; font-size: clamp(0.54rem, 1.6vh, 0.72rem); }
-    body.standby-mode #weatherCard .wx-air-row b { font-size: clamp(0.6rem, 1.7vh, 0.76rem); }
+    body.standby-mode #weatherCard .wx-air-row { gap: 4px; font-size: clamp(0.6rem, 1.6vh, 0.74rem); }
+    body.standby-mode #weatherCard .wx-air-row b { font-size: clamp(0.64rem, 1.7vh, 0.8rem); }
     body.standby-mode #weatherCard .wx-walk {
       margin-top: 0;
       padding: clamp(3px, 0.8vh, 7px) clamp(6px, 1.6vw, 10px);
@@ -1929,7 +1929,7 @@
       margin-top: 0;
       padding: 3px 8px;
       border-radius: 8px;
-      font-size: clamp(0.54rem, 1.75vw, 0.72rem);
+      font-size: clamp(0.6rem, 1.75vw, 0.74rem);
     }
 
     /* 가로 화면: 3장 카드를 나란히 (짧은 높이에서도 한 화면) */
