@@ -1292,8 +1292,9 @@
     .section-title .need-pill { margin-left: 6px; vertical-align: middle; }
 
     @media (max-width: 430px) {
-      .tab-btn { font-size: 0.62rem; gap: 1px; padding: 6px 0; letter-spacing: -0.02em; }
-      .tab-btn .t-icon { font-size: 0.98rem; }
+      .tab-btn { font-size: 0.68rem; gap: 2px; padding: 5px 0; letter-spacing: -0.02em; }
+      .tab-btn .t-icon { font-size: 1.12rem; }
+      .tab-btn .tab-badge { top: 1px; }
     }
 
     .bottle-state { font-size: 0.85rem; font-weight: 800; color: var(--text-sub); }
@@ -1644,23 +1645,28 @@
 
     /* ============================================================
        2026-12-09 대기 탭: 한 화면(100dvh) 안에 스크롤 없이 꽉 차게
+       2026-12-10 v13: 화면 크기에 맞춰 사진·버튼·글자를 자동으로 최대한 크게
+         - 모든 크기를 --sbs(대기 탭 배율)에 곱해 쓴다. JS(fitStandbyLayout)가
+           화면에 넘치지 않는 최대 배율을 찾아 body에 넣어 준다.
+         - 사진(standby-avatar)은 카드에 남는 세로 공간을 그대로 채운다.
        (body.standby-mode 일 때만 적용 — 다른 탭 레이아웃은 그대로)
        ============================================================ */
     body.standby-mode {
+      --sbs: 1;
       height: 100vh;
       height: 100dvh;
       min-height: 0;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      padding: calc(6px + var(--safe-top)) calc(9px + var(--safe-right)) calc(var(--tab-h) + 6px + var(--safe-bottom)) calc(9px + var(--safe-left));
+      padding: calc(3px + var(--safe-top)) calc(7px + var(--safe-right)) calc(var(--tab-h) + 3px + var(--safe-bottom)) calc(7px + var(--safe-left));
     }
     body.standby-mode #appSection {
       flex: 1 1 auto;
       min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: clamp(4px, 0.9vh, 9px);
+      gap: calc(2px + 2.4px * var(--sbs));
       overflow: hidden;
     }
 
@@ -1668,53 +1674,62 @@
     body.standby-mode .voice-bar {
       position: static;
       flex: 0 0 auto;
-      gap: 3px;
-      padding: clamp(5px, 1.1vh, 9px) clamp(7px, 1.6vw, 12px);
-      border-radius: 12px;
+      gap: calc(1px + 2px * var(--sbs));
+      padding: calc(2px + 2.6px * var(--sbs)) calc(4px + 3px * var(--sbs));
+      border-radius: calc(8px + 4px * var(--sbs));
       box-shadow: none;
     }
-    body.standby-mode .voice-row { flex-wrap: nowrap; gap: 4px; }
+    body.standby-mode .voice-row { flex-wrap: nowrap; gap: calc(2px + 2px * var(--sbs)); }
     body.standby-mode .btn-mic {
       flex: 1 1 auto;
-      min-height: 0;
-      padding: 4px 8px;
-      font-size: clamp(0.7rem, 2.4vw, 0.88rem);
-      border-radius: 9px;
-      gap: 4px;
+      min-height: calc(18px + 12px * var(--sbs));
+      padding: calc(1px + 2.6px * var(--sbs)) calc(3px + 5px * var(--sbs));
+      font-size: min(calc(6.4px + 4px * var(--sbs)), 3.3vw);
+      border-radius: calc(6px + 3px * var(--sbs));
+      gap: calc(2px + 2px * var(--sbs));
       margin-bottom: 0;
+      min-width: 0;
     }
-    body.standby-mode .mic-ico { font-size: 0.95rem; }
+    body.standby-mode .mic-ico { font-size: calc(8px + 6px * var(--sbs)); }
     body.standby-mode .voice-row .btn-small {
       flex: 0 0 auto;
-      min-height: 0;
-      padding: 4px 7px;
+      min-height: calc(18px + 11px * var(--sbs));
+      padding: calc(1px + 2.4px * var(--sbs)) calc(3px + 4px * var(--sbs));
       margin-bottom: 0;
-      border-radius: 9px;
-      font-size: clamp(0.64rem, 2.1vw, 0.8rem);
+      border-radius: calc(6px + 3px * var(--sbs));
+      font-size: min(calc(6px + 3.6px * var(--sbs)), 2.95vw);
       white-space: nowrap;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     body.standby-mode #fsBtn,
-    body.standby-mode #orientBtn { flex: 0 0 auto; }
-    body.standby-mode .voice-line { font-size: clamp(0.62rem, 2vw, 0.76rem); gap: 5px; }
-    body.standby-mode .voice-line .dot { width: 8px; height: 8px; }
-    body.standby-mode .voice-heard {
-      max-height: 2.7em;
-      overflow: hidden;
-      font-size: clamp(0.66rem, 2.1vw, 0.8rem);
+    body.standby-mode #orientBtn {
+      flex: 0 0 auto;
+      min-height: calc(18px + 11px * var(--sbs));
     }
+    body.standby-mode .btn-wake { min-height: calc(18px + 11px * var(--sbs)); }
+    body.standby-mode .voice-line {
+      font-size: calc(5.8px + 3.2px * var(--sbs));
+      gap: calc(3px + 2px * var(--sbs));
+      line-height: 1.25;
+    }
+    body.standby-mode .voice-line .dot { width: calc(5px + 2px * var(--sbs)); height: calc(5px + 2px * var(--sbs)); }
+    /* 들은 문장은 큰 말풍선(배너)이 보여 주므로 대기 탭에서는 접어서 공간을 쓴다 */
+    body.standby-mode .voice-heard { display: none; }
 
     body.standby-mode .sync-bar {
       flex: 0 0 auto;
       flex-wrap: nowrap;
-      gap: 6px;
-      padding: clamp(4px, 0.9vh, 8px) clamp(8px, 1.8vw, 12px);
-      border-radius: 12px;
+      gap: calc(3px + 2px * var(--sbs));
+      padding: calc(1px + 2px * var(--sbs)) calc(4px + 4px * var(--sbs));
+      border-radius: calc(8px + 4px * var(--sbs));
     }
     body.standby-mode .sync-status {
       flex: 1 1 auto;
       min-width: 0;
-      gap: 5px;
-      font-size: clamp(0.64rem, 2vw, 0.78rem);
+      gap: calc(3px + 2px * var(--sbs));
+      font-size: calc(6px + 3.4px * var(--sbs));
     }
     body.standby-mode #syncText {
       min-width: 0;
@@ -1725,72 +1740,86 @@
     body.standby-mode #queueBadge { flex: 0 0 auto; }
     body.standby-mode .sync-bar .btn-small {
       flex: 0 0 auto;
-      padding: 3px 7px;
+      min-height: calc(15px + 10px * var(--sbs));
+      padding: calc(1px + 2.2px * var(--sbs)) calc(3px + 4px * var(--sbs));
       margin-bottom: 0;
-      font-size: clamp(0.62rem, 1.9vw, 0.76rem);
+      border-radius: calc(6px + 3px * var(--sbs));
+      font-size: calc(5.8px + 3.2px * var(--sbs));
     }
     body.standby-mode .sync-quick { flex: 0 0 auto; }
+    body.standby-mode .sync-status .dot { width: calc(5px + 2px * var(--sbs)); height: calc(5px + 2px * var(--sbs)); }
 
-    /* 대기 패널: 남은 높이를 카드 3장이 나눠 채움 */
+    /* 대기 패널: 남은 높이를 카드 3장이 나눠 채움 (시계 카드를 조금 더 넉넉히) */
     body.standby-mode #tab-standby.active {
       flex: 1 1 auto;
       min-height: 0;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: 1.08fr 1fr 0.92fr;
-      gap: clamp(5px, 1vh, 9px);
+      grid-template-rows: 1.34fr 1fr 0.94fr;
+      gap: calc(2px + 2.6px * var(--sbs));
       overflow: hidden;
     }
     body.standby-mode #tab-standby > .card {
       min-height: 0;
       min-width: 0;
       overflow: hidden;
-      border-radius: 13px;
-      padding: clamp(6px, 1.1vh, 11px) clamp(8px, 2vw, 13px);
+      border-radius: calc(9px + 4px * var(--sbs));
+      padding: calc(3px + 4px * var(--sbs)) calc(5px + 4px * var(--sbs));
     }
+    /* 카드 안의 줄은 눌려서 잘리지 않게 (넘치면 배율 계산이 줄여 준다) */
+    body.standby-mode #tab-standby > .card > * { flex: 0 0 auto; }
+    body.standby-mode #tab-standby > .card > .sb-head { flex: 1 1 auto; }   /* 사진 줄만 남는 공간을 채움 */
 
     /* 1) 시계 카드 */
     body.standby-mode .standby-card {
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      justify-content: space-evenly;
+      justify-content: flex-start;
       text-align: left;
-      gap: clamp(3px, 0.8vh, 7px);
+      gap: calc(2px + 2px * var(--sbs));
     }
     body.standby-mode .sb-head {
+      flex: 1 1 auto;      /* 남는 세로 공간을 사진이 채운다 */
       flex-direction: row;
-      align-items: center;
-      gap: clamp(8px, 2.4vw, 16px);
+      align-items: stretch;
+      min-height: 0;
+      gap: calc(5px + 5px * var(--sbs));
     }
     body.standby-mode .standby-avatar {
       flex: 0 0 auto;
-      width: clamp(38px, 8vh, 96px);
-      height: clamp(38px, 8vh, 96px);
-      border-width: 2px;
-      border-radius: clamp(10px, 1.8vh, 20px);
-      font-size: clamp(1.1rem, 3.4vh, 2.4rem);
+      align-self: stretch;
+      height: 100%;
+      width: auto;
+      aspect-ratio: 1;
+      max-width: var(--sb-av-max, 38%);
+      max-height: var(--sb-av-max, 38%);
+      border-width: calc(1px + 1px * var(--sbs));
+      border-radius: calc(7px + 6px * var(--sbs));
+      font-size: calc(11px + 14px * var(--sbs));
     }
     body.standby-mode .sb-head-main {
       flex: 1 1 auto;
+      justify-content: center;
       align-items: flex-start;
-      gap: 0;
+      gap: calc(0px + 1.6px * var(--sbs));
+      min-width: 0;
     }
     body.standby-mode .standby-clock {
-      font-size: clamp(1.4rem, 5vh, 2.9rem);
-      line-height: 1.06;
+      font-size: calc(14px + 15px * var(--sbs));
+      line-height: 1.03;
       white-space: nowrap;
     }
     body.standby-mode .sb-meta {
       flex-direction: row;
       flex-wrap: wrap;
       align-items: center;
-      gap: 2px 7px;
-      margin-top: 2px;
+      gap: calc(1px + 1.6px * var(--sbs));
+      margin-top: 0;
       width: 100%;
     }
     body.standby-mode .standby-date {
-      font-size: clamp(0.6rem, 1.7vh, 0.82rem);
+      font-size: calc(6.5px + 3.4px * var(--sbs));
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1798,40 +1827,45 @@
     }
     body.standby-mode .standby-dday {
       flex: 0 0 auto;
-      font-size: clamp(0.6rem, 1.7vh, 0.82rem);
-      padding: 1px 8px;
+      font-size: calc(6.5px + 3.4px * var(--sbs));
+      padding: calc(0px + 0.6px * var(--sbs)) calc(3px + 3px * var(--sbs));
       border-radius: 999px;
     }
     body.standby-mode .standby-mini-grid {
-      gap: clamp(4px, 1vw, 8px);
+      gap: calc(2px + 2.4px * var(--sbs));
       margin-top: 0;
     }
     body.standby-mode .standby-mini {
-      padding: clamp(3px, 0.8vh, 7px) clamp(6px, 1.6vw, 10px);
-      border-radius: 9px;
+      padding: calc(1px + 1.8px * var(--sbs)) calc(3px + 3.6px * var(--sbs));
+      border-radius: calc(6px + 3px * var(--sbs));
     }
-    body.standby-mode .sm-label { font-size: clamp(0.6rem, 1.7vh, 0.78rem); }
-    body.standby-mode .sm-val { font-size: clamp(0.82rem, 2.5vh, 1.3rem); margin-top: 0; }
+    body.standby-mode .sm-label { font-size: calc(5.8px + 3px * var(--sbs)); line-height: 1.25; }
+    body.standby-mode .sm-val { font-size: calc(9px + 7px * var(--sbs)); margin-top: 0; line-height: 1.2; }
     body.standby-mode .sb-actions {
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: flex-start;
-      gap: 4px;
+      gap: calc(2px + 2.2px * var(--sbs));
     }
     body.standby-mode .bottle-chip {
       align-self: auto;
       flex: 0 1 auto;
-      padding: 2px 8px;
-      font-size: clamp(0.6rem, 2.2vw, 0.76rem);
+      min-height: calc(15px + 9px * var(--sbs));
+      display: inline-flex;
+      align-items: center;
+      padding: calc(1px + 1.8px * var(--sbs)) calc(3px + 3.6px * var(--sbs));
+      font-size: calc(5.8px + 3.2px * var(--sbs));
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     body.standby-mode .sb-actions .btn-small {
       flex: 0 1 auto;
-      padding: 3px 8px;
+      min-width: 0;
+      min-height: calc(15px + 9px * var(--sbs));
+      padding: calc(1px + 2.2px * var(--sbs)) calc(3px + 3.6px * var(--sbs));
       margin-bottom: 0;
-      border-radius: 8px;
-      font-size: clamp(0.62rem, 2.4vw, 0.8rem);
+      border-radius: calc(6px + 3px * var(--sbs));
+      font-size: min(calc(5.8px + 3.2px * var(--sbs)), 3.15vw);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1841,24 +1875,31 @@
     body.standby-mode .wn-card {
       display: flex;
       flex-direction: column;
-      justify-content: space-evenly;
-      gap: clamp(3px, 0.8vh, 7px);
+      justify-content: space-between;
+      gap: calc(2px + 2px * var(--sbs));
     }
     body.standby-mode .wn-card .section-title {
       margin: 0;
-      font-size: clamp(0.72rem, 1.9vh, 0.9rem);
-      gap: 6px;
+      font-size: calc(7px + 4.4px * var(--sbs));
+      gap: calc(3px + 3px * var(--sbs));
+      line-height: 1.2;
     }
-    body.standby-mode .wn-state { font-size: clamp(0.62rem, 1.7vh, 0.78rem); }
+    body.standby-mode .wn-state { font-size: calc(6px + 3.4px * var(--sbs)); }
     body.standby-mode .wn-presets {
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 3px;
+      gap: calc(1px + 1.8px * var(--sbs));
       margin-bottom: 0;
+      flex: 1 1 auto;            /* 카드에 남는 세로 공간만큼 프리셋 버튼을 키운다 */
+      align-items: stretch;
     }
+    body.standby-mode #tab-standby > .wn-card > .wn-presets { flex: 1 1 auto; }
+    body.standby-mode .wn-preset { height: 100%; }
     body.standby-mode .wn-preset {
-      padding: 4px 1px;
-      font-size: clamp(0.6rem, 1.75vw, 0.78rem);
-      border-radius: 7px;
+      min-height: calc(14px + 10px * var(--sbs));
+      padding: calc(1px + 1.8px * var(--sbs)) 1px;
+      font-size: min(calc(5.8px + 3.6px * var(--sbs)), 3.05vw);
+      line-height: 1.2;
+      border-radius: calc(5px + 2px * var(--sbs));
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1866,42 +1907,45 @@
     }
     body.standby-mode .wn-controls {
       flex-wrap: nowrap;
-      gap: 6px;
+      gap: calc(3px + 3px * var(--sbs));
       margin-bottom: 0;
     }
     body.standby-mode .wn-play {
       flex: 0 0 auto;
-      min-height: 0;
-      padding: 5px 10px;
+      min-height: calc(16px + 11px * var(--sbs));
+      padding: calc(1px + 2.4px * var(--sbs)) calc(4px + 4px * var(--sbs));
       margin-bottom: 0;
-      border-radius: 9px;
-      font-size: clamp(0.62rem, 1.9vh, 0.8rem);
+      border-radius: calc(6px + 3px * var(--sbs));
+      font-size: calc(6px + 3.8px * var(--sbs));
     }
-    body.standby-mode .wn-vol { flex: 1 1 auto; gap: 5px; }
-    body.standby-mode .wn-vol span { font-size: clamp(0.56rem, 1.65vh, 0.74rem); }
-    body.standby-mode .wn-timers { gap: 3px; flex-wrap: nowrap; }
+    body.standby-mode .wn-vol { flex: 1 1 auto; gap: calc(2px + 2.4px * var(--sbs)); }
+    body.standby-mode .wn-vol span { font-size: calc(5.6px + 3px * var(--sbs)); }
+    body.standby-mode .wn-vol input[type="range"] { height: calc(12px + 8px * var(--sbs)); }
+    body.standby-mode .wn-timers { gap: calc(1px + 1.8px * var(--sbs)); flex-wrap: nowrap; }
     body.standby-mode .wn-timer {
-      padding: 3px 6px;
+      min-height: calc(14px + 9px * var(--sbs));
+      padding: calc(1px + 1.8px * var(--sbs)) calc(2px + 2.6px * var(--sbs));
       margin-bottom: 0;
-      border-radius: 7px;
-      font-size: clamp(0.6rem, 1.75vw, 0.74rem);
+      border-radius: calc(5px + 2px * var(--sbs));
+      font-size: calc(5.6px + 3.2px * var(--sbs));
     }
     body.standby-mode .wn-remain {
       margin-left: auto;
-      font-size: clamp(0.56rem, 1.7vh, 0.72rem);
+      font-size: calc(5.6px + 3px * var(--sbs));
     }
 
     /* 3) 날씨 · 미세먼지 카드 */
     body.standby-mode #weatherCard {
       display: flex;
       flex-direction: column;
-      justify-content: space-evenly;
-      gap: clamp(3px, 0.8vh, 7px);
+      justify-content: space-between;
+      gap: calc(2px + 2px * var(--sbs));
     }
     body.standby-mode #weatherCard .section-title {
       margin: 0;
-      font-size: clamp(0.72rem, 1.9vh, 0.9rem);
-      gap: 6px;
+      font-size: calc(7px + 4.4px * var(--sbs));
+      gap: calc(3px + 3px * var(--sbs));
+      line-height: 1.2;
     }
     body.standby-mode #weatherCard .wx-updated {
       flex: 0 0 auto;
@@ -1909,28 +1953,28 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: clamp(0.6rem, 1.6vh, 0.74rem);
+      font-size: calc(5.6px + 2.8px * var(--sbs));
     }
-    body.standby-mode #weatherCard .wx-main { flex-wrap: nowrap; gap: 6px; }
-    body.standby-mode #weatherCard .wx-now { flex: 1 1 auto; gap: 7px; }
+    body.standby-mode #weatherCard .wx-main { flex-wrap: nowrap; gap: calc(3px + 3px * var(--sbs)); }
+    body.standby-mode #weatherCard .wx-now { flex: 1 1 auto; gap: calc(3px + 3px * var(--sbs)); }
     body.standby-mode #weatherCard .wx-now > div { min-width: 0; }
-    body.standby-mode #weatherCard .wx-ico { flex: 0 0 auto; font-size: clamp(1.05rem, 3vh, 1.8rem); }
-    body.standby-mode #weatherCard .wx-temp { font-size: clamp(1rem, 3.4vh, 1.8rem); }
+    body.standby-mode #weatherCard .wx-ico { flex: 0 0 auto; font-size: calc(10px + 9px * var(--sbs)); line-height: 1.1; }
+    body.standby-mode #weatherCard .wx-temp { font-size: calc(11px + 10px * var(--sbs)); line-height: 1.1; }
     body.standby-mode #weatherCard .wx-desc {
-      font-size: clamp(0.6rem, 1.7vh, 0.8rem);
+      font-size: calc(5.8px + 3.2px * var(--sbs));
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     body.standby-mode #weatherCard .wx-air { flex: 0 0 auto; gap: 0; }
-    body.standby-mode #weatherCard .wx-air-row { gap: 4px; font-size: clamp(0.6rem, 1.6vh, 0.74rem); }
-    body.standby-mode #weatherCard .wx-air-row b { font-size: clamp(0.64rem, 1.7vh, 0.8rem); }
+    body.standby-mode #weatherCard .wx-air-row { gap: calc(2px + 2px * var(--sbs)); font-size: calc(5.4px + 2.8px * var(--sbs)); line-height: 1.25; }
+    body.standby-mode #weatherCard .wx-air-row b { font-size: calc(5.8px + 3.2px * var(--sbs)); }
     body.standby-mode #weatherCard .wx-walk {
       margin-top: 0;
-      padding: clamp(3px, 0.8vh, 7px) clamp(6px, 1.6vw, 10px);
-      border-radius: 9px;
-      font-size: clamp(0.6rem, 1.8vh, 0.8rem);
-      line-height: 1.32;
+      padding: calc(1px + 1.8px * var(--sbs)) calc(3px + 3.6px * var(--sbs));
+      border-radius: calc(6px + 3px * var(--sbs));
+      font-size: calc(5.8px + 3.2px * var(--sbs));
+      line-height: 1.3;
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
@@ -1940,43 +1984,29 @@
       align-self: flex-start;
       width: auto;
       margin-top: 0;
-      padding: 3px 8px;
-      border-radius: 8px;
-      font-size: clamp(0.6rem, 1.75vw, 0.74rem);
+      min-height: calc(15px + 9px * var(--sbs));
+      padding: calc(1px + 2.2px * var(--sbs)) calc(3px + 3.6px * var(--sbs));
+      border-radius: calc(6px + 3px * var(--sbs));
+      font-size: calc(5.8px + 3.2px * var(--sbs));
     }
 
     /* 가로 화면: 3장 카드를 나란히 (짧은 높이에서도 한 화면)
        세로 고정(forced portrait) 상태에서는 실제 화면이 가로여도 1열을 유지 */
     @media (orientation: landscape) and (min-width: 600px) {
       html:not([data-orientation="portrait"]) body.standby-mode #tab-standby.active {
-        grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) minmax(0, 1fr);
         grid-template-rows: minmax(0, 1fr);
       }
       html body.standby-mode #tab-standby > .card { height: 100%; }
       html body.standby-mode #tab-standby #weatherCard { grid-column: auto; }
-      /* 가로에서는 세로보다 세로 여유가 적어 카드 폭이 좁다 → 글자를 조금 키우고 프리셋은 2줄 */
-      html body.standby-mode #tab-standby .standby-clock { font-size: clamp(1.5rem, 8vh, 3rem); }
-      html body.standby-mode #tab-standby .standby-avatar {
-        width: clamp(44px, 12vh, 110px);
-        height: clamp(44px, 12vh, 110px);
-        font-size: clamp(1.2rem, 5vh, 2.6rem);
-      }
-      html body.standby-mode #tab-standby .sm-val { font-size: clamp(0.9rem, 3.2vh, 1.35rem); }
-      html body.standby-mode #tab-standby .wx-temp { font-size: clamp(1.1rem, 4.4vh, 2rem); }
+      /* 가로는 세로보다 여유가 적다 → 열 폭에 맞춰 프리셋은 3열 2줄 */
       html body.standby-mode #tab-standby .wn-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      html body.standby-mode #tab-standby .wn-preset { font-size: min(calc(5.8px + 3.6px * var(--sbs)), 2.4vw); }
     }
 
-    /* 아주 짧은 화면(320×568 등): 카드 내용을 한 단계 더 조밀하게 */
-    @media (max-height: 600px) and (orientation: portrait) {
-      body.standby-mode .standby-clock { font-size: clamp(1.2rem, 4.6vh, 2rem); }
-      body.standby-mode .standby-avatar {
-        width: clamp(32px, 6.6vh, 56px);
-        height: clamp(32px, 6.6vh, 56px);
-        font-size: clamp(1rem, 2.8vh, 1.6rem);
-      }
-      body.standby-mode .sm-val { font-size: clamp(0.78rem, 2.3vh, 1.1rem); }
+    /* 아주 짧은 화면(320×568 등): 날씨 문구를 한 줄로 */
+    @media (max-height: 590px) and (orientation: portrait) {
       body.standby-mode #weatherCard .wx-walk { -webkit-line-clamp: 1; }
-      body.standby-mode #tab-standby > .card { padding: 5px 8px; }
     }
   </style>
 </head>
@@ -2052,7 +2082,7 @@
 
         <div class="sb-actions">
           <div class="bottle-chip" id="standbyBottleChip">🍼 젖병 0/4</div>
-          <button class="btn-small" id="btnWakeLock" onclick="toggleWakeLock()">화면 켜짐 유지: 꺼짐</button>
+          <button class="btn-small" id="btnWakeLock" onclick="toggleWakeLock()">💡 화면 유지 꺼짐</button>
           <button class="btn-small" id="btnCopyToday" onclick="copyTodaySummary()">📋 오늘 요약 복사</button>
         </div>
       </div>
@@ -2740,6 +2770,119 @@
     /* 대기 탭 전용: 한 화면(100dvh) 무스크롤 레이아웃 스위치 */
     function setStandbyMode(on) {
       document.body.classList.toggle('standby-mode', !!on);
+      scheduleStandbyFit(0);
+    }
+
+    /* ----------------------------------------------------------------
+       대기 탭 자동 크기 맞춤 (2026-12-10 v13)
+       화면 크기(세로·가로·태블릿)에 맞춰 사진·버튼·글자를 넘치지 않는
+       선에서 최대한 크게 키운다. 배율은 body의 --sbs 하나로 관리하고,
+       사진은 카드에 남는 공간을 채우되 --sb-av-max로 상한을 둔다.
+       ---------------------------------------------------------------- */
+    let sbFitTimer = null;
+    let sbFitRunning = false;
+    function scheduleStandbyFit(delay) {
+      clearTimeout(sbFitTimer);
+      sbFitTimer = setTimeout(fitStandbyLayout, delay == null ? 80 : delay);
+    }
+
+    function fitStandbyLayout() {
+      const panel = document.getElementById('tab-standby');
+      if (!panel) return;
+      const body = document.body;
+      const on = body.classList.contains('standby-mode') && panel.classList.contains('active');
+      if (!on) { body.style.removeProperty('--sbs'); body.style.removeProperty('--sb-av-max'); return; }
+      const cards = Array.from(panel.querySelectorAll(':scope > .card'));
+      if (!cards.length || sbFitRunning) return;
+      sbFitRunning = true;
+      try {
+        const setS = (v) => body.style.setProperty('--sbs', v.toFixed(3));
+        /* 카드 안의 요소가 카드 경계를 넘거나(위·아래·좌·우) 눌려 잘렸는지 */
+        const cardOver = (c) => {
+          if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1) return true;
+          const cr = c.getBoundingClientRect();
+          const nodes = c.querySelectorAll('*');
+          for (let i = 0; i < nodes.length; i++) {
+            const el = nodes[i];
+            const r = el.getBoundingClientRect();
+            if (r.width === 0 && r.height === 0) continue;
+            if (r.bottom > cr.bottom + 1 || r.top < cr.top - 1 || r.right > cr.right + 1 || r.left < cr.left - 1) return true;
+          }
+          return false;
+        };
+
+        /* 한 줄짜리 가로 묶음: 자식이 밖으로 나가거나 글자가 잘리면 넘친 것 */
+        const rowOver = (row) => {
+          if (!row) return false;
+          const rr = row.getBoundingClientRect();
+          for (let i = 0; i < row.children.length; i++) {
+            const ch = row.children[i];
+            const r = ch.getBoundingClientRect();
+            if (r.width === 0 && r.height === 0) continue;
+            if (r.right > rr.right + 1 || r.left < rr.left - 1) return true;
+            if (ch.scrollWidth > ch.clientWidth + 1) return true;
+          }
+          return false;
+        };
+        const isBadRows = () => {
+          const rows = [
+            document.querySelector('.voice-row'),
+            document.querySelector('.sync-bar'),
+            document.querySelector('.sb-actions'),
+            document.querySelector('.wn-controls'),
+            document.querySelector('.wn-timers'),
+            document.querySelector('.wx-main')
+          ];
+          for (const r of rows) if (rowOver(r)) return true;
+          return false;
+        };
+
+        setS(0.7);
+        const basePanelH = panel.clientHeight;   // 가장 작은 배율일 때 대기 패널 높이
+        const bad = () => {
+          if (panel.scrollHeight > panel.clientHeight + 1 || panel.scrollWidth > panel.clientWidth + 1) return true;
+          if (body.scrollHeight > body.clientHeight + 1 || body.scrollWidth > body.clientWidth + 1) return true;
+          /* 위쪽 음성·동기화 바가 커져서 대기 패널 자리를 잡아먹으면 안 된다 */
+          if (panel.clientHeight < basePanelH * 0.88) return true;
+          for (const c of cards) if (cardOver(c)) return true;
+          if (isBadRows()) return true;
+          const c1 = cards[0];
+          const head = c1.querySelector('.sb-head');
+          if (head && head.clientHeight < c1.clientHeight * 0.42) return true;
+          const clock = c1.querySelector('.standby-clock');
+          if (head && clock) {
+            const hr = head.getBoundingClientRect();
+            const kr = clock.getBoundingClientRect();
+            if (kr.top < hr.top - 1 || kr.bottom > hr.bottom + 1) return true;   // 시계가 눌려 잘림
+          }
+          return false;
+        };
+
+        const MIN = 0.7, MAX = 2.4;
+        if (bad()) { setS(MIN); return; }        // 아주 좁은 화면: 최소 배율로
+        let lo = MIN, hi = MAX, best = MIN;
+        for (let k = 0; k < 9; k++) {
+          const mid = (lo + hi) / 2;
+          setS(mid);
+          if (bad()) hi = mid; else { best = mid; lo = mid; }
+        }
+        setS(best);
+
+        /* 사진 상한: 카드의 세로 여유와 (시계와 나눠 쓰는) 가로 폭을 함께 본다 */
+        const c1 = cards[0];
+        const avMax = Math.max(40, Math.min(c1.clientHeight * 0.80, c1.clientWidth * 0.40));
+        body.style.setProperty('--sb-av-max', avMax.toFixed(1) + 'px');
+        const avEl = c1.querySelector('.standby-avatar');
+        if (avEl) {
+          const ah = avEl.clientHeight || avMax;
+          avEl.style.fontSize = Math.round(ah * 0.62) + 'px';   /* 사진(이모지)도 상자에 맞춰 크게 */
+        }
+        if (bad() && best > MIN + 0.05) {        // 사진 때문에 넘치면 한 단계 줄여 다시
+          setS(best * 0.96);
+        }
+      } finally {
+        sbFitRunning = false;
+      }
     }
 
     function getLocalDateStr(ts = Date.now()) {
@@ -2769,6 +2912,7 @@
       if (tabId === 'tab-alerts') { renderAlertsTab(); updateBottleIndicators(); }
       if (tabId === 'tab-guide') renderGuideTab();
       if (tabId === 'tab-standby') updateStandbyAndTimers();
+      scheduleStandbyFit(30);
     }
 
     function onDateInputChange(val) {
@@ -2882,16 +3026,16 @@
       if (wakeLockSentinel) {
         await wakeLockSentinel.release();
         wakeLockSentinel = null;
-        btn.textContent = '화면 켜짐 유지: 꺼짐';
+        btn.textContent = '💡 화면 유지 꺼짐';
         btn.classList.remove('btn-primary');
       } else {
         try {
           wakeLockSentinel = await navigator.wakeLock.request('screen');
-          btn.textContent = '화면 켜짐 유지: 켜짐';
+          btn.textContent = '💡 화면 유지 켜짐';
           btn.classList.add('btn-primary');
           wakeLockSentinel.addEventListener('release', () => {
             wakeLockSentinel = null;
-            btn.textContent = '화면 켜짐 유지: 꺼짐';
+            btn.textContent = '💡 화면 유지 꺼짐';
             btn.classList.remove('btn-primary');
           });
         } catch {
@@ -3150,6 +3294,7 @@
       document.getElementById('appSection').style.display = 'flex';
       document.getElementById('bottomTabs').style.display = 'grid';
       setStandbyMode(document.getElementById('tab-standby').classList.contains('active'));
+      scheduleStandbyFit(120);
 
       await flushQueue();
       await pullInitialData();
@@ -5008,6 +5153,7 @@
       updateBottleIndicators();
       renderGuideTab();
       updateStandbyAndTimers();
+      if (document.body.classList.contains('standby-mode')) scheduleStandbyFit(120);
     }
 
     function exportCSV() {
@@ -5187,6 +5333,12 @@
     let srRestartTimer = null;
     let srLastFinal = '';
     let srLastFinalAt = 0;
+    let srLastFinalNorm = '';      // 공백·문장부호·호출어를 지운 비교용 문장
+    let srHandledIndices = new Map();  // 이번 인식 세션에서 이미 처리한 결과 인덱스 → 문장(같은 final 재전달 차단)
+    let srOnceHandled = '';         // 원탭 모드: 이번 세션에서 이미 한 문장 처리함
+    let vLastSig = '';              // 방금 실행한 음성 액션 시그니처
+    let vLastSigAt = 0;
+    const VOICE_DUP_WINDOW_MS = 3800;   // 같은 액션이 이 시간 안에 또 들어오면 중복으로 봄
     let voiceWakeLock = null;
     let toastTimer = null;
     const WAKE_CMD_WINDOW_MS = 7000;
@@ -5559,6 +5711,8 @@
         srActive = true;
         srEverStarted = true;
         srFailures = 0;
+        srHandledIndices = new Map();   // 새 인식 세션 → 결과 인덱스 중복 방지 초기화
+        srOnceHandled = '';
         setMicUI(mode === 'once');
         if (mode === 'once') {
           setVoiceStatus('듣고 있어요… 말씀해 주세요', 'listening');
@@ -5576,14 +5730,58 @@
       return r;
     }
 
+    /* 비교용 정규화: 소문자·공백·문장부호 제거 + 호출어("복복아") 제거
+       → "복복아 분유 120" / "분유 120." / "분유120!" 이 모두 "분유120"으로 같아진다 */
+    function voiceNormKey(text) {
+      const raw = String(text || '');
+      let base = raw;
+      const after = extractAfterWake(raw);
+      if (after !== null && after !== '') base = after;
+      return base
+        .toLowerCase()
+        .replace(/[\s.,!?~·…"'“”‘’()\[\]{}:;、。\-–—]+/g, '');
+    }
+
+    /* 음성 액션 시그니처: 같은 종류·같은 값의 기록이 짧은 시간에 두 번 들어오는지 판별 */
+    function voiceBodySig(body) {
+      let acts = [];
+      try { acts = parseVoiceActions(body) || []; } catch (e) { acts = []; }
+      if (!acts.length) {
+        const k = voiceNormKey(body);
+        return k ? 'text:' + k : '';
+      }
+      return acts.map(a => {
+        const bits = [a.type];
+        if (a.type === 'feed') bits.push(a.kind || '', a.ml == null ? '' : a.ml);
+        else if (a.type === 'breast') bits.push(a.side || '', a.minutes == null ? '' : a.minutes);
+        else if (a.type === 'diaper') bits.push(a.detail || a.label || '');
+        else if (a.type === 'temp') bits.push(a.value == null ? '' : a.value);
+        else if (a.type === 'med') bits.push(a.name || '');
+        else if (a.type === 'note') bits.push(a.text || '');
+        else if (a.type === 'sleep') bits.push(a.action || '');
+        else if (a.type === 'growth') bits.push(a.weight == null ? '' : a.weight, a.height == null ? '' : a.height);
+        return bits.join(':');
+      }).join('|');
+    }
+
     function handleSpeechResult(ev) {
       let interim = '';
-      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      for (let i = 0; i < ev.results.length; i++) {
         const res = ev.results[i];
+        if (!res) continue;
         const txt = ((res[0] && res[0].transcript) || '').trim();
         if (!txt) continue;
-        if (res.isFinal) handleFinalSpeech(txt);
-        else interim += txt;
+        if (res.isFinal) {
+          /* 안드로이드 크롬은 같은 final 결과를 여러 번 전달하기도 한다.
+             같은 인덱스에 같은 문장이 다시 오면 건너뛴다(인덱스가 재사용되어
+             다른 문장이 오는 경우는 정상 처리). */
+          const key = voiceNormKey(txt);
+          if (key && srHandledIndices.get(i) === key) continue;
+          srHandledIndices.set(i, key);
+          handleFinalSpeech(txt);
+        } else if (i >= ev.resultIndex) {
+          interim += txt;
+        }
       }
       if (interim) {
         setVoiceHeard(interim, false);
@@ -5604,8 +5802,12 @@
       setVoiceHeard(clean, true);
 
       const now = Date.now();
+      const norm = voiceNormKey(clean);
       if (clean === srLastFinal && now - srLastFinalAt < 2500) return;
+      /* 문장부호·띄어쓰기·호출어만 다른 같은 문장("복복아 분유 120" → "분유 120.")도 중복으로 본다 */
+      if (norm && norm === srLastFinalNorm && now - srLastFinalAt < 4000) return;
       srLastFinal = clean;
+      srLastFinalNorm = norm;
       srLastFinalAt = now;
 
       const after = extractAfterWake(clean);
@@ -5632,13 +5834,26 @@
         return;                    // 호출어 없는 잡음 → 무시
       }
 
-      // 원탭 모드: 한 문장만 듣고 처리
+      // 원탭 모드: 한 문장만 듣고 처리 (이후 늦게 도착한 결과는 무시)
+      if (srMode !== 'wake') {
+        if (srOnceHandled) return;
+        srOnceHandled = norm || clean;
+      }
       runVoiceBody(after ? after : clean);
       srWantStop = true;
       try { sr && sr.stop(); } catch (e) {}
     }
 
     function runVoiceBody(body) {
+      /* 같은 기록이 3.8초 안에 또 들어오면(중복 인식) 다시 기록하지 않는다.
+         다른 항목("분유 120" 다음 "소변")은 시그니처가 달라 정상 통과. */
+      const sig = voiceBodySig(body);
+      const sigNow = Date.now();
+      if (sig && sig === vLastSig && sigNow - vLastSigAt < VOICE_DUP_WINDOW_MS) {
+        cmdWindowUntil = Date.now() + 5000;   // 듣는 창은 그대로 유지
+        return;
+      }
+      if (sig) { vLastSig = sig; vLastSigAt = sigNow; }
       focusRecordTabForVoice();
       cmdWindowUntil = Date.now() + 5000;   // 이어서 말해도 받도록 연장
       showListenBanner('네, 말씀하세요!', '듣는 중…');
@@ -6374,6 +6589,7 @@
       document.querySelectorAll('#orientSeg .orient-btn').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-orient-set') === orientPref);
       });
+      scheduleStandbyFit(180);
     }
 
     /* ----------------------------------------------------------------
@@ -6542,7 +6758,7 @@
 
     (function orientationListeners() {
       let t = null;
-      const later = () => { clearTimeout(t); t = setTimeout(refreshOrientation, 90); };
+      const later = () => { clearTimeout(t); t = setTimeout(refreshOrientation, 90); scheduleStandbyFit(200); };
       window.addEventListener('resize', later);
       window.addEventListener('orientationchange', () => setTimeout(refreshOrientation, 180));
       try {
