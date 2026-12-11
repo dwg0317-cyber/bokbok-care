@@ -32,7 +32,6 @@
         가로 태블릿은 시계 위·사진 아래 배치로 시계를 카드 폭만큼 크게 · 하단 탭/상단 음성 바도 확대
    v20: 본문 글꼴을 배민 주아체(BM JUA)로 — fonts/BMJUA.woff2·woff를 저장소에 넣고 미리 받아 둠.
         폰트 로드 후 대기·기록·달력 무스크롤 레이아웃을 한 번 더 맞춤(fonts.ready) */
-*/
 const CACHE_NAME = 'bokbok-care-v20';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './fonts/BMJUA.woff2', './fonts/BMJUA.woff'];
 
