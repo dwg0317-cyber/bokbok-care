@@ -9469,7 +9469,7 @@
 
     (function orientationListeners() {
       let t = null;
-      const later = () => { clearTimeout(t); t = setTimeout(refreshOrientation, 90); scheduleStandbyFit(200); scheduleRecordFit(200); scheduleStatsFit(200); };
+      const later = () => { clearTimeout(t); t = setTimeout(refreshOrientation, 90); scheduleStandbyFit(200); scheduleRecordFit(200); scheduleStatsFit(200); renderStandbyWatch(true); };
       window.addEventListener('resize', later);
       window.addEventListener('orientationchange', () => setTimeout(refreshOrientation, 180));
       try {
