@@ -3153,6 +3153,49 @@
       body.calendar-mode .sync-bar .btn-small { font-size: 0.88rem; min-height: 34px; }
     }
 
+    /* ============================================================
+       2026-12-11 v21  시계·경과시간 — 숫자 폭 고정 · 무조건 한 줄
+       1) 숫자 폭: 주아체(BMJUA)에는 고정폭 숫자 기능(tnum)이 없어 '1'(0.411em)과
+          '8'(0.581em)의 폭이 달라 초가 바뀔 때마다 시계가 흔들린다.
+          → 시계·경과시간의 숫자는 numFixed()가 한 자씩 <span class="numw">로 감싸
+            같은 슬롯(0.6em)에 가운데 정렬한다. 11:11:11 과 88:88:88 의 폭이 같아진다.
+       2) 한 줄: 시간 표시 요소는 white-space: nowrap 으로 줄바꿈을 막고,
+          카드 폭을 넘으면 fitTimeTexts()가 글자 크기를 줄여 한 줄로 들어가게 한다.
+       ============================================================ */
+    .numw {
+      display: inline-block;
+      width: 0.6em;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+    .standby-clock,
+    .sm-val,
+    .rec-tile-v,
+    .rec-stat-v,
+    .elapsed-val,
+    .rec-timer,
+    .rec-value,
+    .wn-remain,
+    .wx-temp {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      white-space: nowrap;
+    }
+    /* 카드 폭을 넘는 글자는 줄바꿈 대신 잘라 두고, fitTimeTexts()가 크기를 줄여 맞춘다 */
+    .standby-clock,
+    .sm-val,
+    .rec-tile-v,
+    .rec-stat-v {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    /* 태블릿 큰 화면에서 경과시간이 두 줄로 꺾이던 규칙(white-space: normal)을 되돌린다 */
+    @media (min-width: 760px) and (min-height: 560px) {
+      .rec-tile-v { white-space: nowrap; word-break: normal; }
+    }
+
   </style>
 </head>
 <body>
@@ -4274,6 +4317,8 @@
         }
       } finally {
         sbFitRunning = false;
+        /* v21: 시계·경과시간을 한 줄로 맞춘다 (카드를 넘으면 그 요소만 글자를 줄임) */
+        if (on) { fitTimeTexts(panel); scheduleTimeFit(200); }
       }
     }
 
@@ -4296,6 +4341,8 @@
     let recFitTimer = null;
     let recFitRunning = false;
     let recFitKey = '';
+    let timeFitKey = '';
+    let timeFitTimer = null;
     function scheduleRecordFit(delay) {
       clearTimeout(recFitTimer);
       recFitTimer = setTimeout(fitRecordLayout, delay == null ? 80 : delay);
@@ -4316,7 +4363,9 @@
           if (clipped(el)) return true;
           const kids = el.children;
           for (let i = 0; i < kids.length; i++) {
-            if (kids[i].classList && (kids[i].classList.contains('rec-btn-s') || kids[i].classList.contains('rec-tile-s'))) continue;
+            /* v21: 시간 숫자(rec-tile-v·rec-stat-v)는 fitTimeTexts()가 글자를 줄여
+               한 줄로 맞추므로 칸 넘침 판정에서 빼고, --rsc 는 다른 요소로 정한다 */
+            if (kids[i].classList && (kids[i].classList.contains('rec-btn-s') || kids[i].classList.contains('rec-tile-s') || kids[i].classList.contains('rec-tile-v') || kids[i].classList.contains('rec-stat-v'))) continue;
             if (clipped(kids[i])) return true;
           }
           return false;
@@ -4342,6 +4391,41 @@
         setS(best);
       } finally {
         recFitRunning = false;
+        if (on) { fitTimeTexts(panel); scheduleTimeFit(200); }
+      }
+    }
+
+    /* ----------------------------------------------------------------
+       2026-12-11 v21  시계·경과시간 무조건 한 줄
+       - white-space: nowrap 이라 줄바꿈은 없고, 카드 폭을 넘을 때만 글자를 줄인다.
+       - 요소마다 인라인 font-size 를 먼저 지우고(CSS 크기로 되돌리고) 다시 재서 줄인다.
+       ---------------------------------------------------------------- */
+    const TIME_FIT_SEL = '.standby-clock, .sm-val, .rec-tile-v, .rec-stat-v';
+
+    function scheduleTimeFit(delay) {
+      clearTimeout(timeFitTimer);
+      timeFitTimer = setTimeout(() => fitTimeTexts(), delay == null ? 60 : delay);
+    }
+
+    function fitTimeTexts(scope) {
+      const root = scope || document;
+      const els = root.querySelectorAll(TIME_FIT_SEL);
+      for (let i = 0; i < els.length; i++) {
+        const el = els[i];
+        el.style.removeProperty('font-size');   /* CSS 크기로 되돌리고 다시 잰다 */
+        const avail = el.clientWidth;
+        if (avail <= 0) continue;
+        /* scrollWidth 는 clientWidth 보다 작아질 수 없으므로, 넘친 픽셀이 있을 때만 줄인다 */
+        const limit = avail;
+        if (el.scrollWidth <= limit) continue;
+        let size = parseFloat(getComputedStyle(el).fontSize);
+        if (!(size > 0)) continue;
+        const minSize = Math.max(8, size * 0.42);
+        let guard = 0;
+        while (el.scrollWidth > limit && size > minSize && guard++ < 30) {
+          size = Math.max(minSize, size * 0.94);
+          el.style.fontSize = size.toFixed(2) + 'px';
+        }
       }
     }
 
@@ -4469,6 +4553,22 @@
     function setText(id, text) {
       const el = document.getElementById(id);
       if (el) el.textContent = text;
+      return el;
+    }
+
+    /* 2026-12-11 v21: 시계·경과시간 숫자 폭 고정
+       주아체는 숫자마다 폭이 달라(1→0.411em, 8→0.581em) 초가 바뀌면 시계가 흔들린다.
+       숫자 한 자씩 같은 폭 슬롯(.numw, 0.6em 중앙 정렬)에 넣어 11:11:11 과 88:88:88 의
+       폭을 같게 만든다(폰트에 tnum 기능이 없어도 되는 방법). */
+    function numFixed(text) {
+      return String(text == null ? '' : text).replace(/[0-9]/g, (c) => `<span class="numw">${c}</span>`);
+    }
+
+    function setNum(id, text) {
+      const el = document.getElementById(id);
+      if (!el) return el;
+      const html = numFixed(text);
+      if (el.innerHTML !== html) el.innerHTML = html;
       return el;
     }
 
@@ -5423,7 +5523,7 @@
       const hh = String(dObj.getHours()).padStart(2, '0');
       const mm = String(dObj.getMinutes()).padStart(2, '0');
       const ss = String(dObj.getSeconds()).padStart(2, '0');
-      setText('standbyClock', `${hh}:${mm}:${ss}`);
+      setNum('standbyClock', `${hh}:${mm}:${ss}`);
       setText('standbyDate', dObj.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }));
 
       const age = calcBabyAgeText(state.birthDate);
@@ -5434,19 +5534,19 @@
 
       const lastFeed = logs.find(l => l.category === 'feed' || l.category === 'breast');
       const feedText = lastFeed ? formatElapsedShort(Math.floor((now - lastFeed.timestamp) / 1000)) : '기록 없음';
-      setText('elapsedFeed', feedText);
-      setText('standbyLastFeed', feedText);
+      setNum('elapsedFeed', feedText);
+      setNum('standbyLastFeed', feedText);
       setText('subFeed', lastFeed ? `${formatTime(lastFeed.timestamp)} · ${lastFeed.detail}` : '첫 수유를 기록해 주세요.');
 
       const lastDiaper = logs.find(l => l.category === 'diaper');
       const diaperText = lastDiaper ? formatElapsedShort(Math.floor((now - lastDiaper.timestamp) / 1000)) : '기록 없음';
-      setText('elapsedDiaper', diaperText);
-      setText('standbyLastDiaper', diaperText);
+      setNum('elapsedDiaper', diaperText);
+      setNum('standbyLastDiaper', diaperText);
       setText('subDiaper', lastDiaper ? `${formatTime(lastDiaper.timestamp)} · ${lastDiaper.detail}` : '기저귀 기록이 없습니다.');
 
       const lastSleep = logs.find(l => l.category === 'sleep');
       const sleepText = lastSleep ? formatElapsedShort(Math.floor((now - lastSleep.timestamp) / 1000)) : '기록 없음';
-      setText('elapsedSleep', sleepText);
+      setNum('elapsedSleep', sleepText);
       setText('subSleep', lastSleep ? `${formatTime(lastSleep.timestamp)} · ${lastSleep.detail}` : '수면 기록이 없습니다.');
 
       const breastEl = document.getElementById('breastTimerDisplay');
@@ -5489,9 +5589,10 @@
       }
 
       /* 기록 탭: 시간 문구가 바뀌면(처음 채워질 때 포함) 크기를 다시 맞춘다 */
+      const timeKey = `${feedText}|${diaperText}|${sleepText}`;
+      if (timeKey !== timeFitKey) { timeFitKey = timeKey; scheduleTimeFit(0); }
       if (document.body.classList.contains('record-mode')) {
-        const key = `${feedText}|${diaperText}|${sleepText}`;
-        if (key !== recFitKey) { recFitKey = key; scheduleRecordFit(120); }
+        if (timeKey !== recFitKey) { recFitKey = timeKey; scheduleRecordFit(120); }
       }
 
       updateAlertLiveInfo();
@@ -5515,7 +5616,7 @@
       document.getElementById('sumDiaperCount').textContent = `${diaperCount} 회`;
       const h = Math.floor(sleepMin / 60);
       const m = sleepMin % 60;
-      setText('sumSleepMin', h > 0 ? (m > 0 ? `${h}시간${m}분` : `${h}시간`) : `${m}분`);
+      setNum('sumSleepMin', h > 0 ? (m > 0 ? `${h}시간${m}분` : `${h}시간`) : `${m}분`);
 
       const lastTemp = dayLogs.find(l => l.category === 'temp') || logs.find(l => l.category === 'temp');
       const lastMed = dayLogs.find(l => l.category === 'med') || logs.find(l => l.category === 'med');

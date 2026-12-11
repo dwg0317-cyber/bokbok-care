@@ -32,8 +32,12 @@
         가로 태블릿은 시계 위·사진 아래 배치로 시계를 카드 폭만큼 크게 · 하단 탭/상단 음성 바도 확대
    v20: 본문 글꼴을 배민 주아체(BM JUA)로 — fonts/BMJUA.woff2·woff를 저장소에 넣고 미리 받아 둠.
         폰트 로드 후 대기·기록·달력 무스크롤 레이아웃을 한 번 더 맞춤(fonts.ready)
-        프리캐시는 woff2만(모바일 데이터 절약) — woff는 woff2 실패 때만 받는 예비*/
-const CACHE_NAME = 'bokbok-care-v20';
+        프리캐시는 woff2만(모바일 데이터 절약) — woff는 woff2 실패 때만 받는 예비
+   v21: 시계·경과시간 숫자를 고정폭으로 — 주아체에 없는 tnum 대신 숫자 한 자씩 같은 폭 슬롯
+        (.numw)에 넣어 초가 바뀌어도 흔들리지 않게 함(11:11:11 = 88:88:88 폭)
+        경과시간은 줄바꿈 금지(nowrap) + fitTimeTexts()가 카드 폭에 맞춰 글자 크기를 줄여
+        대기·기록 탭에서 '12시간 9분' 같은 값이 항상 한 줄로 들어가게 함*/
+const CACHE_NAME = 'bokbok-care-v21';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './fonts/BMJUA.woff2'];
 
 self.addEventListener('install', (event) => {
