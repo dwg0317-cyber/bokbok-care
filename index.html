@@ -2009,8 +2009,7 @@
       html body.standby-mode #tab-standby > .wn-card { grid-column: auto; grid-row: auto; }
       html body.standby-mode #tab-standby #weatherCard { grid-column: auto; grid-row: auto; }
       /* 가로는 세로보다 여유가 적다 → 열 폭에 맞춰 프리셋은 3열 2줄 */
-      html body.standby-mode #tab-standby .wn-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      html body.standby-mode #tab-standby .wn-preset { font-size: min(calc(5.8px + 3.6px * var(--sbs)), 2.4vw); }
+      html body.standby-mode #tab-standby .wn-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }      html body.standby-mode #tab-standby .wn-preset { font-size: min(calc(5.8px + 3.6px * var(--sbs)), 2.4vw); }
       /* 가로는 세로 여유가 적어 상단 버튼 최소 높이를 조금 낮춘다 */
       html body.standby-mode .btn-mic,
       html body.standby-mode .voice-row .btn-small,
@@ -2022,6 +2021,128 @@
     /* 아주 짧은 화면(320×568 등): 날씨 문구를 한 줄로 */
     @media (max-height: 590px) and (orientation: portrait) {
       body.standby-mode #weatherCard .wx-walk { -webkit-line-clamp: 1; }
+    }
+
+    /* ============================================================
+       2026-12-11 v19  태블릿 큰 화면: 대기 탭 글자·아이콘을 멀리서도 읽게
+       - 카드는 큰데 안쪽 글씨가 작아 비어 보이던 문제
+       - --sbs 배율은 그대로 두고, 큰 화면에서는 글자마다 최소 크기(floor)를 준다
+       ============================================================ */
+    @media (min-width: 760px) and (min-height: 560px) {
+      body.standby-mode .standby-clock { font-size: max(calc(14px + 15px * var(--sbs)), 56px); }
+      body.standby-mode .standby-date,
+      body.standby-mode .standby-dday { font-size: max(calc(6.5px + 3.4px * var(--sbs)), 16px); }
+      body.standby-mode .sm-label { font-size: max(calc(5.8px + 3px * var(--sbs)), 15px); }
+      body.standby-mode .sm-val { font-size: max(calc(9px + 7px * var(--sbs)), 30px); }
+      body.standby-mode .bottle-chip { font-size: max(calc(5.8px + 3.2px * var(--sbs)), 17px); min-height: 36px; }
+      body.standby-mode .sb-actions .btn-small {
+        font-size: max(calc(5.8px + 3.2px * var(--sbs)), 17px);
+        min-height: 36px;
+      }
+      body.standby-mode .sbw-title { font-size: max(calc(7px + 4.2px * var(--sbs)), 19px); white-space: nowrap; overflow: visible; }
+      body.standby-mode .sbw-head { flex-wrap: wrap; row-gap: 2px; }
+      body.standby-mode .sbw-open { font-size: max(calc(5.6px + 3px * var(--sbs)), 15px); min-height: 30px; }
+      body.standby-mode .sbw-list { justify-content: space-between; }
+      body.standby-mode .sbw-item { flex: 0 0 auto; min-height: calc(18px + 14px * var(--sbs)); }
+      body.standby-mode .sbw-text {
+        font-size: max(calc(6px + 3.4px * var(--sbs)), 20px);
+        white-space: normal;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        line-height: 1.22;
+      }
+      body.standby-mode .sbw-dday { font-size: max(calc(5.6px + 3px * var(--sbs)), 16px); }
+      body.standby-mode .sbw-more-line { font-size: max(calc(5.6px + 2.8px * var(--sbs)), 15px); }
+      body.standby-mode .wn-card .section-title,
+      body.standby-mode #weatherCard .section-title { font-size: max(calc(7px + 4.4px * var(--sbs)), 22px); flex-wrap: wrap; row-gap: 1px; }
+      body.standby-mode .wn-card .section-title > span:first-child,
+      body.standby-mode #weatherCard .section-title > span:first-child { white-space: nowrap; }
+      body.standby-mode .wn-state { font-size: max(calc(6px + 3.4px * var(--sbs)), 16px); }
+      html body.standby-mode #tab-standby .wn-preset { font-size: max(calc(5.8px + 3.6px * var(--sbs)), 18px); }
+      body.standby-mode .wn-play { font-size: max(calc(6px + 3.8px * var(--sbs)), 19px); min-height: 44px; }
+      body.standby-mode .wn-vol span { font-size: max(calc(5.6px + 3px * var(--sbs)), 16px); }
+      body.standby-mode .wn-timer { font-size: max(calc(5.6px + 3.2px * var(--sbs)), 16px); min-height: 34px; }
+      body.standby-mode .wn-remain { font-size: max(calc(5.6px + 3px * var(--sbs)), 15px); }
+      body.standby-mode .wn-timers { flex-wrap: wrap; row-gap: 4px; }
+      body.standby-mode #weatherCard .wx-updated { font-size: max(calc(5.6px + 2.8px * var(--sbs)), 14px); }
+      body.standby-mode #weatherCard .wx-temp { font-size: max(calc(11px + 10px * var(--sbs)), 44px); }
+      body.standby-mode #weatherCard .wx-desc { font-size: max(calc(5.8px + 3.2px * var(--sbs)), 17px); white-space: normal; }
+      body.standby-mode #weatherCard .wx-air-row { font-size: max(calc(5.4px + 2.8px * var(--sbs)), 14px); }
+      body.standby-mode #weatherCard .wx-air-row b { font-size: max(calc(5.8px + 3.2px * var(--sbs)), 16px); }
+      body.standby-mode #weatherCard .wx-walk { font-size: max(calc(5.8px + 3.2px * var(--sbs)), 17px); -webkit-line-clamp: 3; }
+      body.standby-mode #weatherCard .btn-small { font-size: max(calc(5.8px + 3.2px * var(--sbs)), 16px); min-height: 36px; }
+    }
+
+    /* 가로 화면인데 카드 폭이 좁은 경우(1024×768 등): 위 최소 크기를 한 단계 낮춘다 */
+    @media (orientation: landscape) and (min-width: 760px) and (max-width: 1149px) and (min-height: 560px) {
+      body.standby-mode .standby-clock { font-size: max(calc(14px + 15px * var(--sbs)), 46px); }
+      body.standby-mode .standby-date,
+      body.standby-mode .standby-dday { font-size: max(calc(6.5px + 3.4px * var(--sbs)), 14px); }
+      body.standby-mode .sm-label { font-size: max(calc(5.8px + 3px * var(--sbs)), 13px); }
+      body.standby-mode .sm-val { font-size: max(calc(9px + 7px * var(--sbs)), 25px); }
+      body.standby-mode .bottle-chip,
+      body.standby-mode .sb-actions .btn-small { font-size: max(calc(5.8px + 3.2px * var(--sbs)), 15px); min-height: 32px; }
+      body.standby-mode .sbw-title { font-size: max(calc(7px + 4.2px * var(--sbs)), 17px); }
+      body.standby-mode .sbw-open { font-size: max(calc(5.6px + 3px * var(--sbs)), 13px); min-height: 26px; }
+      body.standby-mode .sbw-text { font-size: max(calc(6px + 3.4px * var(--sbs)), 16px); }
+      body.standby-mode .sbw-dday,
+      body.standby-mode .sbw-more-line { font-size: max(calc(5.6px + 3px * var(--sbs)), 13px); }
+      body.standby-mode .wn-card .section-title,
+      body.standby-mode #weatherCard .section-title { font-size: max(calc(7px + 4.4px * var(--sbs)), 19px); }
+      body.standby-mode .wn-state { font-size: max(calc(6px + 3.4px * var(--sbs)), 14px); }
+      html body.standby-mode #tab-standby .wn-preset { font-size: max(calc(5.8px + 3.6px * var(--sbs)), 15px); }
+      body.standby-mode .wn-play { font-size: max(calc(6px + 3.8px * var(--sbs)), 16px); min-height: 38px; }
+      body.standby-mode .wn-vol span { font-size: max(calc(5.6px + 3px * var(--sbs)), 13px); }
+      body.standby-mode .wn-timer { font-size: max(calc(5.6px + 3.2px * var(--sbs)), 13px); min-height: 29px; }
+      body.standby-mode .wn-remain { font-size: max(calc(5.6px + 3px * var(--sbs)), 13px); }
+      body.standby-mode #weatherCard .wx-updated { font-size: max(calc(5.6px + 2.8px * var(--sbs)), 12px); }
+      body.standby-mode #weatherCard .wx-temp { font-size: max(calc(11px + 10px * var(--sbs)), 36px); }
+      body.standby-mode #weatherCard .wx-desc { font-size: max(calc(5.8px + 3.2px * var(--sbs)), 15px); }
+      body.standby-mode #weatherCard .wx-air-row { font-size: max(calc(5.4px + 2.8px * var(--sbs)), 12px); }
+      body.standby-mode #weatherCard .wx-air-row b { font-size: max(calc(5.8px + 3.2px * var(--sbs)), 14px); }
+      body.standby-mode #weatherCard .wx-walk { font-size: max(calc(5.8px + 3.2px * var(--sbs)), 15px); }
+      body.standby-mode #weatherCard .btn-small { font-size: max(calc(5.8px + 3.2px * var(--sbs)), 14px); min-height: 32px; }
+    }
+
+    /* 태블릿 가로: 시계 카드를 위아래로 — 시계가 카드 폭을 다 써서 훨씬 커진다 */
+    @media (orientation: landscape) and (min-width: 960px) {
+      html:not([data-orientation="portrait"]) body.standby-mode .sb-head {
+        flex-direction: column-reverse;
+        align-items: center;
+        justify-content: center;
+        gap: calc(4px + 4px * var(--sbs));
+      }
+      html:not([data-orientation="portrait"]) body.standby-mode .sb-head-main {
+        flex: 0 0 auto;
+        width: 100%;
+        align-items: center;
+        gap: calc(1px + 1.6px * var(--sbs));
+      }
+      html:not([data-orientation="portrait"]) body.standby-mode .sb-meta { justify-content: center; }
+      html:not([data-orientation="portrait"]) body.standby-mode .standby-avatar {
+        height: auto;
+        width: var(--sb-av-max, 46%);
+        aspect-ratio: 1;
+        max-width: 100%;
+        max-height: none;
+        align-self: center;
+      }
+      /* 경과 시간은 한 줄에 라벨·값을 나란히 — 값이 훨씬 크게 들어간다 */
+      html:not([data-orientation="portrait"]) body.standby-mode .standby-mini-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      html:not([data-orientation="portrait"]) body.standby-mode .standby-mini {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: calc(4px + 3px * var(--sbs));
+        text-align: left;
+      }
+      html:not([data-orientation="portrait"]) body.standby-mode .sm-val { white-space: nowrap; }
+      /* 카드 폭이 좁은 가로 화면: 프리셋 이름이 잘리지 않게 2열로 */
+      html:not([data-orientation="portrait"]) body.standby-mode #tab-standby .wn-presets {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     /* ---------------- ✨ AI (Gemini) : 설정 · 자연어 입력 · 브리핑 ---------------- */
@@ -2256,6 +2377,10 @@
     @media (max-width: 619px) {
       .rec-tile:last-child { grid-column: 1 / -1; }
     }
+    /* 태블릿 세로: 타일이 2열이라 마지막 타일이 빈칸을 남기지 않게 두 칸을 쓴다 */
+    @media (min-width: 620px) and (orientation: portrait) {
+      .rec-tile:last-child { grid-column: 1 / -1; }
+    }
     /* 아주 작은 화면: 타일 설명줄을 접어 숫자를 크게 유지 */
     @media (max-height: 620px) and (max-width: 380px) {
       .rec-tile-s { display: none; }
@@ -2378,6 +2503,64 @@
     .rec-btn.act-note { background: rgba(137, 87, 229, 0.16); border-color: rgba(188, 140, 255, 0.7); }
     .rec-btn.act-ai { background: rgba(56, 139, 253, 0.1); border-color: rgba(88, 166, 255, 0.5); }
     .rec-btn.act-log { background: rgba(139, 148, 158, 0.14); border-color: rgba(139, 148, 158, 0.65); }
+
+    /* 2026-12-11 v19: 태블릿 큰 화면 — 칸은 큰데 글씨·아이콘이 작아 보이던 문제
+       --rsc 를 훨씬 크게 올리고(JS MAX), 넘칠 수 있는 글자만 상한을 둔다.
+       상한에 걸린 칸은 남는 공간을 글자 줄 간격·중앙 정렬로 채운다. */
+    @media (min-width: 760px) and (min-height: 560px) {
+      .rec-stat-l { font-size: min(calc(10.5px * var(--rsc)), 18px); }
+      .rec-stat-v { font-size: min(calc(16px * var(--rsc)), 27px); }
+      .rec-tile-h {
+        font-size: min(calc(11px * var(--rsc)), 26px);
+        white-space: nowrap;
+        line-height: 1.2;
+      }
+      /* 큰 화면에서는 "마지막"을 덜어 제목을 더 크고 한 줄로 */
+      .rec-tile-h .tile-kw { display: none; }
+      .rec-tile-v {
+        font-size: min(calc(21px * var(--rsc)), 54px);
+        white-space: normal;
+        word-break: keep-all;
+        line-height: 1.04;
+      }
+      .rec-tile-s {
+        font-size: min(calc(10.5px * var(--rsc)), 20px);
+        white-space: normal;
+        word-break: keep-all;
+        line-height: 1.2;
+        max-height: 3.6em;
+      }
+      .rec-btn-ico { font-size: min(calc(26px * var(--rsc)), 66px); }
+      .rec-btn-t { font-size: min(calc(14px * var(--rsc)), 34px); }
+      .rec-btn-s {
+        font-size: min(calc(10px * var(--rsc)), 21px);
+        white-space: normal;
+        word-break: keep-all;
+        line-height: 1.18;
+        max-height: 2.4em;
+      }
+      .rec-stats-title { font-size: min(calc(13px * var(--rsc)), 30px); }
+      .rec-stats-hint { font-size: min(calc(10.5px * var(--rsc)), 20px); }
+    }
+    /* 아이콘·제목·부제를 칸 높이에 맞춰 조금 더 벌려 준다 */
+    @media (min-width: 760px) and (min-height: 600px) {
+      .rec-btn { gap: calc(3px * var(--rsc)); }
+      .rec-tile { gap: calc(3px * var(--rsc)); }
+      .rec-tile { justify-content: center; }
+    }
+    /* 가로인데 칸이 좁은 화면(1024×768 등): 글자 상한을 한 단계 낮춘다 */
+    @media (orientation: landscape) and (min-width: 760px) and (max-width: 1149px) and (min-height: 560px) {
+      .rec-stat-l { font-size: min(calc(10.5px * var(--rsc)), 16px); }
+      .rec-stat-v { font-size: min(calc(16px * var(--rsc)), 24px); }
+      .rec-tile-h { font-size: min(calc(11px * var(--rsc)), 20px); }
+      .rec-tile-v { font-size: min(calc(21px * var(--rsc)), 44px); }
+      .rec-tile-s { font-size: min(calc(10.5px * var(--rsc)), 17px); }
+      .rec-btn-ico { font-size: min(calc(26px * var(--rsc)), 54px); }
+      .rec-btn-t { font-size: min(calc(14px * var(--rsc)), 28px); }
+      .rec-btn-s { font-size: min(calc(10px * var(--rsc)), 18px); }
+      .rec-stats-title { font-size: min(calc(13px * var(--rsc)), 26px); }
+      .rec-stats-hint { font-size: min(calc(10.5px * var(--rsc)), 17px); }
+    }
 
     /* ---- 전체 화면 입력 창 ---- */
     .rec-sheet {
@@ -2892,6 +3075,41 @@
       padding-right: calc(4px + 3px * var(--sts));
     }
 
+    /* ============================================================
+       2026-12-11 v19  태블릿: 하단 탭·상단 음성 바도 함께 크게
+       (대기·기록 카드만 커지면 위아래가 따로 놀아 보여서)
+       ============================================================ */
+    @media (min-width: 760px) and (min-height: 560px) {
+      :root { --tab-h: 82px; }
+      .tab-btn { font-size: 0.98rem; gap: 3px; }
+      .tab-btn .t-icon { font-size: 1.55rem; }
+      body.standby-mode .btn-mic,
+      body.record-mode .btn-mic,
+      body.calendar-mode .btn-mic { font-size: 1.02rem; min-height: 50px; }
+      body.standby-mode .mic-ico,
+      body.record-mode .mic-ico,
+      body.calendar-mode .mic-ico { font-size: 1.5rem; }
+      body.standby-mode .voice-row .btn-small,
+      body.record-mode .voice-row .btn-small,
+      body.calendar-mode .voice-row .btn-small,
+      body.standby-mode #fsBtn,
+      body.record-mode #fsBtn,
+      body.calendar-mode #fsBtn,
+      body.standby-mode #orientBtn,
+      body.record-mode #orientBtn,
+      body.calendar-mode #orientBtn,
+      body.standby-mode .btn-wake { font-size: 0.92rem; min-height: 50px; }
+      body.standby-mode .voice-line,
+      body.record-mode .voice-line,
+      body.calendar-mode .voice-line { font-size: 0.9rem; }
+      body.standby-mode .sync-status,
+      body.record-mode .sync-status,
+      body.calendar-mode .sync-status { font-size: 0.92rem; }
+      body.standby-mode .sync-bar .btn-small,
+      body.record-mode .sync-bar .btn-small,
+      body.calendar-mode .sync-bar .btn-small { font-size: 0.88rem; min-height: 34px; }
+    }
+
   </style>
 </head>
 <body>
@@ -3066,27 +3284,27 @@
 
           <div class="rec-tiles">
             <div class="rec-tile feed" role="button" tabindex="0" onclick="openRecSheet('feed')">
-              <div class="rec-tile-h">🍼 마지막 수유 후</div>
+              <div class="rec-tile-h">🍼 <span class="tile-kw">마지막 </span>수유 후</div>
               <div class="rec-tile-v" id="elapsedFeed">기록 없음</div>
               <div class="rec-tile-s" id="subFeed">첫 수유를 기록해 주세요.</div>
             </div>
             <div class="rec-tile diaper" role="button" tabindex="0" onclick="openRecSheet('diaper')">
-              <div class="rec-tile-h">🧷 마지막 기저귀 후</div>
+              <div class="rec-tile-h">🧷 <span class="tile-kw">마지막 </span>기저귀 후</div>
               <div class="rec-tile-v" id="elapsedDiaper">기록 없음</div>
               <div class="rec-tile-s" id="subDiaper">기저귀 기록이 없습니다.</div>
             </div>
             <div class="rec-tile sleep" role="button" tabindex="0" onclick="recSleepToggle()">
-              <div class="rec-tile-h">💤 마지막 수면 후</div>
+              <div class="rec-tile-h">💤 <span class="tile-kw">마지막 </span>수면 후</div>
               <div class="rec-tile-v" id="elapsedSleep">기록 없음</div>
               <div class="rec-tile-s" id="subSleep">수면 기록이 없습니다.</div>
             </div>
             <div class="rec-tile temp" role="button" tabindex="0" onclick="openRecSheet('temp')">
-              <div class="rec-tile-h">🌡️ 마지막 체온</div>
+              <div class="rec-tile-h">🌡️ <span class="tile-kw">마지막 </span>체온</div>
               <div class="rec-tile-v" id="recLastTemp">-</div>
               <div class="rec-tile-s" id="recLastTempSub">체온을 재고 기록해 주세요.</div>
             </div>
             <div class="rec-tile med" role="button" tabindex="0" onclick="openRecSheet('med')">
-              <div class="rec-tile-h">💊 마지막 투약</div>
+              <div class="rec-tile-h">💊 <span class="tile-kw">마지막 </span>투약</div>
               <div class="rec-tile-v" id="recLastMed">-</div>
               <div class="rec-tile-s" id="recLastMedSub">약·영양제를 기록해 주세요.</div>
             </div>
@@ -3972,7 +4190,7 @@
           return false;
         };
 
-        const MIN = 0.7, MAX = 2.6;   /* 아주 큰 화면(태블릿)은 더 크게 */
+        const MIN = 0.7, MAX = 4.2;   /* 아주 큰 화면(태블릿)은 더 크게 */
         if (bad()) { setS(MIN); return; }        // 아주 좁은 화면: 최소 배율로
         let lo = MIN, hi = MAX, best = MIN;
         for (let k = 0; k < 9; k++) {
@@ -3982,9 +4200,14 @@
         }
         setS(best);
 
-        /* 사진 상한: 카드의 세로 여유와 (시계와 나눠 쓰는) 가로 폭을 함께 본다 */
+        /* 사진 상한: 카드의 세로 여유와 (시계와 나눠 쓰는) 가로 폭을 함께 본다
+           태블릿 가로(시계 위·사진 아래)에서는 사진이 카드 폭을 넓게 쓸 수 있다 */
         const c1 = cards[0];
-        const avMax = Math.max(40, Math.min(c1.clientHeight * 0.80, c1.clientWidth * 0.40));
+        const stacked = window.innerWidth >= 960 && window.innerWidth > window.innerHeight &&
+          document.documentElement.getAttribute('data-orientation') !== 'portrait';
+        const avMax = stacked
+          ? Math.max(60, Math.min(c1.clientHeight * 0.54, c1.clientWidth * 0.64))
+          : Math.max(40, Math.min(c1.clientHeight * 0.80, c1.clientWidth * 0.40));
         body.style.setProperty('--sb-av-max', avMax.toFixed(1) + 'px');
         const avEl = c1.querySelector('.standby-avatar');
         if (avEl) {
@@ -4049,7 +4272,9 @@
           for (let i = 0; i < items.length; i++) if (clippedDeep(items[i])) return true;
           return false;
         };
-        const MIN = 0.8, MAX = 1.62;
+        /* 화면이 클수록 더 크게 키워 본다 (넘치면 이분탐색이 알아서 줄인다) */
+        const area = Math.max(1, window.innerWidth * window.innerHeight);
+        const MIN = 0.8, MAX = Math.max(1.62, Math.min(3.0, Math.sqrt(area / (412 * 915)) * 1.62));
         setS(MIN);
         if (bad()) return;                        /* 아주 좁은 화면: 최소 배율 유지 */
         let lo = MIN, hi = MAX, best = MIN;
