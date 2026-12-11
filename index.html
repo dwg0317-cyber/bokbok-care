@@ -4614,6 +4614,9 @@
           return false;
         };
         const MIN = 0.8, MAX = 1.75;
+        /* 앞선 화면(회전 전)에서 잡아 둔 칸 높이가 남아 있으면 계산이 틀어지니 먼저 지운다 */
+        const gridEl = document.getElementById('stCalGrid');
+        if (gridEl) gridEl.style.gridAutoRows = '';
         setS(MIN);
         trimCalendarMemoRows();                 /* 최소 배율에서도 넘치면 줄을 접는다 */
         if (bad()) return;                      /* 아주 좁은 화면: 최소 배율 유지 */
