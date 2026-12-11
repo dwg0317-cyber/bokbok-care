@@ -2663,13 +2663,14 @@
     .sbw-empty b { color: var(--c-green); }
 
     /* ============================================================
-       2026-12-11 v17  통계 탭: 왼쪽 달력 + 오른쪽 메모 (한 화면 무스크롤)
-       - body.stats-mode 일 때만 적용. 크기는 --sts 배율 하나로 관리하고
-         JS(fitStatsLayout)가 넘치지 않는 최대 배율을 찾는다.
+       2026-12-11 v18  달력 탭: 왼쪽 달력 + 오른쪽 메모 (한 화면 무스크롤)
+       - v17에서 통계 탭에 넣었던 판을 달력 탭으로 옮김(통계 탭은 원래 화면으로)
+       - body.calendar-mode 일 때만 적용. 크기는 --sts 배율 하나로 관리하고
+         JS(fitCalendarLayout)가 넘치지 않는 최대 배율을 찾는다.
        - 넓은 화면(가로·태블릿): 왼쪽 달력 / 오른쪽 메모
        - 좁은 폰(세로)      : 위 달력 / 아래 메모
        ============================================================ */
-    body.stats-mode {
+    body.calendar-mode {
       --sts: 1;
       --st-sub: #c3ccd6;
       height: 100vh;
@@ -2680,48 +2681,48 @@
       flex-direction: column;
       padding: calc(3px + var(--safe-top)) calc(8px + var(--safe-right)) calc(var(--tab-h) + 3px + var(--safe-bottom)) calc(8px + var(--safe-left));
     }
-    html[data-theme="light"] body.stats-mode { --st-sub: #4a5560; }
-    body.stats-mode #appSection {
+    html[data-theme="light"] body.calendar-mode { --st-sub: #4a5560; }
+    body.calendar-mode #appSection {
       flex: 1 1 auto; min-height: 0;
       display: flex; flex-direction: column; gap: 6px; overflow: hidden;
     }
-    body.stats-mode .voice-bar { position: static; flex: 0 0 auto; gap: 4px; padding: 4px 6px; border-radius: 12px; box-shadow: none; }
-    body.stats-mode .voice-row { flex-wrap: nowrap; gap: 5px; }
-    body.stats-mode .btn-mic { flex: 1 1 auto; min-height: 38px; padding: 4px 8px; font-size: 0.92rem; border-radius: 10px; }
-    body.stats-mode .voice-row .btn-small { flex: 0 0 auto; min-height: 38px; padding: 4px 9px; font-size: 0.8rem; border-radius: 10px; white-space: nowrap; }
-    body.stats-mode .btn-wake { min-height: 38px; }
-    body.stats-mode #fsBtn, body.stats-mode #orientBtn { min-height: 38px; }
-    body.stats-mode .voice-line { font-size: 0.78rem; line-height: 1.3; }
-    body.stats-mode .voice-heard { display: none; }
-    body.stats-mode .sync-bar { flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; padding: 3px 8px; min-height: 28px; }
-    body.stats-mode .sync-status { font-size: 0.78rem; }
-    body.stats-mode .sync-bar .btn-small { padding: 3px 8px; font-size: 0.74rem; }
-    body.stats-mode .sync-quick { flex: 0 0 auto; }
+    body.calendar-mode .voice-bar { position: static; flex: 0 0 auto; gap: 4px; padding: 4px 6px; border-radius: 12px; box-shadow: none; }
+    body.calendar-mode .voice-row { flex-wrap: nowrap; gap: 5px; }
+    body.calendar-mode .btn-mic { flex: 1 1 auto; min-height: 38px; padding: 4px 8px; font-size: 0.92rem; border-radius: 10px; }
+    body.calendar-mode .voice-row .btn-small { flex: 0 0 auto; min-height: 38px; padding: 4px 9px; font-size: 0.8rem; border-radius: 10px; white-space: nowrap; }
+    body.calendar-mode .btn-wake { min-height: 38px; }
+    body.calendar-mode #fsBtn, body.calendar-mode #orientBtn { min-height: 38px; }
+    body.calendar-mode .voice-line { font-size: 0.78rem; line-height: 1.3; }
+    body.calendar-mode .voice-heard { display: none; }
+    body.calendar-mode .sync-bar { flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; padding: 3px 8px; min-height: 28px; }
+    body.calendar-mode .sync-status { font-size: 0.78rem; }
+    body.calendar-mode .sync-bar .btn-small { padding: 3px 8px; font-size: 0.74rem; }
+    body.calendar-mode .sync-quick { flex: 0 0 auto; }
     @media (max-width: 380px) {
-      body.stats-mode #fsBtn, body.stats-mode #orientBtn { display: none; }
-      body.stats-mode .btn-mic { font-size: 0.86rem; padding: 4px 6px; }
-      body.stats-mode .voice-row .btn-small { font-size: 0.72rem; padding: 4px 7px; }
-      body.stats-mode .voice-line { font-size: 0.7rem; }
+      body.calendar-mode #fsBtn, body.calendar-mode #orientBtn { display: none; }
+      body.calendar-mode .btn-mic { font-size: 0.86rem; padding: 4px 6px; }
+      body.calendar-mode .voice-row .btn-small { font-size: 0.72rem; padding: 4px 7px; }
+      body.calendar-mode .voice-line { font-size: 0.7rem; }
     }
     @media (min-width: 700px) {
-      html[data-orientation="landscape"] body.stats-mode .voice-bar { flex-direction: row; align-items: center; }
-      html[data-orientation="landscape"] body.stats-mode .voice-row { flex: 0 0 auto; }
-      html[data-orientation="landscape"] body.stats-mode .voice-line { flex: 1 1 auto; justify-content: flex-end; }
+      html[data-orientation="landscape"] body.calendar-mode .voice-bar { flex-direction: row; align-items: center; }
+      html[data-orientation="landscape"] body.calendar-mode .voice-row { flex: 0 0 auto; }
+      html[data-orientation="landscape"] body.calendar-mode .voice-line { flex: 1 1 auto; justify-content: flex-end; }
     }
-    body.stats-mode #tab-stats.active {
+    body.calendar-mode #tab-calendar.active {
       flex: 1 1 auto; min-height: 0;
       display: flex; flex-direction: column; overflow: hidden;
+      align-items: stretch; justify-content: flex-start; gap: 0;
     }
 
     .st-dash {
-      --sts: 1;
       flex: 1 1 auto; min-height: 0; min-width: 0;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 1.02fr) minmax(0, 1fr);
       gap: 8px;
     }
-    body.st-wide .st-dash {
+    body.cal-wide .st-dash {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
       grid-template-rows: minmax(0, 1fr);
     }
@@ -2877,11 +2878,18 @@
       border-radius: calc(5px + 3px * var(--sts));
       background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border);
     }
+    .st-save-row { display: flex; align-items: stretch; gap: calc(2px + 2px * var(--sts)); }
     .st-save {
-      width: 100%; min-height: 0; margin: 0;
+      flex: 1 1 auto; min-width: 0; min-height: 0; margin: 0;
       padding: calc(2px + 2.4px * var(--sts));
       font-size: calc(8px + 3.4px * var(--sts)); font-weight: 900;
       border-radius: calc(5px + 3px * var(--sts));
+      white-space: nowrap;
+    }
+    .st-save-plan {
+      flex: 0 0 auto;
+      padding-left: calc(4px + 3px * var(--sts));
+      padding-right: calc(4px + 3px * var(--sts));
     }
 
   </style>
@@ -3392,51 +3400,15 @@
       </div>
     </section>
 
-    <!-- 3탭: 메모 및 달력 (자체 일정 추가/삭제, 외부 연동 없음) -->
+    <!-- 3탭: 달력 — 왼쪽(가로·태블릿)/위(세로) 달력 + 고른 날짜 메모·기록 (한 화면, 스크롤 없이) -->
     <section id="tab-calendar" class="tab-panel">
-      <div class="card">
-        <div class="cal-head">
-          <button class="btn-small" onclick="moveCalMonth(-1)">◀</button>
-          <div class="cal-month" id="calMonthLabel">2026년 12월</div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn-small" onclick="goCalToday()">오늘</button>
-            <button class="btn-small" onclick="moveCalMonth(1)">▶</button>
-          </div>
-        </div>
-
-        <div class="cal-weekdays">
-          <div class="cal-wd">일</div>
-          <div class="cal-wd">월</div>
-          <div class="cal-wd">화</div>
-          <div class="cal-wd">수</div>
-          <div class="cal-wd">목</div>
-          <div class="cal-wd">금</div>
-          <div class="cal-wd">토</div>
-        </div>
-        <div class="cal-grid" id="calGrid"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">
-          <span id="calSelectedTitle">📌 선택일 일정·메모</span>
-        </div>
-        <div class="plan-row">
-          <input type="text" id="planTitleInput" placeholder="예: 소아과 예방접종, 영유아 검진, 100일 촬영" />
-          <button class="btn-small btn-primary" onclick="addCalendarPlan()">일정 추가</button>
-        </div>
-        <div class="log-list" id="calDayItems"></div>
-      </div>
-    </section>
-
-    <!-- 4탭: 통계 — 왼쪽 달력 + 오른쪽 메모 (한 화면, 스크롤 없이) -->
-    <section id="tab-stats" class="tab-panel">
-      <div class="st-dash" id="stDash">
+      <div class="st-dash" id="calDash">
         <div class="st-cal">
           <div class="st-cal-head">
-            <button class="st-nav" onclick="moveStatsMonth(-1)" aria-label="이전 달">◀</button>
+            <button class="st-nav" onclick="moveCalMonth(-1)" aria-label="이전 달">◀</button>
             <div class="st-month" id="stCalMonth">-</div>
-            <button class="st-nav" onclick="moveStatsMonth(1)" aria-label="다음 달">▶</button>
-            <button class="st-today" onclick="statsGoToday()">오늘</button>
+            <button class="st-nav" onclick="moveCalMonth(1)" aria-label="다음 달">▶</button>
+            <button class="st-today" onclick="goCalToday()">오늘</button>
           </div>
           <div class="st-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
           <div class="st-cal-grid" id="stCalGrid"></div>
@@ -3452,84 +3424,77 @@
           <div class="st-memo-head">
             <span class="st-memo-title" id="stMemoTitle">오늘</span>
             <span class="st-memo-sum" id="stMemoSum">-</span>
-            <button class="st-detail-btn" onclick="openStatsSheet()">📊 상세 통계·AI</button>
           </div>
           <div class="st-memo-list" id="stMemoList"></div>
           <div class="st-memo-write">
-            <textarea id="stMemoInput" rows="2" maxlength="500" placeholder="이 날 메모를 적어 두세요 (예: 소아과 다녀옴)"></textarea>
-            <button class="btn-primary st-save" id="stMemoSaveBtn" onclick="saveStatsMemo()">💾 메모 저장</button>
+            <textarea id="stMemoInput" rows="2" maxlength="500" placeholder="이 날 메모·일정을 적어 두세요 (예: 소아과 다녀옴)"></textarea>
+            <div class="st-save-row">
+              <button class="btn-primary st-save" id="stMemoSaveBtn" onclick="saveCalendarMemo()">💾 메모 저장</button>
+              <button class="st-save st-save-plan" id="stPlanSaveBtn" onclick="addCalendarPlan()">📌 일정</button>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 통계 상세 창(전체 화면): 체온 추이 · 기저귀 · 수유/수면 · 성장 · AI 브리핑 -->
-    <div class="rec-sheet" data-sheet="stats" onclick="if (event.target === this) closeStatsSheet()">
-      <div class="rec-sheet-panel">
-        <div class="rec-sheet-head">
-          <span class="rec-sheet-title">📊 상세 통계 · AI 브리핑</span>
-          <button class="rec-sheet-close" onclick="closeStatsSheet()">✕ 닫기</button>
+    <!-- 4탭: 통계 -->
+    <section id="tab-stats" class="tab-panel">
+      <div class="card" id="aiBriefCard">
+        <div class="section-title">
+          <span>✨ AI 육아 브리핑 &amp; 질문</span>
+          <span class="bottle-state" id="aiBriefState">키 없음</span>
         </div>
-        <div class="rec-sheet-body" id="stSheetBody">
-          <div class="card" id="aiBriefCard">
-            <div class="section-title">
-              <span>✨ AI 육아 브리핑 &amp; 질문</span>
-              <span class="bottle-state" id="aiBriefState">키 없음</span>
-            </div>
-            <div class="ai-brief-actions">
-              <button class="btn-small btn-primary" id="aiBriefBtn" onclick="runAiBriefing()">오늘·최근 패턴 요약</button>
-              <span class="ai-brief-meta" id="aiBriefMeta">최근 72시간 기록 기준</span>
-            </div>
-            <div class="ai-brief-body" id="aiBriefBody" hidden></div>
-            <div class="ai-q-row">
-              <input type="text" id="aiQuestionInput" maxlength="160" placeholder="예: 오늘 수유 텀 어때?" onkeydown="if(event.key==='Enter'){event.preventDefault();askAiQuestion();}" />
-              <button class="btn-small" id="aiAskBtn" onclick="askAiQuestion()">물어보기</button>
-            </div>
-            <div class="ai-answer" id="aiAnswerBody" hidden></div>
-            <div class="ai-note-line" id="aiStatsNote">최근 기록을 이 기기에서만 Gemini로 보내 요약해요. 진단이 아니라 참고용이에요.</div>
-          </div>
+        <div class="ai-brief-actions">
+          <button class="btn-small btn-primary" id="aiBriefBtn" onclick="runAiBriefing()">오늘·최근 패턴 요약</button>
+          <span class="ai-brief-meta" id="aiBriefMeta">최근 72시간 기록 기준</span>
+        </div>
+        <div class="ai-brief-body" id="aiBriefBody" hidden></div>
+        <div class="ai-q-row">
+          <input type="text" id="aiQuestionInput" maxlength="160" placeholder="예: 오늘 수유 텀 어때?" onkeydown="if(event.key==='Enter'){event.preventDefault();askAiQuestion();}" />
+          <button class="btn-small" id="aiAskBtn" onclick="askAiQuestion()">물어보기</button>
+        </div>
+        <div class="ai-answer" id="aiAnswerBody" hidden></div>
+        <div class="ai-note-line" id="aiStatsNote">최근 기록을 이 기기에서만 Gemini로 보내 요약해요. 진단이 아니라 참고용이에요.</div>
+      </div>
 
-          <div class="week-strip" id="weekDiaperStrip">7일 평균 기저귀 -</div>
+      <div class="week-strip" id="weekDiaperStrip">7일 평균 기저귀 -</div>
 
-          <div class="card" id="tempCard">
-            <div class="section-title">
-              <span>🌡️ 최근 7일 체온 추이</span>
-              <span class="bottle-state" id="tempRangeLabel">-</span>
-            </div>
-            <div class="temp-sum-grid" id="tempSumGrid"></div>
-            <div id="tempChartWrap"></div>
-            <div class="temp-legend" id="tempLegend">
-              <span class="tleg"><span class="tleg-dot" style="background:#58a6ff;"></span>정상</span>
-              <span class="tleg"><span class="tleg-dot" style="background:#f85149;"></span>37.5°C 이상 발열</span>
-              <span class="tleg"><span class="tleg-dot" style="background:#d29922;"></span>37.5°C 기준선</span>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="section-title">📊 최근 7일 일별 수유량 (ml)</div>
-            <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="avgFeedText">7일 평균: 0 ml / 일</div>
-            <div class="chart-wrap" id="feedChart"></div>
-          </div>
-
-          <div class="card">
-            <div class="section-title">💤 최근 7일 일별 누적 수면 (분)</div>
-            <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="avgSleepText">7일 평균: 0분 / 일</div>
-            <div class="chart-wrap" id="sleepChart"></div>
-          </div>
-
-          <div class="card" id="growthCard">
-            <div class="section-title">
-              <span>⚖️ 성장 기록 (몸무게 · 키)</span>
-              <span class="bottle-state" id="growthStateLabel">-</span>
-            </div>
-            <div class="growth-now" id="growthNowGrid"></div>
-            <div class="growth-list" id="growthStatsList"></div>
-            <div class="theme-note">기록 탭의 ‘⚖️ 성장 기록’에서 입력하거나, “복복아 몸무게 3.5 키 51”처럼 말해도 저장돼요.</div>
-          </div>
-    
+      <div class="card" id="tempCard">
+        <div class="section-title">
+          <span>🌡️ 최근 7일 체온 추이</span>
+          <span class="bottle-state" id="tempRangeLabel">-</span>
+        </div>
+        <div class="temp-sum-grid" id="tempSumGrid"></div>
+        <div id="tempChartWrap"></div>
+        <div class="temp-legend" id="tempLegend">
+          <span class="tleg"><span class="tleg-dot" style="background:#58a6ff;"></span>정상</span>
+          <span class="tleg"><span class="tleg-dot" style="background:#f85149;"></span>37.5°C 이상 발열</span>
+          <span class="tleg"><span class="tleg-dot" style="background:#d29922;"></span>37.5°C 기준선</span>
         </div>
       </div>
-    </div>
+
+      <div class="card">
+        <div class="section-title">📊 최근 7일 일별 수유량 (ml)</div>
+        <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="avgFeedText">7일 평균: 0 ml / 일</div>
+        <div class="chart-wrap" id="feedChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">💤 최근 7일 일별 누적 수면 (분)</div>
+        <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="avgSleepText">7일 평균: 0분 / 일</div>
+        <div class="chart-wrap" id="sleepChart"></div>
+      </div>
+
+      <div class="card" id="growthCard">
+        <div class="section-title">
+          <span>⚖️ 성장 기록 (몸무게 · 키)</span>
+          <span class="bottle-state" id="growthStateLabel">-</span>
+        </div>
+        <div class="growth-now" id="growthNowGrid"></div>
+        <div class="growth-list" id="growthStatsList"></div>
+        <div class="theme-note">기록 탭의 ‘⚖️ 성장 기록’에서 입력하거나, “복복아 몸무게 3.5 키 51”처럼 말해도 저장돼요.</div>
+      </div>
+    </section>
 
     <!-- 5탭: 알림/확인 (젖병·영양제·케어 체크) -->
     <section id="tab-alerts" class="tab-panel">
@@ -4247,7 +4212,7 @@
 
       setStandbyMode(tabId === 'tab-standby');
       setRecordMode(tabId === 'tab-record');
-      setStatsMode(tabId === 'tab-stats');
+      setCalendarMode(tabId === 'tab-calendar');
 
       if (tabId === 'tab-calendar') renderCalendarTab();
       if (tabId === 'tab-stats') renderStatsTab();
@@ -4256,7 +4221,7 @@
       if (tabId === 'tab-guide') renderGuideTab();
       if (tabId === 'tab-standby') { updateStandbyAndTimers(); renderStandbyWatch(true); }
       scheduleStandbyFit(30);
-      scheduleStatsFit(40);
+      scheduleCalendarFit(40);
     }
 
     function onDateInputChange(val) {
@@ -4392,236 +4357,61 @@
       }
     }
 
-    /* 3탭: 달력 & 자체 일정 */
-    function moveCalMonth(delta) {
-      calMonth += delta;
-      if (calMonth < 1) { calMonth = 12; calYear -= 1; }
-      else if (calMonth > 12) { calMonth = 1; calYear += 1; }
-      renderCalendarTab();
-    }
-
-    function goCalToday() {
-      const parts = getLocalDateStr().split('-').map(Number);
-      calYear = parts[0];
-      calMonth = parts[1];
-      document.getElementById('selectedDateInput').value = getLocalDateStr();
-      renderSummaryAndLogs();
-      renderCalendarTab();
-    }
-
-    function selectCalendarDate(dateStr) {
-      document.getElementById('selectedDateInput').value = dateStr;
-      const parts = dateStr.split('-').map(Number);
-      calYear = parts[0];
-      calMonth = parts[1];
-      renderSummaryAndLogs();
-      renderCalendarTab();
-    }
-
-    function addCalendarPlan() {
-      const input = document.getElementById('planTitleInput');
-      const title = input.value.trim();
-      if (!title) return alert('일정 내용을 입력해 주세요.');
-      const dateStr = document.getElementById('selectedDateInput').value || getLocalDateStr();
-      const ts = new Date(`${dateStr}T09:00:00`).getTime();
-      input.value = '';
-      addLog('plan', title, 0, 0, '', null, ts);
-    }
-
-    function renderCalendarTab() {
-      document.getElementById('calMonthLabel').textContent = `${calYear}년 ${calMonth}월`;
-      const selectedDate = document.getElementById('selectedDateInput').value || getLocalDateStr();
-      const todayStr = getLocalDateStr();
-
-      const dayFlags = {};
-      logs.forEach(l => {
-        const d = getLocalDateStr(l.timestamp);
-        if (!dayFlags[d]) dayFlags[d] = { f: false, d: false, s: false, p: false };
-        if (l.category === 'feed' || l.category === 'breast') dayFlags[d].f = true;
-        else if (l.category === 'diaper') dayFlags[d].d = true;
-        else if (l.category === 'sleep') dayFlags[d].s = true;
-        else if (l.category === 'plan') dayFlags[d].p = true;
-      });
-
-      const firstDay = new Date(calYear, calMonth - 1, 1);
-      const startWd = firstDay.getDay();
-      const daysInMonth = new Date(calYear, calMonth, 0).getDate();
-      const prevDays = new Date(calYear, calMonth - 1, 0).getDate();
-      const totalCells = Math.ceil((startWd + daysInMonth) / 7) * 7;
-
-      const html = [];
-      for (let i = 0; i < totalCells; i++) {
-        let y = calYear, m = calMonth, day = 0, other = false;
-        if (i < startWd) {
-          other = true;
-          day = prevDays - startWd + 1 + i;
-          m -= 1;
-          if (m < 1) { m = 12; y -= 1; }
-        } else if (i >= startWd + daysInMonth) {
-          other = true;
-          day = i - (startWd + daysInMonth) + 1;
-          m += 1;
-          if (m > 12) { m = 1; y += 1; }
-        } else {
-          day = i - startWd + 1;
-        }
-        const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const flags = dayFlags[dateStr] || {};
-        const cls = ['cal-day'];
-        if (other) cls.push('other');
-        if (dateStr === todayStr) cls.push('today');
-        if (dateStr === selectedDate) cls.push('selected');
-
-        const dots = [
-          flags.f ? '<span class="c-dot f"></span>' : '',
-          flags.d ? '<span class="c-dot d"></span>' : '',
-          flags.s ? '<span class="c-dot s"></span>' : '',
-          flags.p ? '<span class="c-dot p"></span>' : ''
-        ].join('');
-
-        html.push(`
-          <div class="${cls.join(' ')}" onclick="selectCalendarDate('${dateStr}')">
-            <div class="cal-num">${day}</div>
-            <div class="cal-dots">${dots}</div>
-          </div>
-        `);
-      }
-      document.getElementById('calGrid').innerHTML = html.join('');
-      document.getElementById('calSelectedTitle').textContent = `📌 ${selectedDate} 일정·메모`;
-
-      const dayItems = logs.filter(l => isSameDate(l.timestamp, selectedDate) && (l.category === 'plan' || l.category === 'note' || l.memo));
-      const listEl = document.getElementById('calDayItems');
-      if (dayItems.length === 0) {
-        listEl.innerHTML = `<div style="text-align:center; color:var(--text-sub); padding:18px;">등록된 일정이나 메모가 없습니다.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = dayItems.map(l => {
-        const isPlan = l.category === 'plan';
-        const text = isPlan ? l.detail : (l.memo || l.detail);
-        const badgeCls = isPlan ? 'badge-plan' : 'badge-note';
-        const badgeTxt = isPlan ? '일정' : '메모';
-        return `
-          <div class="log-item">
-            <div class="log-main">
-              <div class="log-top">
-                <span class="badge ${badgeCls}">${badgeTxt}</span>
-                <strong>${escapeHtml(text)}</strong>
-              </div>
-            </div>
-            <button class="btn-del" onclick="deleteLog('${l.id}')">삭제</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    /* 4탭: 7일 통계 */
-    function renderStatsTab() {
-      const days = [];
-      for (let i = 6; i >= 0; i--) {
-        const ts = Date.now() - i * 86400000;
-        const dStr = getLocalDateStr(ts);
-        let ml = 0, sleepMin = 0;
-        logs.forEach(l => {
-          if (isSameDate(l.timestamp, dStr)) {
-            if (l.category === 'feed') ml += (l.ml || 0);
-            if (l.category === 'sleep') sleepMin += (l.sleepMin || 0);
-          }
-        });
-        days.push({ label: dStr.slice(5), ml, sleepMin });
-      }
-
-      const maxMl = Math.max(100, ...days.map(d => d.ml));
-      const maxSleep = Math.max(60, ...days.map(d => d.sleepMin));
-      const avgMl = Math.round(days.reduce((a, b) => a + b.ml, 0) / 7);
-      const avgSleep = Math.round(days.reduce((a, b) => a + b.sleepMin, 0) / 7);
-
-      document.getElementById('avgFeedText').textContent = `7일 평균: ${avgMl} ml / 일`;
-      document.getElementById('avgSleepText').textContent = `7일 평균: ${avgSleep}분 / 일`;
-
-      document.getElementById('feedChart').innerHTML = days.map(d => {
-        const pct = Math.max(4, Math.round((d.ml / maxMl) * 100));
-        return `
-          <div class="bar-col">
-            <div class="bar-val">${d.ml}</div>
-            <div class="bar-fill" style="height:${pct}%;"></div>
-            <div class="bar-lbl">${d.label}</div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('sleepChart').innerHTML = days.map(d => {
-        const pct = Math.max(4, Math.round((d.sleepMin / maxSleep) * 100));
-        return `
-          <div class="bar-col">
-            <div class="bar-val">${d.sleepMin}</div>
-            <div class="bar-fill sleep" style="height:${pct}%;"></div>
-            <div class="bar-lbl">${d.label}</div>
-          </div>
-        `;
-      }).join('');
-
-      renderWeekDiaperStrip();
-      renderTempStats();
-      renderGrowthStats();
-
-      /* 2026-12-11 v17: 왼쪽 달력 + 오른쪽 메모 판도 함께 맞춘다 */
-      renderStatsCalendar();
-      renderStatsMemo();
-      scheduleStatsFit(60);
-    }
-
-    /* ==================================================================
-       2026-12-11 v17  통계 탭: 왼쪽 달력 + 오른쪽 메모 (한 화면 무스크롤)
-       - 달력에서 고른 날짜가 달력 탭·기록 탭과 같은 날짜로 맞춰진다
-       ================================================================== */
-    let stYear = calYear;
-    let stMonth = calMonth;
-
-    function statsSelectedDate() {
+    /* 3탭: 달력 — 한 화면 달력 + 그날 메모·기록 (스크롤 없이)
+       - v17에서 통계 탭에 넣었던 판을 달력 탭으로 옮김
+       - 고른 날짜는 기록 탭·요약과 같은 날짜로 맞춰진다 */
+    function calendarSelectedDate() {
       const el = document.getElementById('selectedDateInput');
       const v = el && el.value ? String(el.value) : '';
       return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : getLocalDateStr();
     }
 
-    function statsSyncMonthFrom(dateStr) {
-      const p = String(dateStr).split('-').map(Number);
-      if (p.length === 3 && !p.some(Number.isNaN)) { stYear = p[0]; stMonth = p[1]; }
+    function moveCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 1) { calMonth = 12; calYear -= 1; }
+      else if (calMonth > 12) { calMonth = 1; calYear += 1; }
+      renderCalDash();
+      scheduleCalendarFit(60);
     }
 
-    function moveStatsMonth(delta) {
-      stMonth += delta;
-      if (stMonth < 1) { stMonth = 12; stYear -= 1; }
-      else if (stMonth > 12) { stMonth = 1; stYear += 1; }
-      renderStatsCalendar();
-      scheduleStatsFit(60);
+    function goCalToday() {
+      selectCalendarDate(getLocalDateStr());
     }
 
-    function statsGoToday() {
-      const today = getLocalDateStr();
-      selectStatsDate(today);
-    }
-
-    function selectStatsDate(dateStr) {
+    function selectCalendarDate(dateStr) {
       const el = document.getElementById('selectedDateInput');
       if (el) el.value = dateStr;
-      statsSyncMonthFrom(dateStr);
-      calYear = stYear; calMonth = stMonth;
+      const parts = String(dateStr).split('-').map(Number);
+      if (parts.length === 3 && !parts.some(Number.isNaN)) { calYear = parts[0]; calMonth = parts[1]; }
       renderSummaryAndLogs();     /* 기록 탭(선택일 요약)도 같은 날짜로 */
-      renderCalendarTab();        /* 달력 탭도 같은 날짜·같은 데이터 */
-      renderStatsCalendar();
-      renderStatsMemo();
-      scheduleStatsFit(60);
+      renderCalendarTab();
     }
 
-    function renderStatsCalendar() {
+    /* 메모 칸에 적은 내용을 그 날짜 일정으로 저장 */
+    function addCalendarPlan() {
+      const el = document.getElementById('stMemoInput');
+      const text = el ? String(el.value || '').trim() : '';
+      if (!text) { toast('일정 내용을 적어 주세요', 'warn', 2000); if (el) el.focus(); return; }
+      const dateStr = calendarSelectedDate();
+      const ts = new Date(`${dateStr}T09:00:00`).getTime();
+      el.value = '';
+      addLog('plan', text, 0, 0, '', null, ts);
+      toast('📌 일정을 저장했어요', 'ok', 2000);
+    }
+
+    function renderCalendarTab() {
+      renderCalDash();
+      renderCalendarMemo();
+      scheduleCalendarFit(60);
+    }
+
+    function renderCalDash() {
       const grid = document.getElementById('stCalGrid');
       if (!grid) return;
-      const sel = statsSelectedDate();
-      statsSyncMonthFrom(sel);
+      const sel = calendarSelectedDate();
       const todayStr = getLocalDateStr();
       const monthEl = document.getElementById('stCalMonth');
-      if (monthEl) monthEl.textContent = `${stYear}년 ${stMonth}월`;
+      if (monthEl) monthEl.textContent = `${calYear}년 ${calMonth}월`;
 
       const flags = {};
       logs.forEach(l => {
@@ -4633,14 +4423,14 @@
         if (l.category === 'plan' || l.category === 'note' || (l.memo && l.category !== 'check')) f.p = true;
       });
 
-      const startWd = new Date(stYear, stMonth - 1, 1).getDay();
-      const daysInMonth = new Date(stYear, stMonth, 0).getDate();
-      const prevDays = new Date(stYear, stMonth - 1, 0).getDate();
+      const startWd = new Date(calYear, calMonth - 1, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+      const prevDays = new Date(calYear, calMonth - 1, 0).getDate();
       const totalCells = Math.ceil((startWd + daysInMonth) / 7) * 7;
 
       const html = [];
       for (let i = 0; i < totalCells; i++) {
-        let y = stYear, m = stMonth, day = 0, other = false;
+        let y = calYear, m = calMonth, day = 0, other = false;
         if (i < startWd) {
           other = true; day = prevDays - startWd + 1 + i; m -= 1;
           if (m < 1) { m = 12; y -= 1; }
@@ -4662,15 +4452,15 @@
           fl.s ? '<i class="st-dot s"></i>' : '',
           fl.p ? '<i class="st-dot p"></i>' : ''
         ].join('');
-        html.push(`<div class="${cls.join(' ')}" role="button" tabindex="0" aria-label="${dateStr}" onclick="selectStatsDate('${dateStr}')"><div class="st-dnum">${day}</div><div class="st-dots">${dots}</div></div>`);
+        html.push(`<div class="${cls.join(' ')}" role="button" tabindex="0" aria-label="${dateStr}" onclick="selectCalendarDate('${dateStr}')"><div class="st-dnum">${day}</div><div class="st-dots">${dots}</div></div>`);
       }
       grid.innerHTML = html.join('');
     }
 
-    function renderStatsMemo() {
+    function renderCalendarMemo() {
       const listEl = document.getElementById('stMemoList');
       if (!listEl) return;
-      const dateStr = statsSelectedDate();
+      const dateStr = calendarSelectedDate();
       const isToday = dateStr === getLocalDateStr();
       const p = dateStr.split('-').map(Number);
       const wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(p[0], p[1] - 1, p[2]).getDay()];
@@ -4724,11 +4514,11 @@
           <span class="st-mrow-x">${escapeHtml(r.text)}</span>
           ${r.del ? `<button class="st-mrow-del" onclick="deleteLog('${r.del}')" aria-label="삭제">✕</button>` : ''}
         </div>`).join('');
-      trimStatsMemoRows();
+      trimCalendarMemoRows();
     }
 
     /* 높이가 모자라면 뒤에서부터 접고 ‘외 N건’을 붙인다 (스크롤 없이) */
-    function trimStatsMemoRows() {
+    function trimCalendarMemoRows() {
       const listEl = document.getElementById('stMemoList');
       if (!listEl) return false;
       const rows = Array.from(listEl.querySelectorAll('.st-mrow'));
@@ -4745,7 +4535,7 @@
         const d = document.createElement('div');
         d.className = 'st-more-line';
         listEl.appendChild(d);
-        /* ‘외 N건’ 줄도 자리를 차지하다니, 안 들어가면 한 줄 더 접는다 */
+        /* ‘외 N건’ 줄도 자리를 차지하니, 안 들어가면 한 줄 더 접는다 */
         while (listEl.scrollHeight > listEl.clientHeight + 1 && hidden < rows.length - 1) {
           rows[rows.length - 1 - hidden].style.display = 'none';
           hidden++;
@@ -4757,8 +4547,8 @@
       return hidden > 0;
     }
 
-    /* 오른쪽 메모 입력 — 고른 날짜의 메모로 저장 (Supabase baby_logs 연동) */
-    function saveStatsMemo() {
+    /* 메모 입력 — 고른 날짜의 메모로 저장 (Supabase baby_logs 연동) */
+    function saveCalendarMemo() {
       const el = document.getElementById('stMemoInput');
       const text = el ? String(el.value || '').trim() : '';
       if (!text) {
@@ -4766,7 +4556,7 @@
         if (el) el.focus();
         return;
       }
-      const dateStr = statsSelectedDate();
+      const dateStr = calendarSelectedDate();
       const ts = dateStr === getLocalDateStr()
         ? Date.now()
         : new Date(`${dateStr}T12:00:00`).getTime();
@@ -4775,76 +4565,58 @@
       toast('📝 메모를 저장했어요', 'ok', 2000);
     }
 
-    /* ---- 통계 상세·AI 창 (전체 화면) ---- */
-    function openStatsSheet() {
-      const el = document.querySelector('.rec-sheet[data-sheet="stats"]');
-      if (!el) return;
-      document.querySelectorAll('.rec-sheet.open').forEach(s => s.classList.remove('open'));
-      el.classList.add('open');
-      try { renderStatsTab(); } catch (e) {}
-      setTimeout(() => { try { renderStatsTab(); } catch (e) {} }, 60);
-      if (typeof updateAiUi === 'function') { try { updateAiUi(); } catch (e) {} }
-    }
-
-    function closeStatsSheet() {
-      const el = document.querySelector('.rec-sheet[data-sheet="stats"]');
-      if (el) el.classList.remove('open');
-      scheduleStatsFit(60);
-    }
-
-    /* ---- 통계 탭 크기 맞춤 (--sts 배율) ---- */
-    function setStatsMode(on) {
-      document.body.classList.toggle('stats-mode', !!on);
-      if (on) scheduleStatsFit(30);
+    /* ---- 달력 탭 크기 맞춤 (--sts 배율) ---- */
+    function setCalendarMode(on) {
+      document.body.classList.toggle('calendar-mode', !!on);
+      if (on) scheduleCalendarFit(30);
       else {
         document.body.style.removeProperty('--sts');
         document.body.style.removeProperty('--stdn');
         document.body.style.removeProperty('--stdot');
         document.body.style.removeProperty('--stdoth');
-        document.body.classList.remove('st-wide');
-        closeStatsSheet();
+        document.body.classList.remove('cal-wide');
       }
     }
 
-    let stFitTimer = null;
-    let stFitRunning = false;
-    function scheduleStatsFit(delay) {
-      clearTimeout(stFitTimer);
-      stFitTimer = setTimeout(fitStatsLayout, delay == null ? 80 : delay);
+    let calFitTimer = null;
+    let calFitRunning = false;
+    function scheduleCalendarFit(delay) {
+      clearTimeout(calFitTimer);
+      calFitTimer = setTimeout(fitCalendarLayout, delay == null ? 80 : delay);
     }
 
-    function fitStatsLayout() {
-      const panel = document.getElementById('tab-stats');
+    function fitCalendarLayout() {
+      const panel = document.getElementById('tab-calendar');
       if (!panel) return;
-      const on = document.body.classList.contains('stats-mode') && panel.classList.contains('active');
+      const on = document.body.classList.contains('calendar-mode') && panel.classList.contains('active');
       if (!on) {
         document.body.style.removeProperty('--sts');
         document.body.style.removeProperty('--stdn');
         document.body.style.removeProperty('--stdot');
         document.body.style.removeProperty('--stdoth');
-        document.body.classList.remove('st-wide');
+        document.body.classList.remove('cal-wide');
         return;
       }
-      const dash = document.getElementById('stDash');
-      if (!dash || stFitRunning) return;
-      stFitRunning = true;
+      const dash = document.getElementById('calDash');
+      if (!dash || calFitRunning) return;
+      calFitRunning = true;
       try {
         /* 넓은 화면(가로·태블릿)은 왼쪽 달력 / 오른쪽 메모 두 칸 */
-        document.body.classList.toggle('st-wide', panel.clientWidth >= 620);
+        document.body.classList.toggle('cal-wide', panel.clientWidth >= 620);
         const setS = (v) => document.body.style.setProperty('--sts', v.toFixed(3));
         const clipped = (el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
         const bad = () => {
           if (panel.scrollHeight > panel.clientHeight + 1 || panel.scrollWidth > panel.clientWidth + 1) return true;
           if (dash.scrollHeight > dash.clientHeight + 1 || dash.scrollWidth > dash.clientWidth + 1) return true;
           if (document.body.scrollHeight > document.body.clientHeight + 1) return true;
-          const items = dash.querySelectorAll('.st-cal, .st-memo, .st-cal-grid, .st-memo-list, .st-day, .st-mrow, .st-memo-write');
+          const items = dash.querySelectorAll('.st-cal, .st-memo, .st-cal-grid, .st-memo-list, .st-day, .st-mrow, .st-memo-write, .st-save-row');
           for (let i = 0; i < items.length; i++) if (clipped(items[i])) return true;
           return false;
         };
         const MIN = 0.8, MAX = 1.75;
         setS(MIN);
-        trimStatsMemoRows();                    /* 최소 배율에서도 넘치면 줄을 접는다 */
-        if (bad()) return;                       /* 아주 좁은 화면: 최소 배율 유지 */
+        trimCalendarMemoRows();                 /* 최소 배율에서도 넘치면 줄을 접는다 */
+        if (bad()) return;                      /* 아주 좁은 화면: 최소 배율 유지 */
         let lo = MIN, hi = MAX, best = MIN;
         for (let k = 0; k < 9; k++) {
           const mid = (lo + hi) / 2;
@@ -4853,7 +4625,7 @@
         }
         setS(best);
         /* 배율을 키운 뒤 목록이 넘치면 뒤에서부터 접는다 */
-        if (trimStatsMemoRows()) {
+        if (trimCalendarMemoRows()) {
           const listEl = document.getElementById('stMemoList');
           if (listEl && listEl.scrollHeight > listEl.clientHeight + 1) setS(best * 0.97);
         }
@@ -4876,8 +4648,60 @@
           document.body.style.setProperty('--stdoth', (dot * 1.45).toFixed(1) + 'px');
         }
       } finally {
-        stFitRunning = false;
+        calFitRunning = false;
       }
+    }
+
+    /* 4탭: 7일 통계 */
+    function renderStatsTab() {
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const ts = Date.now() - i * 86400000;
+        const dStr = getLocalDateStr(ts);
+        let ml = 0, sleepMin = 0;
+        logs.forEach(l => {
+          if (isSameDate(l.timestamp, dStr)) {
+            if (l.category === 'feed') ml += (l.ml || 0);
+            if (l.category === 'sleep') sleepMin += (l.sleepMin || 0);
+          }
+        });
+        days.push({ label: dStr.slice(5), ml, sleepMin });
+      }
+
+      const maxMl = Math.max(100, ...days.map(d => d.ml));
+      const maxSleep = Math.max(60, ...days.map(d => d.sleepMin));
+      const avgMl = Math.round(days.reduce((a, b) => a + b.ml, 0) / 7);
+      const avgSleep = Math.round(days.reduce((a, b) => a + b.sleepMin, 0) / 7);
+
+      document.getElementById('avgFeedText').textContent = `7일 평균: ${avgMl} ml / 일`;
+      document.getElementById('avgSleepText').textContent = `7일 평균: ${avgSleep}분 / 일`;
+
+      document.getElementById('feedChart').innerHTML = days.map(d => {
+        const pct = Math.max(4, Math.round((d.ml / maxMl) * 100));
+        return `
+          <div class="bar-col">
+            <div class="bar-val">${d.ml}</div>
+            <div class="bar-fill" style="height:${pct}%;"></div>
+            <div class="bar-lbl">${d.label}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('sleepChart').innerHTML = days.map(d => {
+        const pct = Math.max(4, Math.round((d.sleepMin / maxSleep) * 100));
+        return `
+          <div class="bar-col">
+            <div class="bar-val">${d.sleepMin}</div>
+            <div class="bar-fill sleep" style="height:${pct}%;"></div>
+            <div class="bar-lbl">${d.label}</div>
+          </div>
+        `;
+      }).join('');
+
+      renderWeekDiaperStrip();
+      renderTempStats();
+      renderGrowthStats();
+
     }
 
     function updateSyncBadge(mode, text) {
@@ -6951,7 +6775,7 @@
       updateStandbyAndTimers();
       if (document.body.classList.contains('standby-mode')) scheduleStandbyFit(120);
       if (document.body.classList.contains('record-mode')) scheduleRecordFit(120);
-      if (document.body.classList.contains('stats-mode')) scheduleStatsFit(120);
+      if (document.body.classList.contains('calendar-mode')) scheduleCalendarFit(120);
       renderStandbyWatch(true);
     }
 
@@ -9469,7 +9293,7 @@
 
     (function orientationListeners() {
       let t = null;
-      const later = () => { clearTimeout(t); t = setTimeout(refreshOrientation, 90); scheduleStandbyFit(200); scheduleRecordFit(200); scheduleStatsFit(200); renderStandbyWatch(true); };
+      const later = () => { clearTimeout(t); t = setTimeout(refreshOrientation, 90); scheduleStandbyFit(200); scheduleRecordFit(200); scheduleCalendarFit(200); renderStandbyWatch(true); };
       window.addEventListener('resize', later);
       window.addEventListener('orientationchange', () => setTimeout(refreshOrientation, 180));
       try {
@@ -9495,8 +9319,6 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      const st = document.querySelector('.rec-sheet[data-sheet="stats"].open');
-      if (st) { closeStatsSheet(); return; }
       if (document.querySelector('.rec-sheet.open')) closeRecSheet();
     });
 
