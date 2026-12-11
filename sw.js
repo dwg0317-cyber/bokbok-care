@@ -29,9 +29,12 @@
         체온 추이·수유/수면 막대·기저귀 7일 평균·성장 기록·AI 육아 브리핑 화면으로 원복(상세 통계 창 제거)
    v19: 태블릿 큰 화면(1280×800·1024×768 등)에서 대기·기록 탭 글자와 아이콘을 대폭 확대 —
         카드 안 최소 글자 크기(floor) · 기록 타일 글자 상한 확대(--rsc 1.6→2.3 이상) ·
-        가로 태블릿은 시계 위·사진 아래 배치로 시계를 카드 폭만큼 크게 · 하단 탭/상단 음성 바도 확대 */
-const CACHE_NAME = 'bokbok-care-v19';
-const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+        가로 태블릿은 시계 위·사진 아래 배치로 시계를 카드 폭만큼 크게 · 하단 탭/상단 음성 바도 확대
+   v20: 본문 글꼴을 배민 주아체(BM JUA)로 — fonts/BMJUA.woff2·woff를 저장소에 넣고 미리 받아 둠.
+        폰트 로드 후 대기·기록·달력 무스크롤 레이아웃을 한 번 더 맞춤(fonts.ready) */
+*/
+const CACHE_NAME = 'bokbok-care-v20';
+const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './fonts/BMJUA.woff2', './fonts/BMJUA.woff'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
