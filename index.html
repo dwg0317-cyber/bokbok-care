@@ -1996,9 +1996,13 @@
       margin-bottom: 0;
       flex: 1 1 auto;            /* 카드에 남는 세로 공간만큼 프리셋 버튼을 키운다 */
       align-items: stretch;
-      max-height: calc(20px + 22px * var(--sbs));
+      max-height: none;          /* v22: 칸 높이를 꽉 채우도록 상한을 두지 않는다 */
     }
     body.standby-mode #tab-standby > .wn-card > .wn-presets { flex: 1 1 auto; }
+    /* v22: 아주 좁힌 칸(262px 미만)은 프리셋을 1열로 — 글자가 잘리지 않게 */
+    body.standby-mode #tab-standby .card.sb-narrow .wn-presets { grid-template-columns: minmax(0, 1fr); }
+    body.standby-mode #tab-standby .card.sb-narrow .wn-controls { flex-wrap: wrap; }
+    body.standby-mode #tab-standby .card.sb-narrow .wn-vol { flex: 1 1 100%; }
     body.standby-mode .wn-preset { height: 100%; }
     body.standby-mode .wn-preset {
       min-height: max(calc(14px + 10px * var(--sbs)), 24px);   /* 아주 작은 화면에서도 지금보다 작아지지 않게 */
@@ -4607,6 +4611,13 @@
       if (head && pane.classList.contains('standby-card') && head.clientHeight < pane.clientHeight * 0.36) return true;
       const rows = pane.querySelectorAll('.sb-actions, .wn-controls, .wn-timers, .wx-main');
       for (let i = 0; i < rows.length; i++) if (sbRowOver(rows[i])) return true;
+      /* 안쪽 묶음(프리셋 그리드 등)이 자기 칸을 넘어 아래 요소와 겹치는 경우 */
+      const groups = pane.querySelectorAll('.wn-presets, .wn-controls, .wn-timers, .sb-actions, .wx-main, .sbw-list, .sb-head');
+      for (let i = 0; i < groups.length; i++) {
+        const g = groups[i];
+        /* 반올림 오차(1~2px)로 넘침 판정이 흔들리지 않게 여유를 2px 둔다 */
+        if (g.scrollHeight > g.clientHeight + 2 || g.scrollWidth > g.clientWidth + 2) return true;
+      }
       /* 알림 목록은 overflow:hidden 이라 카드 scrollHeight 로는 잘림이 안 보인다 → 직접 확인 */
       const lists = pane.querySelectorAll('.sbw-list');
       for (let i = 0; i < lists.length; i++) {
@@ -4625,8 +4636,8 @@
     function sbFitPaneScale(pane) {
       const setS = (v) => pane.style.setProperty('--sbs', v.toFixed(3));
       pane.style.setProperty('--pz', sbPaneZoom(pane).toFixed(3));
+      /* 최소 배율에서도 넘치면(아주 좁은 칸) 그대로 최소 배율로 두되, 탐색은 계속한다 */
       setS(SB_MIN_SCALE);
-      if (sbPaneBad(pane)) return;                 /* 아주 좁은 칸: 최소 배율 유지 */
       let lo = SB_MIN_SCALE, hi = SB_MAX_SCALE, best = SB_MIN_SCALE;
       for (let k = 0; k < 9; k++) {
         const mid = (lo + hi) / 2;
@@ -4745,6 +4756,11 @@
         /* 2) 칸마다 자기 폭·높이에 맞는 글자 배율 */
         const c1 = panel.querySelector('.standby-card');
         if (c1) sbSetAvatarMax(c1);
+        /* 아주 좁힌 칸은 좁은 칸용 배치(프리셋 1열 등)로 */
+        for (const p of panes) {
+          const w = p.getBoundingClientRect().width;
+          p.classList.toggle('sb-narrow', w > 0 && w < 262);
+        }
         for (const p of panes) sbFitPaneScale(p);
 
         /* 3) 1열: 시계를 칸 폭에 맞춰 최대한 키우고, 사진이 남는 높이를 채운다.
