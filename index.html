@@ -1750,13 +1750,13 @@
     body.standby-mode .sync-quick { flex: 0 0 auto; }
     body.standby-mode .sync-status .dot { width: calc(5px + 2px * var(--sbs)); height: calc(5px + 2px * var(--sbs)); }
 
-    /* 대기 패널: 남은 높이를 카드 3장이 나눠 채움 (시계 카드를 조금 더 넉넉히) */
+    /* 대기 패널: 남은 높이를 카드 4장이 나눠 채움 (2026-12-11 v17: 알림·챙길 것 카드 추가) */
     body.standby-mode #tab-standby.active {
       flex: 1 1 auto;
       min-height: 0;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: 1.34fr 1fr 0.94fr;
+      grid-template-rows: 1.3fr 0.98fr 0.84fr 0.84fr;
       gap: calc(2px + 2.6px * var(--sbs));
       overflow: hidden;
     }
@@ -1770,6 +1770,7 @@
     /* 카드 안의 줄은 눌려서 잘리지 않게 (넘치면 배율 계산이 줄여 준다) */
     body.standby-mode #tab-standby > .card > * { flex: 0 0 auto; }
     body.standby-mode #tab-standby > .card > .sb-head { flex: 1 1 auto; }   /* 사진 줄만 남는 공간을 채움 */
+    body.standby-mode #tab-standby > .sbw-card > .sbw-list { flex: 1 1 auto; }
 
     /* 1) 시계 카드 */
     body.standby-mode .standby-card {
@@ -1999,11 +2000,14 @@
        세로 고정(forced portrait) 상태에서는 실제 화면이 가로여도 1열을 유지 */
     @media (orientation: landscape) and (min-width: 600px) {
       html:not([data-orientation="portrait"]) body.standby-mode #tab-standby.active {
-        grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.96fr);
         grid-template-rows: minmax(0, 1fr);
       }
       html body.standby-mode #tab-standby > .card { height: 100%; }
-      html body.standby-mode #tab-standby #weatherCard { grid-column: auto; }
+      html body.standby-mode #tab-standby > .standby-card { grid-column: auto; grid-row: auto; }
+      html body.standby-mode #tab-standby > .sbw-card { grid-column: auto; grid-row: auto; }
+      html body.standby-mode #tab-standby > .wn-card { grid-column: auto; grid-row: auto; }
+      html body.standby-mode #tab-standby #weatherCard { grid-column: auto; grid-row: auto; }
       /* 가로는 세로보다 여유가 적다 → 열 폭에 맞춰 프리셋은 3열 2줄 */
       html body.standby-mode #tab-standby .wn-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       html body.standby-mode #tab-standby .wn-preset { font-size: min(calc(5.8px + 3.6px * var(--sbs)), 2.4vw); }
@@ -2590,6 +2594,296 @@
     .rec-sheet .ai-input-row input { min-height: 50px; font-size: 17px; }
     .rec-sheet .ai-status { font-size: 0.88rem; }
 
+    /* ============================================================
+       2026-12-11 v17  대기 탭: 주요 알림 · 챙길 것 카드 (D-7 ~ 기한 지남)
+       ============================================================ */
+    .sbw-card { display: flex; flex-direction: column; gap: calc(1px + 1.8px * var(--sbs)); }
+    .sbw-head { flex: 0 0 auto; display: flex; align-items: center; gap: calc(3px + 2px * var(--sbs)); min-width: 0; }
+    .sbw-title {
+      flex: 1 1 auto; min-width: 0;
+      font-size: calc(7px + 4.2px * var(--sbs));
+      font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sbw-open {
+      flex: 0 0 auto; min-height: 0;
+      padding: calc(1px + 1.8px * var(--sbs)) calc(3px + 3px * var(--sbs));
+      font-size: calc(5.6px + 3px * var(--sbs));
+      border-radius: calc(6px + 2px * var(--sbs)); white-space: nowrap;
+    }
+    .sbw-list {
+      flex: 1 1 auto; min-height: 0;
+      display: flex; flex-direction: column; gap: calc(1px + 1.6px * var(--sbs));
+      overflow: hidden;
+    }
+    .sbw-item {
+      flex: 0 0 auto; display: flex; align-items: center; min-width: 0;
+      gap: calc(2px + 2.4px * var(--sbs));
+      padding: calc(0.5px + 1.4px * var(--sbs)) calc(2px + 2.6px * var(--sbs));
+      border-radius: calc(5px + 2px * var(--sbs));
+      background: var(--bg-main); border: 1px solid var(--border);
+      border-left: calc(2px + 1px * var(--sbs)) solid var(--accent-amber);
+    }
+    .sbw-item.over { border-left-color: var(--accent-red); }
+    .sbw-item.today { border-left-color: var(--accent-blue); }
+    .sbw-item.care { border-left-color: var(--c-green); }
+    .sbw-item.none { border-left-color: var(--border); background: transparent; }
+    .sbw-item.none .sbw-text { color: var(--text-sub); font-weight: 600; }
+    .sbw-dday.quiet { background: rgba(126, 231, 135, 0.16); color: #7ee787; }
+    .sbw-dday {
+      flex: 0 0 auto; font-weight: 900; white-space: nowrap;
+      font-size: calc(5.6px + 3px * var(--sbs));
+      padding: 0 calc(2px + 1.6px * var(--sbs));
+      border-radius: 999px;
+      background: rgba(210, 153, 34, 0.2); color: #e3b341;
+    }
+    .sbw-item.over .sbw-dday { background: rgba(248, 81, 73, 0.2); color: #ff7b72; }
+    .sbw-item.today .sbw-dday { background: rgba(56, 139, 253, 0.2); color: #79c0ff; }
+    .sbw-item.care .sbw-dday { background: rgba(126, 231, 135, 0.16); color: #7ee787; }
+    html[data-theme="light"] .sbw-dday { background: rgba(154, 103, 0, 0.14); color: #8a6100; }
+    html[data-theme="light"] .sbw-item.over .sbw-dday { background: rgba(207, 34, 46, 0.12); color: #b62324; }
+    html[data-theme="light"] .sbw-item.today .sbw-dday { background: rgba(9, 105, 218, 0.12); color: #0a58ca; }
+    html[data-theme="light"] .sbw-item.care .sbw-dday { background: rgba(26, 127, 55, 0.12); color: #1a7f37; }
+    .sbw-text {
+      flex: 1 1 auto; min-width: 0;
+      font-size: calc(6px + 3.4px * var(--sbs)); font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sbw-more-line {
+      flex: 0 0 auto;
+      font-size: calc(5.6px + 2.8px * var(--sbs)); color: var(--text-sub);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sbw-empty {
+      flex: 1 1 auto; min-height: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: calc(1px + 1.4px * var(--sbs)); text-align: center;
+      font-size: calc(6px + 3.2px * var(--sbs)); line-height: 1.3; color: var(--text-sub);
+      padding: 0 calc(2px * var(--sbs));
+    }
+    .sbw-empty b { color: var(--c-green); }
+
+    /* ============================================================
+       2026-12-11 v17  통계 탭: 왼쪽 달력 + 오른쪽 메모 (한 화면 무스크롤)
+       - body.stats-mode 일 때만 적용. 크기는 --sts 배율 하나로 관리하고
+         JS(fitStatsLayout)가 넘치지 않는 최대 배율을 찾는다.
+       - 넓은 화면(가로·태블릿): 왼쪽 달력 / 오른쪽 메모
+       - 좁은 폰(세로)      : 위 달력 / 아래 메모
+       ============================================================ */
+    body.stats-mode {
+      --sts: 1;
+      --st-sub: #c3ccd6;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: calc(3px + var(--safe-top)) calc(8px + var(--safe-right)) calc(var(--tab-h) + 3px + var(--safe-bottom)) calc(8px + var(--safe-left));
+    }
+    html[data-theme="light"] body.stats-mode { --st-sub: #4a5560; }
+    body.stats-mode #appSection {
+      flex: 1 1 auto; min-height: 0;
+      display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+    }
+    body.stats-mode .voice-bar { position: static; flex: 0 0 auto; gap: 4px; padding: 4px 6px; border-radius: 12px; box-shadow: none; }
+    body.stats-mode .voice-row { flex-wrap: nowrap; gap: 5px; }
+    body.stats-mode .btn-mic { flex: 1 1 auto; min-height: 38px; padding: 4px 8px; font-size: 0.92rem; border-radius: 10px; }
+    body.stats-mode .voice-row .btn-small { flex: 0 0 auto; min-height: 38px; padding: 4px 9px; font-size: 0.8rem; border-radius: 10px; white-space: nowrap; }
+    body.stats-mode .btn-wake { min-height: 38px; }
+    body.stats-mode #fsBtn, body.stats-mode #orientBtn { min-height: 38px; }
+    body.stats-mode .voice-line { font-size: 0.78rem; line-height: 1.3; }
+    body.stats-mode .voice-heard { display: none; }
+    body.stats-mode .sync-bar { flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; padding: 3px 8px; min-height: 28px; }
+    body.stats-mode .sync-status { font-size: 0.78rem; }
+    body.stats-mode .sync-bar .btn-small { padding: 3px 8px; font-size: 0.74rem; }
+    body.stats-mode .sync-quick { flex: 0 0 auto; }
+    @media (max-width: 380px) {
+      body.stats-mode #fsBtn, body.stats-mode #orientBtn { display: none; }
+      body.stats-mode .btn-mic { font-size: 0.86rem; padding: 4px 6px; }
+      body.stats-mode .voice-row .btn-small { font-size: 0.72rem; padding: 4px 7px; }
+      body.stats-mode .voice-line { font-size: 0.7rem; }
+    }
+    @media (min-width: 700px) {
+      html[data-orientation="landscape"] body.stats-mode .voice-bar { flex-direction: row; align-items: center; }
+      html[data-orientation="landscape"] body.stats-mode .voice-row { flex: 0 0 auto; }
+      html[data-orientation="landscape"] body.stats-mode .voice-line { flex: 1 1 auto; justify-content: flex-end; }
+    }
+    body.stats-mode #tab-stats.active {
+      flex: 1 1 auto; min-height: 0;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    .st-dash {
+      --sts: 1;
+      flex: 1 1 auto; min-height: 0; min-width: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1.02fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+    body.st-wide .st-dash {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .st-cal, .st-memo {
+      min-height: 0; min-width: 0;
+      display: flex; flex-direction: column;
+      gap: calc(3px * var(--sts));
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: calc(10px + 4px * var(--sts));
+      padding: calc(4px + 2px * var(--sts)) calc(5px + 2px * var(--sts));
+      overflow: hidden;
+    }
+    .st-cal-head { flex: 0 0 auto; display: flex; align-items: center; gap: calc(3px + 2px * var(--sts)); min-width: 0; }
+    .st-nav, .st-today {
+      flex: 0 0 auto; min-height: 0; margin: 0;
+      padding: calc(1px + 2px * var(--sts)) calc(3px + 4px * var(--sts));
+      font-size: calc(9px + 3px * var(--sts));
+      border-radius: calc(5px + 3px * var(--sts));
+      white-space: nowrap;
+    }
+    .st-month {
+      flex: 1 1 auto; min-width: 0; text-align: center;
+      font-size: calc(9px + 4.4px * var(--sts)); font-weight: 900;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .st-week {
+      flex: 0 0 auto; display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: calc(1px + 1px * var(--sts));
+      font-size: calc(6px + 3px * var(--sts));
+      font-weight: 800; text-align: center; color: var(--st-sub);
+    }
+    .st-week span:nth-child(1) { color: #ff7b72; }
+    .st-week span:nth-child(7) { color: #79c0ff; }
+    html[data-theme="light"] .st-week span:nth-child(1) { color: #cf222e; }
+    html[data-theme="light"] .st-week span:nth-child(7) { color: #0969da; }
+    .st-cal-grid {
+      flex: 1 1 auto; min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
+      gap: calc(1px + 1.4px * var(--sts));
+      overflow: hidden;
+    }
+    .st-day {
+      position: relative; min-width: 0; min-height: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: calc(0.5px + 1px * var(--sts));
+      padding: 0 calc(1px * var(--sts));
+      border: 1px solid var(--border);
+      border-radius: calc(4px + 3px * var(--sts));
+      background: var(--bg-main);
+      overflow: hidden; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .st-day:active { transform: scale(0.97); }
+    .st-day.other { opacity: 0.35; }
+    .st-day.today { border-color: var(--accent-green); }
+    .st-day.selected { border-color: var(--accent-blue); background: rgba(56, 139, 253, 0.16); }
+    html[data-theme="light"] .st-day.selected { background: rgba(9, 105, 218, 0.08); }
+    .st-dnum {
+      font-size: var(--stdn, calc(7px + 4.4px * var(--sts))); font-weight: 800; line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .st-day:nth-child(7n + 1) .st-dnum { color: #ff7b72; }
+    .st-day:nth-child(7n) .st-dnum { color: #79c0ff; }
+    .st-day.other .st-dnum { color: var(--text-sub); }
+    html[data-theme="light"] .st-day:nth-child(7n + 1) .st-dnum { color: #cf222e; }
+    html[data-theme="light"] .st-day:nth-child(7n) .st-dnum { color: #0969da; }
+    .st-dots { display: flex; align-items: center; justify-content: center; gap: calc(1px + 0.6px * var(--sts)); height: var(--stdoth, calc(2px + 1.6px * var(--sts))); }
+    .st-dot { width: var(--stdot, calc(2px + 1.6px * var(--sts))); height: var(--stdot, calc(2px + 1.6px * var(--sts))); border-radius: 50%; display: inline-block; }
+    .st-dot.f { background: #58a6ff; }
+    .st-dot.d { background: #e3b341; }
+    .st-dot.s { background: #56d4dd; }
+    .st-dot.p { background: #7ee787; }
+    .st-legend {
+      flex: 0 0 auto; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center;
+      gap: calc(2px + 2px * var(--sts));
+      font-size: calc(5.5px + 2.6px * var(--sts)); color: var(--st-sub);
+      white-space: nowrap; overflow: hidden;
+    }
+    .st-legend span { display: inline-flex; align-items: center; gap: calc(1px + 1px * var(--sts)); }
+
+    .st-memo-head { flex: 0 0 auto; display: flex; align-items: center; gap: calc(3px + 2px * var(--sts)); min-width: 0; }
+    .st-memo-title {
+      flex: 0 0 auto; font-size: calc(9px + 4.2px * var(--sts)); font-weight: 900;
+      white-space: nowrap;
+    }
+    .st-memo-title b { color: var(--accent-blue); }
+    .st-memo-sum {
+      flex: 1 1 auto; min-width: 0; text-align: right;
+      font-size: calc(6.5px + 3px * var(--sts)); color: var(--st-sub);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .st-detail-btn {
+      flex: 0 0 auto; min-height: 0; margin: 0;
+      padding: calc(1px + 2px * var(--sts)) calc(3px + 4px * var(--sts));
+      font-size: calc(7px + 3px * var(--sts)); font-weight: 900;
+      border-radius: calc(5px + 3px * var(--sts)); white-space: nowrap;
+    }
+    .st-memo-list {
+      flex: 1 1 auto; min-height: 0; overflow: hidden;
+      display: flex; flex-direction: column; gap: calc(1px + 1.4px * var(--sts));
+    }
+    .st-mrow {
+      flex: 0 0 auto; display: flex; align-items: center; min-width: 0;
+      gap: calc(2px + 2px * var(--sts));
+      padding: calc(1px + 1.6px * var(--sts)) calc(2px + 2.4px * var(--sts));
+      border-radius: calc(4px + 3px * var(--sts));
+      background: var(--bg-main); border: 1px solid var(--border);
+      border-left: calc(2px + 1px * var(--sts)) solid var(--border);
+    }
+    .st-mrow.memo { border-left-color: #7ee787; }
+    .st-mrow.plan { border-left-color: #58a6ff; }
+    .st-mrow.rec { border-left-color: #e3b341; }
+    .st-mrow-t {
+      flex: 0 0 auto; font-size: calc(6px + 2.8px * var(--sts)); color: var(--st-sub);
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .st-mrow-x {
+      flex: 1 1 auto; min-width: 0;
+      font-size: calc(7.5px + 3.6px * var(--sts)); font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .st-mrow-del {
+      flex: 0 0 auto; background: none; border: none; cursor: pointer;
+      padding: 0 calc(1px + 1px * var(--sts)); color: var(--text-sub);
+      font-size: calc(8px + 3px * var(--sts)); line-height: 1;
+    }
+    .st-more-line {
+      flex: 0 0 auto; text-align: right; color: var(--st-sub);
+      font-size: calc(6px + 2.6px * var(--sts));
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .st-empty {
+      flex: 1 1 auto; min-height: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      text-align: center; color: var(--st-sub);
+      font-size: calc(7px + 3.2px * var(--sts)); line-height: 1.35;
+      padding: 0 calc(3px * var(--sts));
+    }
+    .st-memo-write { flex: 0 0 auto; display: flex; flex-direction: column; gap: calc(2px + 1.6px * var(--sts)); }
+    .st-memo-write textarea {
+      width: 100%;
+      min-height: calc(30px + 14px * var(--sts));
+      max-height: calc(56px + 20px * var(--sts));
+      resize: none;
+      font-size: max(calc(10px + 3px * var(--sts)), 12px);
+      line-height: 1.35;
+      padding: calc(3px + 2px * var(--sts)) calc(3px + 3px * var(--sts));
+      border-radius: calc(5px + 3px * var(--sts));
+      background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border);
+    }
+    .st-save {
+      width: 100%; min-height: 0; margin: 0;
+      padding: calc(2px + 2.4px * var(--sts));
+      font-size: calc(8px + 3.4px * var(--sts)); font-weight: 900;
+      border-radius: calc(5px + 3px * var(--sts));
+    }
+
   </style>
 </head>
 <body>
@@ -2667,6 +2961,15 @@
           <button class="btn-small" id="btnWakeLock" onclick="toggleWakeLock()">💡 화면 유지 꺼짐</button>
           <button class="btn-small" id="btnCopyToday" onclick="copyTodaySummary()">📋 오늘 요약 복사</button>
         </div>
+      </div>
+
+      <!-- 주요 알림 · 가이드상 챙길 것 (오늘 ~ 7일 이내, 기한 지난 것 포함) -->
+      <div class="card sbw-card" id="sbWatchCard">
+        <div class="sbw-head">
+          <span class="sbw-title">🔔 주요 알림 · 챙길 것</span>
+          <button class="btn-small sbw-open" onclick="openGuideFromStandby()">가이드 →</button>
+        </div>
+        <div class="sbw-list" id="sbWatchList"></div>
       </div>
 
       <!-- 백색소음기 (Web Audio 합성, 오프라인 동작) -->
@@ -3125,64 +3428,108 @@
       </div>
     </section>
 
-    <!-- 4탭: 통계 -->
+    <!-- 4탭: 통계 — 왼쪽 달력 + 오른쪽 메모 (한 화면, 스크롤 없이) -->
     <section id="tab-stats" class="tab-panel">
-      <div class="card" id="aiBriefCard">
-        <div class="section-title">
-          <span>✨ AI 육아 브리핑 &amp; 질문</span>
-          <span class="bottle-state" id="aiBriefState">키 없음</span>
+      <div class="st-dash" id="stDash">
+        <div class="st-cal">
+          <div class="st-cal-head">
+            <button class="st-nav" onclick="moveStatsMonth(-1)" aria-label="이전 달">◀</button>
+            <div class="st-month" id="stCalMonth">-</div>
+            <button class="st-nav" onclick="moveStatsMonth(1)" aria-label="다음 달">▶</button>
+            <button class="st-today" onclick="statsGoToday()">오늘</button>
+          </div>
+          <div class="st-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div class="st-cal-grid" id="stCalGrid"></div>
+          <div class="st-legend">
+            <span><i class="st-dot f"></i>수유</span>
+            <span><i class="st-dot d"></i>기저귀</span>
+            <span><i class="st-dot s"></i>수면</span>
+            <span><i class="st-dot p"></i>메모</span>
+          </div>
         </div>
-        <div class="ai-brief-actions">
-          <button class="btn-small btn-primary" id="aiBriefBtn" onclick="runAiBriefing()">오늘·최근 패턴 요약</button>
-          <span class="ai-brief-meta" id="aiBriefMeta">최근 72시간 기록 기준</span>
-        </div>
-        <div class="ai-brief-body" id="aiBriefBody" hidden></div>
-        <div class="ai-q-row">
-          <input type="text" id="aiQuestionInput" maxlength="160" placeholder="예: 오늘 수유 텀 어때?" onkeydown="if(event.key==='Enter'){event.preventDefault();askAiQuestion();}" />
-          <button class="btn-small" id="aiAskBtn" onclick="askAiQuestion()">물어보기</button>
-        </div>
-        <div class="ai-answer" id="aiAnswerBody" hidden></div>
-        <div class="ai-note-line" id="aiStatsNote">최근 기록을 이 기기에서만 Gemini로 보내 요약해요. 진단이 아니라 참고용이에요.</div>
-      </div>
 
-      <div class="week-strip" id="weekDiaperStrip">7일 평균 기저귀 -</div>
-
-      <div class="card" id="tempCard">
-        <div class="section-title">
-          <span>🌡️ 최근 7일 체온 추이</span>
-          <span class="bottle-state" id="tempRangeLabel">-</span>
+        <div class="st-memo">
+          <div class="st-memo-head">
+            <span class="st-memo-title" id="stMemoTitle">오늘</span>
+            <span class="st-memo-sum" id="stMemoSum">-</span>
+            <button class="st-detail-btn" onclick="openStatsSheet()">📊 상세 통계·AI</button>
+          </div>
+          <div class="st-memo-list" id="stMemoList"></div>
+          <div class="st-memo-write">
+            <textarea id="stMemoInput" rows="2" maxlength="500" placeholder="이 날 메모를 적어 두세요 (예: 소아과 다녀옴)"></textarea>
+            <button class="btn-primary st-save" id="stMemoSaveBtn" onclick="saveStatsMemo()">💾 메모 저장</button>
+          </div>
         </div>
-        <div class="temp-sum-grid" id="tempSumGrid"></div>
-        <div id="tempChartWrap"></div>
-        <div class="temp-legend" id="tempLegend">
-          <span class="tleg"><span class="tleg-dot" style="background:#58a6ff;"></span>정상</span>
-          <span class="tleg"><span class="tleg-dot" style="background:#f85149;"></span>37.5°C 이상 발열</span>
-          <span class="tleg"><span class="tleg-dot" style="background:#d29922;"></span>37.5°C 기준선</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">📊 최근 7일 일별 수유량 (ml)</div>
-        <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="avgFeedText">7일 평균: 0 ml / 일</div>
-        <div class="chart-wrap" id="feedChart"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">💤 최근 7일 일별 누적 수면 (분)</div>
-        <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="avgSleepText">7일 평균: 0분 / 일</div>
-        <div class="chart-wrap" id="sleepChart"></div>
-      </div>
-
-      <div class="card" id="growthCard">
-        <div class="section-title">
-          <span>⚖️ 성장 기록 (몸무게 · 키)</span>
-          <span class="bottle-state" id="growthStateLabel">-</span>
-        </div>
-        <div class="growth-now" id="growthNowGrid"></div>
-        <div class="growth-list" id="growthStatsList"></div>
-        <div class="theme-note">기록 탭의 ‘⚖️ 성장 기록’에서 입력하거나, “복복아 몸무게 3.5 키 51”처럼 말해도 저장돼요.</div>
       </div>
     </section>
+
+    <!-- 통계 상세 창(전체 화면): 체온 추이 · 기저귀 · 수유/수면 · 성장 · AI 브리핑 -->
+    <div class="rec-sheet" data-sheet="stats" onclick="if (event.target === this) closeStatsSheet()">
+      <div class="rec-sheet-panel">
+        <div class="rec-sheet-head">
+          <span class="rec-sheet-title">📊 상세 통계 · AI 브리핑</span>
+          <button class="rec-sheet-close" onclick="closeStatsSheet()">✕ 닫기</button>
+        </div>
+        <div class="rec-sheet-body" id="stSheetBody">
+          <div class="card" id="aiBriefCard">
+            <div class="section-title">
+              <span>✨ AI 육아 브리핑 &amp; 질문</span>
+              <span class="bottle-state" id="aiBriefState">키 없음</span>
+            </div>
+            <div class="ai-brief-actions">
+              <button class="btn-small btn-primary" id="aiBriefBtn" onclick="runAiBriefing()">오늘·최근 패턴 요약</button>
+              <span class="ai-brief-meta" id="aiBriefMeta">최근 72시간 기록 기준</span>
+            </div>
+            <div class="ai-brief-body" id="aiBriefBody" hidden></div>
+            <div class="ai-q-row">
+              <input type="text" id="aiQuestionInput" maxlength="160" placeholder="예: 오늘 수유 텀 어때?" onkeydown="if(event.key==='Enter'){event.preventDefault();askAiQuestion();}" />
+              <button class="btn-small" id="aiAskBtn" onclick="askAiQuestion()">물어보기</button>
+            </div>
+            <div class="ai-answer" id="aiAnswerBody" hidden></div>
+            <div class="ai-note-line" id="aiStatsNote">최근 기록을 이 기기에서만 Gemini로 보내 요약해요. 진단이 아니라 참고용이에요.</div>
+          </div>
+
+          <div class="week-strip" id="weekDiaperStrip">7일 평균 기저귀 -</div>
+
+          <div class="card" id="tempCard">
+            <div class="section-title">
+              <span>🌡️ 최근 7일 체온 추이</span>
+              <span class="bottle-state" id="tempRangeLabel">-</span>
+            </div>
+            <div class="temp-sum-grid" id="tempSumGrid"></div>
+            <div id="tempChartWrap"></div>
+            <div class="temp-legend" id="tempLegend">
+              <span class="tleg"><span class="tleg-dot" style="background:#58a6ff;"></span>정상</span>
+              <span class="tleg"><span class="tleg-dot" style="background:#f85149;"></span>37.5°C 이상 발열</span>
+              <span class="tleg"><span class="tleg-dot" style="background:#d29922;"></span>37.5°C 기준선</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">📊 최근 7일 일별 수유량 (ml)</div>
+            <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="avgFeedText">7일 평균: 0 ml / 일</div>
+            <div class="chart-wrap" id="feedChart"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">💤 최근 7일 일별 누적 수면 (분)</div>
+            <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="avgSleepText">7일 평균: 0분 / 일</div>
+            <div class="chart-wrap" id="sleepChart"></div>
+          </div>
+
+          <div class="card" id="growthCard">
+            <div class="section-title">
+              <span>⚖️ 성장 기록 (몸무게 · 키)</span>
+              <span class="bottle-state" id="growthStateLabel">-</span>
+            </div>
+            <div class="growth-now" id="growthNowGrid"></div>
+            <div class="growth-list" id="growthStatsList"></div>
+            <div class="theme-note">기록 탭의 ‘⚖️ 성장 기록’에서 입력하거나, “복복아 몸무게 3.5 키 51”처럼 말해도 저장돼요.</div>
+          </div>
+    
+        </div>
+      </div>
+    </div>
 
     <!-- 5탭: 알림/확인 (젖병·영양제·케어 체크) -->
     <section id="tab-alerts" class="tab-panel">
@@ -3900,14 +4247,16 @@
 
       setStandbyMode(tabId === 'tab-standby');
       setRecordMode(tabId === 'tab-record');
+      setStatsMode(tabId === 'tab-stats');
 
       if (tabId === 'tab-calendar') renderCalendarTab();
       if (tabId === 'tab-stats') renderStatsTab();
       if (tabId === 'tab-settings') renderSettingsTab();
       if (tabId === 'tab-alerts') { renderAlertsTab(); updateBottleIndicators(); }
       if (tabId === 'tab-guide') renderGuideTab();
-      if (tabId === 'tab-standby') updateStandbyAndTimers();
+      if (tabId === 'tab-standby') { updateStandbyAndTimers(); renderStandbyWatch(true); }
       scheduleStandbyFit(30);
+      scheduleStatsFit(40);
     }
 
     function onDateInputChange(val) {
@@ -4215,6 +4564,320 @@
       renderWeekDiaperStrip();
       renderTempStats();
       renderGrowthStats();
+
+      /* 2026-12-11 v17: 왼쪽 달력 + 오른쪽 메모 판도 함께 맞춘다 */
+      renderStatsCalendar();
+      renderStatsMemo();
+      scheduleStatsFit(60);
+    }
+
+    /* ==================================================================
+       2026-12-11 v17  통계 탭: 왼쪽 달력 + 오른쪽 메모 (한 화면 무스크롤)
+       - 달력에서 고른 날짜가 달력 탭·기록 탭과 같은 날짜로 맞춰진다
+       ================================================================== */
+    let stYear = calYear;
+    let stMonth = calMonth;
+
+    function statsSelectedDate() {
+      const el = document.getElementById('selectedDateInput');
+      const v = el && el.value ? String(el.value) : '';
+      return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : getLocalDateStr();
+    }
+
+    function statsSyncMonthFrom(dateStr) {
+      const p = String(dateStr).split('-').map(Number);
+      if (p.length === 3 && !p.some(Number.isNaN)) { stYear = p[0]; stMonth = p[1]; }
+    }
+
+    function moveStatsMonth(delta) {
+      stMonth += delta;
+      if (stMonth < 1) { stMonth = 12; stYear -= 1; }
+      else if (stMonth > 12) { stMonth = 1; stYear += 1; }
+      renderStatsCalendar();
+      scheduleStatsFit(60);
+    }
+
+    function statsGoToday() {
+      const today = getLocalDateStr();
+      selectStatsDate(today);
+    }
+
+    function selectStatsDate(dateStr) {
+      const el = document.getElementById('selectedDateInput');
+      if (el) el.value = dateStr;
+      statsSyncMonthFrom(dateStr);
+      calYear = stYear; calMonth = stMonth;
+      renderSummaryAndLogs();     /* 기록 탭(선택일 요약)도 같은 날짜로 */
+      renderCalendarTab();        /* 달력 탭도 같은 날짜·같은 데이터 */
+      renderStatsCalendar();
+      renderStatsMemo();
+      scheduleStatsFit(60);
+    }
+
+    function renderStatsCalendar() {
+      const grid = document.getElementById('stCalGrid');
+      if (!grid) return;
+      const sel = statsSelectedDate();
+      statsSyncMonthFrom(sel);
+      const todayStr = getLocalDateStr();
+      const monthEl = document.getElementById('stCalMonth');
+      if (monthEl) monthEl.textContent = `${stYear}년 ${stMonth}월`;
+
+      const flags = {};
+      logs.forEach(l => {
+        const d = getLocalDateStr(l.timestamp);
+        const f = flags[d] || (flags[d] = { f: false, d: false, s: false, p: false });
+        if (l.category === 'feed' || l.category === 'breast') f.f = true;
+        else if (l.category === 'diaper') f.d = true;
+        else if (l.category === 'sleep') f.s = true;
+        if (l.category === 'plan' || l.category === 'note' || (l.memo && l.category !== 'check')) f.p = true;
+      });
+
+      const startWd = new Date(stYear, stMonth - 1, 1).getDay();
+      const daysInMonth = new Date(stYear, stMonth, 0).getDate();
+      const prevDays = new Date(stYear, stMonth - 1, 0).getDate();
+      const totalCells = Math.ceil((startWd + daysInMonth) / 7) * 7;
+
+      const html = [];
+      for (let i = 0; i < totalCells; i++) {
+        let y = stYear, m = stMonth, day = 0, other = false;
+        if (i < startWd) {
+          other = true; day = prevDays - startWd + 1 + i; m -= 1;
+          if (m < 1) { m = 12; y -= 1; }
+        } else if (i >= startWd + daysInMonth) {
+          other = true; day = i - (startWd + daysInMonth) + 1; m += 1;
+          if (m > 12) { m = 1; y += 1; }
+        } else {
+          day = i - startWd + 1;
+        }
+        const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const fl = flags[dateStr] || {};
+        const cls = ['st-day'];
+        if (other) cls.push('other');
+        if (dateStr === todayStr) cls.push('today');
+        if (dateStr === sel) cls.push('selected');
+        const dots = [
+          fl.f ? '<i class="st-dot f"></i>' : '',
+          fl.d ? '<i class="st-dot d"></i>' : '',
+          fl.s ? '<i class="st-dot s"></i>' : '',
+          fl.p ? '<i class="st-dot p"></i>' : ''
+        ].join('');
+        html.push(`<div class="${cls.join(' ')}" role="button" tabindex="0" aria-label="${dateStr}" onclick="selectStatsDate('${dateStr}')"><div class="st-dnum">${day}</div><div class="st-dots">${dots}</div></div>`);
+      }
+      grid.innerHTML = html.join('');
+    }
+
+    function renderStatsMemo() {
+      const listEl = document.getElementById('stMemoList');
+      if (!listEl) return;
+      const dateStr = statsSelectedDate();
+      const isToday = dateStr === getLocalDateStr();
+      const p = dateStr.split('-').map(Number);
+      const wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(p[0], p[1] - 1, p[2]).getDay()];
+
+      const titleEl = document.getElementById('stMemoTitle');
+      if (titleEl) titleEl.innerHTML = `${p[1]}월 ${p[2]}일 (${wd})${isToday ? ' <b>오늘</b>' : ''}`;
+
+      const dayLogs = logs.filter(l => isSameDate(l.timestamp, dateStr));
+      let ml = 0, feeds = 0, diapers = 0, sleepMin = 0;
+      dayLogs.forEach(l => {
+        if (l.category === 'feed') { ml += (l.ml || 0); feeds++; }
+        else if (l.category === 'breast') feeds++;
+        else if (l.category === 'diaper') diapers++;
+        else if (l.category === 'sleep') sleepMin += (l.sleepMin || 0);
+      });
+      const sleepTxt = sleepMin >= 60
+        ? `${Math.floor(sleepMin / 60)}시간${sleepMin % 60 ? ` ${sleepMin % 60}분` : ''}`
+        : `${sleepMin}분`;
+      const sumEl = document.getElementById('stMemoSum');
+      if (sumEl) {
+        sumEl.textContent = dayLogs.length
+          ? `🍼 ${ml}ml·${feeds}회 · 🧷 ${diapers}회 · 💤 ${sleepTxt}`
+          : '이 날 기록 없음';
+      }
+
+      /* 1) 메모·일정 먼저, 2) 남는 줄은 그날 기록 */
+      const MAX_ROWS = 6;
+      const rows = [];
+      dayLogs
+        .filter(l => l.category === 'plan' || l.category === 'note' || (l.memo && l.category !== 'check'))
+        .forEach(l => {
+          const isPlan = l.category === 'plan';
+          const text = isPlan ? l.detail : (l.detail || l.memo || '');
+          if (!String(text).trim()) return;
+          rows.push({ cls: isPlan ? 'plan' : 'memo', time: formatTime(l.timestamp), text: String(text), del: l.id });
+        });
+      if (rows.length < MAX_ROWS) {
+        dayLogs
+          .filter(l => ['feed', 'breast', 'diaper', 'sleep', 'temp', 'med', 'supp', 'wash', 'care'].indexOf(l.category) >= 0)
+          .slice(0, MAX_ROWS - rows.length)
+          .forEach(l => rows.push({ cls: 'rec', time: formatTime(l.timestamp), text: String(l.detail || ''), del: '' }));
+      }
+
+      if (!rows.length) {
+        listEl.innerHTML = '<div class="st-empty"><span>이 날은 메모도 기록도 없어요</span><span>아래에 메모를 적어 저장해 보세요</span></div>';
+        return;
+      }
+      listEl.innerHTML = rows.slice(0, 12).map(r => `
+        <div class="st-mrow ${r.cls}">
+          <span class="st-mrow-t">${escapeHtml(r.time)}</span>
+          <span class="st-mrow-x">${escapeHtml(r.text)}</span>
+          ${r.del ? `<button class="st-mrow-del" onclick="deleteLog('${r.del}')" aria-label="삭제">✕</button>` : ''}
+        </div>`).join('');
+      trimStatsMemoRows();
+    }
+
+    /* 높이가 모자라면 뒤에서부터 접고 ‘외 N건’을 붙인다 (스크롤 없이) */
+    function trimStatsMemoRows() {
+      const listEl = document.getElementById('stMemoList');
+      if (!listEl) return false;
+      const rows = Array.from(listEl.querySelectorAll('.st-mrow'));
+      if (!rows.length) return false;
+      rows.forEach(r => { r.style.display = ''; });
+      const oldMore = listEl.querySelector('.st-more-line');
+      if (oldMore) oldMore.remove();
+      let hidden = 0;
+      while (rows.length - hidden > 1 && listEl.scrollHeight > listEl.clientHeight + 1) {
+        rows[rows.length - 1 - hidden].style.display = 'none';
+        hidden++;
+      }
+      if (hidden > 0) {
+        const d = document.createElement('div');
+        d.className = 'st-more-line';
+        listEl.appendChild(d);
+        /* ‘외 N건’ 줄도 자리를 차지하다니, 안 들어가면 한 줄 더 접는다 */
+        while (listEl.scrollHeight > listEl.clientHeight + 1 && hidden < rows.length - 1) {
+          rows[rows.length - 1 - hidden].style.display = 'none';
+          hidden++;
+          d.textContent = `외 ${hidden}건`;
+        }
+        d.textContent = `외 ${hidden}건`;
+        if (listEl.scrollHeight > listEl.clientHeight + 1) d.remove();
+      }
+      return hidden > 0;
+    }
+
+    /* 오른쪽 메모 입력 — 고른 날짜의 메모로 저장 (Supabase baby_logs 연동) */
+    function saveStatsMemo() {
+      const el = document.getElementById('stMemoInput');
+      const text = el ? String(el.value || '').trim() : '';
+      if (!text) {
+        toast('메모 내용을 적어 주세요', 'warn', 2000);
+        if (el) el.focus();
+        return;
+      }
+      const dateStr = statsSelectedDate();
+      const ts = dateStr === getLocalDateStr()
+        ? Date.now()
+        : new Date(`${dateStr}T12:00:00`).getTime();
+      el.value = '';
+      addLog('note', text, 0, 0, '', null, ts);
+      toast('📝 메모를 저장했어요', 'ok', 2000);
+    }
+
+    /* ---- 통계 상세·AI 창 (전체 화면) ---- */
+    function openStatsSheet() {
+      const el = document.querySelector('.rec-sheet[data-sheet="stats"]');
+      if (!el) return;
+      document.querySelectorAll('.rec-sheet.open').forEach(s => s.classList.remove('open'));
+      el.classList.add('open');
+      try { renderStatsTab(); } catch (e) {}
+      setTimeout(() => { try { renderStatsTab(); } catch (e) {} }, 60);
+      if (typeof updateAiUi === 'function') { try { updateAiUi(); } catch (e) {} }
+    }
+
+    function closeStatsSheet() {
+      const el = document.querySelector('.rec-sheet[data-sheet="stats"]');
+      if (el) el.classList.remove('open');
+      scheduleStatsFit(60);
+    }
+
+    /* ---- 통계 탭 크기 맞춤 (--sts 배율) ---- */
+    function setStatsMode(on) {
+      document.body.classList.toggle('stats-mode', !!on);
+      if (on) scheduleStatsFit(30);
+      else {
+        document.body.style.removeProperty('--sts');
+        document.body.style.removeProperty('--stdn');
+        document.body.style.removeProperty('--stdot');
+        document.body.style.removeProperty('--stdoth');
+        document.body.classList.remove('st-wide');
+        closeStatsSheet();
+      }
+    }
+
+    let stFitTimer = null;
+    let stFitRunning = false;
+    function scheduleStatsFit(delay) {
+      clearTimeout(stFitTimer);
+      stFitTimer = setTimeout(fitStatsLayout, delay == null ? 80 : delay);
+    }
+
+    function fitStatsLayout() {
+      const panel = document.getElementById('tab-stats');
+      if (!panel) return;
+      const on = document.body.classList.contains('stats-mode') && panel.classList.contains('active');
+      if (!on) {
+        document.body.style.removeProperty('--sts');
+        document.body.style.removeProperty('--stdn');
+        document.body.style.removeProperty('--stdot');
+        document.body.style.removeProperty('--stdoth');
+        document.body.classList.remove('st-wide');
+        return;
+      }
+      const dash = document.getElementById('stDash');
+      if (!dash || stFitRunning) return;
+      stFitRunning = true;
+      try {
+        /* 넓은 화면(가로·태블릿)은 왼쪽 달력 / 오른쪽 메모 두 칸 */
+        document.body.classList.toggle('st-wide', panel.clientWidth >= 620);
+        const setS = (v) => document.body.style.setProperty('--sts', v.toFixed(3));
+        const clipped = (el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+        const bad = () => {
+          if (panel.scrollHeight > panel.clientHeight + 1 || panel.scrollWidth > panel.clientWidth + 1) return true;
+          if (dash.scrollHeight > dash.clientHeight + 1 || dash.scrollWidth > dash.clientWidth + 1) return true;
+          if (document.body.scrollHeight > document.body.clientHeight + 1) return true;
+          const items = dash.querySelectorAll('.st-cal, .st-memo, .st-cal-grid, .st-memo-list, .st-day, .st-mrow, .st-memo-write');
+          for (let i = 0; i < items.length; i++) if (clipped(items[i])) return true;
+          return false;
+        };
+        const MIN = 0.8, MAX = 1.75;
+        setS(MIN);
+        trimStatsMemoRows();                    /* 최소 배율에서도 넘치면 줄을 접는다 */
+        if (bad()) return;                       /* 아주 좁은 화면: 최소 배율 유지 */
+        let lo = MIN, hi = MAX, best = MIN;
+        for (let k = 0; k < 9; k++) {
+          const mid = (lo + hi) / 2;
+          setS(mid);
+          if (bad()) hi = mid; else { best = mid; lo = mid; }
+        }
+        setS(best);
+        /* 배율을 키운 뒤 목록이 넘치면 뒤에서부터 접는다 */
+        if (trimStatsMemoRows()) {
+          const listEl = document.getElementById('stMemoList');
+          if (listEl && listEl.scrollHeight > listEl.clientHeight + 1) setS(best * 0.97);
+        }
+        /* 달력 칸: 정사각형에 가깝게, 자리가 모자라면 남는 높이에 맞춰 채운다.
+           (태블릿처럼 세로로 긴 화면에서 칸이 길쭉해지지 않게) */
+        const grid = document.getElementById('stCalGrid');
+        if (grid && grid.children.length) {
+          const cs = getComputedStyle(grid);
+          const gapPx = parseFloat(cs.rowGap) || 2;
+          const colW = (grid.clientWidth - gapPx * 6) / 7;
+          const nRows = Math.ceil(grid.children.length / 7);
+          const avail = grid.clientHeight;
+          const rowH = Math.max(18, Math.min(colW * 1.45, (avail - gapPx * (nRows - 1)) / nRows));
+          grid.style.gridAutoRows = rowH.toFixed(1) + 'px';
+          grid.style.alignContent = 'center';
+          const num = Math.max(10, Math.min(rowH * 0.44, colW * 0.78, 40));
+          const dot = Math.max(3, Math.min(rowH * 0.13, colW * 0.16, 9));
+          document.body.style.setProperty('--stdn', num.toFixed(1) + 'px');
+          document.body.style.setProperty('--stdot', dot.toFixed(1) + 'px');
+          document.body.style.setProperty('--stdoth', (dot * 1.45).toFixed(1) + 'px');
+        }
+      } finally {
+        stFitRunning = false;
+      }
     }
 
     function updateSyncBadge(mode, text) {
@@ -4721,6 +5384,7 @@
       }
 
       updateAlertLiveInfo();
+      renderStandbyWatch();
     }
 
     function renderSummaryAndLogs() {
@@ -4886,9 +5550,119 @@
       return items;
     }
 
-    /* 가이드 배지: 출생일이 있고 ‘지금 챙길 시기’ 미완료 항목 */
-    function guidePendingNow() {
+    /* ==================================================================
+       2026-12-11 v17  대기화면: 주요 알림 · 가이드상 챙길 것
+       - 오늘 ~ 7일 이내(D-7 ~ D-day) 또는 기한 지난 가이드 항목
+       - 다곰이 심장사상충 D-7 · 위생 주기 도래도 함께
+       ================================================================== */
+    function standbyWatchItems() {
+      const out = [];
       const age = babyAgeDays();
+      if (age != null) {
+        GUIDE_VAX.concat(GUIDE_CHECKUP, GUIDE_ADMIN).forEach(it => {
+          if (isGuideDone(it.id)) return;
+          if (it.id === 'adm-preg' && age > 30) return;   /* 출산 전 전용 항목은 출산 뒤엔 감춤 */
+          const startIn = it.day - age;      /* 시작까지 남은 날 */
+          const endIn = it.dayEnd - age;     /* 마감까지 남은 날 */
+          let rank = null, badge = '', cls = '';
+          if (endIn < 0) {
+            if (endIn < -60) return;         /* 오래 지난 항목은 대기화면에 계속 띄우지 않음 */
+            rank = 0; badge = `${-endIn}일 지남`; cls = 'over';
+          } else if (endIn === 0) {
+            rank = 0; badge = '오늘 마감'; cls = 'today';
+          } else if (endIn <= 7) {
+            rank = 1; badge = `마감 D-${endIn}`; cls = 'today';
+          } else if (startIn >= 1 && startIn <= 7) {
+            rank = 2; badge = startIn === 1 ? '내일' : `D-${startIn}`;
+          }
+          if (rank != null) out.push({ rank, d: endIn, badge, cls, text: String(it.title || '') });
+        });
+      }
+
+      const hw = heartwormState();
+      if (hw && hw.last && hw.dday != null) {
+        if (hw.due) out.push({ rank: 0, d: hw.dday, badge: `${-hw.dday}일 지남`, cls: 'over', text: '다곰이 심장사상충 투약' });
+        else if (hw.dday <= 7) out.push({ rank: hw.dday === 0 ? 0 : 1, d: hw.dday, badge: hw.dday === 0 ? '오늘' : `D-${hw.dday}`, cls: hw.dday === 0 ? 'today' : '', text: '다곰이 심장사상충 투약' });
+      }
+
+      HYGIENE_ITEMS.forEach(it => {
+        if (hygieneDue(it)) out.push({ rank: 1, d: 0, badge: '주기 도래', cls: 'today', text: `${it.key} ${it.emoji}` });
+      });
+
+      const care = [];
+      SUPP_ITEMS.forEach(it => {
+        if (!careDoneToday(['supp', 'med'], it.key)) care.push(it.key);
+      });
+
+      out.sort((a, b) => (a.rank - b.rank) || (a.d - b.d) || a.text.localeCompare(b.text));
+      return { items: out, care: care.join(' · ') };
+    }
+
+    let sbwKey = '';
+    function renderStandbyWatch(force) {
+      const list = document.getElementById('sbWatchList');
+      if (!list) return;
+      const w = standbyWatchItems();
+      const key = getLocalDateStr() + '|' + w.items.map(i => i.badge + i.text).join('|') + '|' + w.care;
+      if (!force && key === sbwKey) return;
+      sbwKey = key;
+
+      const card = document.getElementById('sbWatchCard');
+      const maxRows = card && card.clientHeight > 240 ? 5 : 4;
+
+      /* 1) 오늘 ~ 7일 이내(기한 지남) 항목 → 2) 남는 자리는 오늘 챙길 영양제로 채운다 */
+      const rows = [];
+      if (!w.items.length) rows.push({ cls: 'none', badge: '', text: '일주일 내 챙길 일정 없음' });
+      w.items.slice(0, maxRows).forEach(it => rows.push({ cls: it.cls, badge: it.badge, text: it.text }));
+      if (w.care) {
+        w.care.split(' · ').forEach(name => {
+          if (rows.length < maxRows) rows.push({ cls: 'care', badge: '오늘', text: `${name} 챙기기` });
+        });
+      }
+
+      if (!rows.length) {
+        list.innerHTML = '<div class="sbw-empty"><span>일주일 내 챙길 일정 없음</span><span>지금은 여유로워요</span></div>';
+        scheduleStandbyFit(60);
+        return;
+      }
+
+      list.innerHTML = rows.map(r => `
+        <div class="sbw-item ${r.cls}">
+          ${r.badge ? `<span class="sbw-dday">${escapeHtml(r.badge)}</span>` : '<span class="sbw-dday quiet">✓</span>'}
+          <span class="sbw-text">${escapeHtml(r.text)}</span>
+        </div>`).join('');
+
+      /* 카드 높이를 넘치면 뒤에서부터 접고 ‘외 N건’을 붙인다 (스크롤 없이) */
+      const els = Array.from(list.querySelectorAll('.sbw-item'));
+      let hidden = 0;
+      while (els.length > 1 && list.scrollHeight > list.clientHeight + 1) {
+        const last = els.pop();
+        last.style.display = 'none';
+        hidden++;
+      }
+      if (hidden > 0) {
+        const more = document.createElement('div');
+        more.className = 'sbw-more-line';
+        list.appendChild(more);
+        while (list.scrollHeight > list.clientHeight + 1 && hidden < rows.length - 1) {
+          const next = els[els.length - 1] || null;
+          if (next) { next.style.display = 'none'; els.pop(); }
+          hidden++;
+          more.textContent = `외 ${hidden}건 더 있어요`;
+        }
+        more.textContent = `외 ${hidden}건 더 있어요`;
+        if (list.scrollHeight > list.clientHeight + 1) more.remove();
+      }
+      scheduleStandbyFit(60);
+    }
+
+    function openGuideFromStandby() {
+      try { setGuideSeg('baby'); } catch (e) {}
+      switchTab('tab-guide', document.getElementById('tabGuideBtn'));
+    }
+
+    /* 가이드 배지: 출생일이 있고 ‘지금 챙길 시기’ 미완료 항목 */
+    function guidePendingNow() {      const age = babyAgeDays();
       if (age == null) return [];
       return GUIDE_VAX.concat(GUIDE_CHECKUP, GUIDE_ADMIN)
         .filter(it => guideStatus(it, age) === 'now' && !isGuideDone(it.id));
@@ -6177,6 +6951,8 @@
       updateStandbyAndTimers();
       if (document.body.classList.contains('standby-mode')) scheduleStandbyFit(120);
       if (document.body.classList.contains('record-mode')) scheduleRecordFit(120);
+      if (document.body.classList.contains('stats-mode')) scheduleStatsFit(120);
+      renderStandbyWatch(true);
     }
 
     function exportCSV() {
@@ -8693,7 +9469,7 @@
 
     (function orientationListeners() {
       let t = null;
-      const later = () => { clearTimeout(t); t = setTimeout(refreshOrientation, 90); scheduleStandbyFit(200); scheduleRecordFit(200); };
+      const later = () => { clearTimeout(t); t = setTimeout(refreshOrientation, 90); scheduleStandbyFit(200); scheduleRecordFit(200); scheduleStatsFit(200); };
       window.addEventListener('resize', later);
       window.addEventListener('orientationchange', () => setTimeout(refreshOrientation, 180));
       try {
@@ -8718,7 +9494,10 @@
     window.__aiContext = (h) => aiContextText(h || 72);
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && document.querySelector('.rec-sheet.open')) closeRecSheet();
+      if (e.key !== 'Escape') return;
+      const st = document.querySelector('.rec-sheet[data-sheet="stats"].open');
+      if (st) { closeStatsSheet(); return; }
+      if (document.querySelector('.rec-sheet.open')) closeRecSheet();
     });
 
     updateAiUi();
