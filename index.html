@@ -3164,7 +3164,9 @@
        ============================================================ */
     .numw {
       display: inline-block;
-      width: 0.6em;
+      /* 주아체에서 가장 넓은 숫자(4·6)의 자폭이 0.628em 이라, 0.63em 이면 글자가 슬롯
+         밖으로 삐져나오지 않아 scrollWidth/clientWidth 가 흔들리지 않는다 */
+      width: 0.63em;
       text-align: center;
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1;
@@ -3182,8 +3184,9 @@
       font-feature-settings: "tnum" 1;
       white-space: nowrap;
     }
-    /* 카드 폭을 넘는 글자는 줄바꿈 대신 잘라 두고, fitTimeTexts()가 크기를 줄여 맞춘다 */
-    .standby-clock,
+    /* 카드 폭을 넘는 글자는 줄바꿈 대신 잘라 두고, fitTimeTexts()가 크기를 줄여 맞춘다
+       (시계는 뺀다 — 글자 잉크가 슬롯 밖으로 1px 삐져나와도 폭은 같으므로
+        카드 넘침은 fitStandbyLayout 이 --sbs 로 잡고, 초마다 크기가 출렁이지 않게 한다) */
     .sm-val,
     .rec-tile-v,
     .rec-stat-v {
@@ -4217,6 +4220,9 @@
       sbFitRunning = true;
       try {
         const setS = (v) => body.style.setProperty('--sbs', v.toFixed(3));
+        /* v21: 지난번에 줄여 둔 시간 글자 크기를 먼저 되돌려, 배율 계산이 상태에 따라
+           흔들리지 않게 한다 */
+        resetTimeFonts(panel);
         /* 카드 안의 요소가 카드 경계를 넘거나(위·아래·좌·우) 눌려 잘렸는지 */
         const cardOver = (c) => {
           if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1) return true;
@@ -4358,6 +4364,8 @@
       recFitRunning = true;
       try {
         const setS = (v) => document.body.style.setProperty('--rsc', v.toFixed(3));
+        /* v21: 지난번에 줄여 둔 시간 글자 크기를 먼저 되돌린다(배율 계산 기준을 일정하게) */
+        resetTimeFonts(panel);
         const clipped = (el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
         const clippedDeep = (el) => {
           if (clipped(el)) return true;
@@ -4400,7 +4408,13 @@
        - white-space: nowrap 이라 줄바꿈은 없고, 카드 폭을 넘을 때만 글자를 줄인다.
        - 요소마다 인라인 font-size 를 먼저 지우고(CSS 크기로 되돌리고) 다시 재서 줄인다.
        ---------------------------------------------------------------- */
-    const TIME_FIT_SEL = '.standby-clock, .sm-val, .rec-tile-v, .rec-stat-v';
+    const TIME_FIT_SEL = '.sm-val, .rec-tile-v, .rec-stat-v';
+
+    /* v21: fitTimeTexts()가 남긴 인라인 글자 크기를 지운다 (CSS 크기로 되돌림) */
+    function resetTimeFonts(scope) {
+      const els = (scope || document).querySelectorAll(TIME_FIT_SEL);
+      for (let i = 0; i < els.length; i++) els[i].style.removeProperty('font-size');
+    }
 
     function scheduleTimeFit(delay) {
       clearTimeout(timeFitTimer);
@@ -4413,16 +4427,23 @@
       for (let i = 0; i < els.length; i++) {
         const el = els[i];
         el.style.removeProperty('font-size');   /* CSS 크기로 되돌리고 다시 잰다 */
-        const avail = el.clientWidth;
+        let avail = el.clientWidth;
         if (avail <= 0) continue;
-        /* scrollWidth 는 clientWidth 보다 작아질 수 없으므로, 넘친 픽셀이 있을 때만 줄인다 */
-        const limit = avail;
-        if (el.scrollWidth <= limit) continue;
+        /* 내용 폭에 맞춰진(부모보다 작은) 요소는 잘릴 수 없으므로 그대로 둔다
+           (예: 대기 탭 시계는 글자 폭만큼만 차지해 scrollWidth 와 clientWidth 가 같음) */
+        const p = el.parentElement;
+        if (p && p.clientWidth > 0) {
+          const pcs = getComputedStyle(p);
+          const pAvail = p.clientWidth - (parseFloat(pcs.paddingLeft) || 0) - (parseFloat(pcs.paddingRight) || 0);
+          if (pAvail > avail + 1) continue;
+        }
+        /* scrollWidth 는 clientWidth 보다 작아질 수 없으므로, 넘천 픽셀이 있을 때만 줄인다 */
+        if (el.scrollWidth <= avail) continue;
         let size = parseFloat(getComputedStyle(el).fontSize);
         if (!(size > 0)) continue;
         const minSize = Math.max(8, size * 0.42);
         let guard = 0;
-        while (el.scrollWidth > limit && size > minSize && guard++ < 30) {
+        while (el.scrollWidth > avail && size > minSize && guard++ < 30) {
           size = Math.max(minSize, size * 0.94);
           el.style.fontSize = size.toFixed(2) + 'px';
         }
