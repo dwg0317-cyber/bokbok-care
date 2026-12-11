@@ -16,8 +16,11 @@
         통계 탭 AI 육아 브리핑·질문 (키 없음/실패/할당량 초과 시 기존 규칙 파서로 폴백)
    v15: Gemini 모델 자동 탐색 — /v1beta/models로 이 키의 가용 모델을 조회해 flash 계열 1순위를 자동 선택,
         선택 모델이 404(종료·이름 변경)면 자동 전환 후 재시도 · 설정에 '모델 새로고침' · AQ. 키 지원 안내 ·
-        실패 시 Google 실제 오류 메시지 표시 */
-const CACHE_NAME = 'bokbok-care-v15';
+        실패 시 Google 실제 오류 메시지 표시
+   v16: 기록 탭을 한 화면 무스크롤 대시보드로 개편 — 왼쪽(가로)/위(세로)에 오늘 통계·마지막 기록(수유·기저귀·
+        수면·체온·투약), 오른쪽(가로)/아래(세로)에 큼직한 기록 버튼 9개. 버튼을 누르면 전체 화면 입력 창이
+        열리고 저장하면 바로 돌아와 마지막 기록이 즉시 바뀐다. 화면 크기에 맞춰 글자·버튼 자동 확대(--rsc) */
+const CACHE_NAME = 'bokbok-care-v16';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
