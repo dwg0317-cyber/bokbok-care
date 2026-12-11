@@ -2064,6 +2064,532 @@
     .ai-loading { color: var(--accent-blue); font-size: 0.86rem; }
     .ai-err { color: var(--accent-red); font-size: 0.86rem; }
     button:disabled { opacity: 0.55; }
+    /* ============================================================
+       2026-12-11 v16  기록 탭: 한 화면 무스크롤 대시보드 + 큰 입력 화면
+       - 가로/넓은 화면: 왼쪽 = 통계·마지막 기록, 오른쪽 = 기록 버튼
+       - 세로/폰 화면 : 위 = 통계·마지막 기록, 아래 = 기록 버튼
+       - 버튼을 누르면 전체 화면 입력 창이 열리고, 저장하면 바로 돌아온다
+       - 어른(조부모님)도 보기 쉽게: 큰 한글 라벨 + 아이콘 + 높은 명암
+       ============================================================ */
+    body.record-mode {
+      --rsc: 1;
+      --rec-sub: #c3ccd6;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: calc(3px + var(--safe-top)) calc(8px + var(--safe-right)) calc(var(--tab-h) + 3px + var(--safe-bottom)) calc(8px + var(--safe-left));
+    }
+    html[data-theme="light"] body.record-mode { --rec-sub: #4a5560; }
+    body.record-mode #appSection {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+    /* 음성·동기화 바: 기록 탭에서는 한 줄로 접어 화면을 넓게 쓴다 */
+    body.record-mode .voice-bar {
+      position: static;
+      flex: 0 0 auto;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 12px;
+      box-shadow: none;
+    }
+    body.record-mode .voice-row { flex-wrap: nowrap; gap: 5px; }
+    body.record-mode .btn-mic { flex: 1 1 auto; min-height: 38px; padding: 4px 8px; font-size: 0.92rem; border-radius: 10px; }
+    body.record-mode .voice-row .btn-small { flex: 0 0 auto; min-height: 38px; padding: 4px 9px; font-size: 0.8rem; border-radius: 10px; white-space: nowrap; }
+    body.record-mode .btn-wake { min-height: 38px; }
+    body.record-mode #fsBtn,
+    body.record-mode #orientBtn { min-height: 38px; }
+    body.record-mode .voice-line { font-size: 0.78rem; line-height: 1.3; }
+    body.record-mode .voice-heard { display: none; }
+    body.record-mode .sync-bar { flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; padding: 3px 8px; min-height: 28px; }
+    body.record-mode .sync-status { font-size: 0.78rem; }
+    body.record-mode .sync-bar .btn-small { padding: 3px 8px; font-size: 0.74rem; }
+    body.record-mode .sync-quick { flex: 0 0 auto; }
+
+    /* 아주 좁은 폰: 음성 바를 한 줄로 유지하고 부가 버튼은 접는다 */
+    @media (max-width: 380px) {
+      body.record-mode #fsBtn,
+      body.record-mode #orientBtn { display: none; }
+      body.record-mode .btn-mic { font-size: 0.86rem; padding: 4px 6px; }
+      body.record-mode .voice-row .btn-small { font-size: 0.72rem; padding: 4px 7px; }
+      body.record-mode .voice-line { font-size: 0.7rem; }
+    }
+    @media (min-width: 700px) {
+      html[data-orientation="landscape"] body.record-mode .voice-bar { flex-direction: row; align-items: center; }
+      html[data-orientation="landscape"] body.record-mode .voice-row { flex: 0 0 auto; }
+      html[data-orientation="landscape"] body.record-mode .voice-line { flex: 1 1 auto; justify-content: flex-end; }
+    }
+
+    body.record-mode #tab-record.active {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .rec-dash {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 620px) {
+      html[data-orientation="landscape"] .rec-dash {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+      }
+    }
+
+    /* ---- 왼쪽(위): 통계 · 마지막 기록 ---- */
+    .rec-stats {
+      display: flex;
+      flex-direction: column;
+      gap: calc(5px * var(--rsc));
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .rec-stats-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+      min-width: 0;
+    }
+    .rec-stats-title {
+      font-size: calc(13px * var(--rsc));
+      font-weight: 900;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rec-stats-hint {
+      font-size: calc(10.5px * var(--rsc));
+      color: var(--rec-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 520px) {
+      .rec-stats-hint { display: none; }
+    }
+    .rec-sum {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 0.92fr 0.92fr 0.92fr 1.24fr;
+      gap: calc(6px * var(--rsc));
+      min-width: 0;
+    }
+    .rec-stat {
+      background: var(--bg-card);
+      border: calc(1px + 1px * var(--rsc)) solid var(--border);
+      border-radius: calc(11px * var(--rsc));
+      padding: calc(4px * var(--rsc)) calc(3px * var(--rsc));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .rec-stat > * { flex: 0 0 auto; max-width: 100%; }
+    .rec-stat-l {
+      font-size: min(calc(10.5px * var(--rsc)), 12.5px);
+      font-weight: 700;
+      color: var(--rec-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .rec-stat-v {
+      font-size: min(calc(16px * var(--rsc)), 20px);
+      font-weight: 900;
+      line-height: 1.12;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .rec-sum .rec-stat:nth-child(1) .rec-stat-v { color: var(--c-blue); }
+    .rec-sum .rec-stat:nth-child(2) .rec-stat-v { color: var(--c-green); }
+    .rec-sum .rec-stat:nth-child(3) .rec-stat-v { color: var(--c-diaper); }
+    .rec-sum .rec-stat:nth-child(4) .rec-stat-v { color: var(--c-sleep); }
+
+    .rec-tiles {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
+      gap: calc(6px * var(--rsc));
+      min-width: 0;
+    }
+    @media (min-width: 620px) {
+      html[data-orientation="landscape"] .rec-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      html[data-orientation="landscape"] .rec-tile { grid-column: span 2; }
+      html[data-orientation="landscape"] .rec-tile.temp,
+      html[data-orientation="landscape"] .rec-tile.med { grid-column: span 3; }
+    }
+    @media (max-width: 619px) {
+      .rec-tile:last-child { grid-column: 1 / -1; }
+    }
+    /* 아주 작은 화면: 타일 설명줄을 접어 숫자를 크게 유지 */
+    @media (max-height: 620px) and (max-width: 380px) {
+      .rec-tile-s { display: none; }
+    }
+    .rec-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: calc(4px * var(--rsc)) solid var(--border);
+      border-radius: calc(13px * var(--rsc));
+      padding: calc(5px * var(--rsc)) calc(8px * var(--rsc));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: calc(1px * var(--rsc));
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .rec-tile > * { flex: 0 0 auto; max-width: 100%; }
+    .rec-tile:active { transform: scale(0.985); }
+    .rec-tile.feed { border-left-color: var(--accent-blue); }
+    .rec-tile.diaper { border-left-color: var(--accent-amber); }
+    .rec-tile.sleep { border-left-color: var(--accent-cyan); }
+    .rec-tile.temp { border-left-color: #f78166; }
+    .rec-tile.med { border-left-color: var(--accent-pink); }
+    .rec-tile-h {
+      font-size: calc(11px * var(--rsc));
+      font-weight: 800;
+      color: var(--rec-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rec-tile-v {
+      font-size: calc(21px * var(--rsc));
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .rec-tile.feed .rec-tile-v { color: var(--c-feed); }
+    .rec-tile.diaper .rec-tile-v { color: var(--c-diaper); }
+    .rec-tile.sleep .rec-tile-v { color: var(--c-sleep); }
+    .rec-tile.temp .rec-tile-v { color: var(--c-temp); }
+    .rec-tile.med .rec-tile-v { color: #ff9bce; }
+    html[data-theme="light"] .rec-tile.temp .rec-tile-v { color: #b03a20; }
+    html[data-theme="light"] .rec-tile.med .rec-tile-v { color: #a82c72; }
+    html[data-theme="light"] .rec-tile.feed .rec-tile-v { color: #0a58ca; }
+    html[data-theme="light"] .rec-tile.diaper .rec-tile-v { color: #8a6100; }
+    html[data-theme="light"] .rec-tile.sleep .rec-tile-v { color: #0b6f77; }
+    .rec-tile-s {
+      font-size: calc(10.5px * var(--rsc));
+      color: var(--rec-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---- 오른쪽(아래): 기록 버튼 9개 ---- */
+    .rec-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
+      gap: calc(7px * var(--rsc));
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .rec-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(1px * var(--rsc));
+      padding: calc(3px * var(--rsc)) calc(3px * var(--rsc));
+      border-radius: calc(14px * var(--rsc));
+      background: var(--bg-btn);
+      border: calc(1px + 1px * var(--rsc)) solid var(--border);
+      color: var(--text-main);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      text-align: center;
+    }
+    .rec-btn > * { flex: 0 0 auto; max-width: 100%; }
+    .rec-btn:active { transform: scale(0.97); }
+    .rec-btn-ico { font-size: calc(26px * var(--rsc)); line-height: 1; }
+    .rec-btn-t {
+      font-size: calc(14px * var(--rsc));
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--text-main);
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
+      max-height: calc(2.4em);
+      overflow: hidden;
+    }
+    .rec-btn-s {
+      font-size: calc(10px * var(--rsc));
+      font-weight: 700;
+      color: var(--rec-sub);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rec-btn.act-feed { background: rgba(56, 139, 253, 0.16); border-color: rgba(88, 166, 255, 0.75); }
+    .rec-btn.act-diaper { background: rgba(210, 153, 34, 0.15); border-color: rgba(227, 179, 65, 0.75); }
+    .rec-btn.act-temp { background: rgba(247, 129, 102, 0.14); border-color: rgba(247, 129, 102, 0.75); }
+    .rec-btn.act-med { background: rgba(219, 97, 162, 0.15); border-color: rgba(255, 155, 206, 0.75); }
+    .rec-btn.act-sleep { background: rgba(57, 197, 207, 0.14); border-color: rgba(86, 212, 221, 0.75); }
+    .rec-btn.act-sleep.on { background: rgba(46, 160, 67, 0.28); border-color: #3fb950; animation: pulse 1.8s infinite; }
+    .rec-btn.act-growth { background: rgba(126, 231, 135, 0.12); border-color: rgba(126, 231, 135, 0.6); }
+    .rec-btn.act-note { background: rgba(137, 87, 229, 0.16); border-color: rgba(188, 140, 255, 0.7); }
+    .rec-btn.act-ai { background: rgba(56, 139, 253, 0.1); border-color: rgba(88, 166, 255, 0.5); }
+    .rec-btn.act-log { background: rgba(139, 148, 158, 0.14); border-color: rgba(139, 148, 158, 0.65); }
+
+    /* ---- 전체 화면 입력 창 ---- */
+    .rec-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 96;
+      display: none;
+      background: rgba(0, 0, 0, 0.6);
+    }
+    .rec-sheet.open { display: flex; align-items: stretch; justify-content: center; }
+    .rec-sheet-panel {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: var(--bg-card);
+      padding: calc(8px + var(--safe-top)) calc(10px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(10px + var(--safe-left));
+      overflow: hidden;
+    }
+    @media (min-width: 640px) and (min-height: 620px) {
+      .rec-sheet { align-items: center; padding: 18px; }
+      .rec-sheet-panel {
+        height: auto;
+        max-height: calc(100dvh - 36px);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+      }
+    }
+    .rec-sheet-head { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .rec-sheet-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 1.2rem;
+      font-weight: 900;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .rec-sheet-state { flex: 0 0 auto; font-size: 0.8rem; font-weight: 800; color: var(--text-sub); }
+    .rec-sheet-close { flex: 0 0 auto; padding: 9px 14px; font-size: 0.95rem; font-weight: 900; border-radius: 12px; }
+    .rec-sheet-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .rec-field {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .rec-field-l { font-size: 0.88rem; font-weight: 900; color: var(--text-main); }
+    .rec-value {
+      font-family: inherit;
+      text-align: center;
+      font-size: clamp(2rem, 7vh, 3.1rem);
+      font-weight: 900;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+    .rec-value small { font-size: 0.42em; font-weight: 800; color: var(--text-sub); margin-left: 4px; }
+    .rec-value.temp { color: var(--c-temp); }
+    .rec-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .rec-steps button {
+      min-height: 54px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      border-radius: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .rec-steps.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .rec-steps.six button { min-height: 50px; font-size: 1rem; padding: 6px 0; }
+    .rec-chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .rec-chips button { min-height: 46px; font-size: 0.95rem; font-weight: 800; border-radius: 12px; }
+    .rec-chips.wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rec-save-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .rec-save-row.one { grid-template-columns: minmax(0, 1fr); }
+    .rec-save {
+      min-height: 62px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      border-radius: 16px;
+      background: rgba(46, 160, 67, 0.22);
+      border: 2px solid var(--accent-green);
+      color: #7ee787;
+    }
+    html[data-theme="light"] .rec-save { color: #1a7f37; }
+    .rec-save.alt {
+      background: rgba(56, 139, 253, 0.2);
+      border-color: var(--accent-blue);
+      color: #79c0ff;
+    }
+    html[data-theme="light"] .rec-save.alt { color: #0a58ca; }
+    .rec-save.warm {
+      background: rgba(219, 97, 162, 0.2);
+      border-color: var(--accent-pink);
+      color: #ff9bce;
+    }
+    html[data-theme="light"] .rec-save.warm { color: #a82c72; }
+    .rec-save.temp {
+      background: rgba(247, 129, 102, 0.2);
+      border-color: #f78166;
+      color: #ffa198;
+    }
+    html[data-theme="light"] .rec-save.temp { color: #b03a20; }
+    .rec-sub-card {
+      background: var(--bg-main);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rec-sub-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .rec-sub-title span { font-size: 0.8rem; font-weight: 700; color: var(--text-sub); }
+    .rec-timer {
+      font-family: inherit;
+      text-align: center;
+      font-size: clamp(1.7rem, 5.4vh, 2.4rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      padding: 4px;
+      color: var(--c-green);
+    }
+    .rec-time-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .rec-time-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      min-width: 0;
+      white-space: nowrap;
+    }
+    .rec-time-row input { flex: 1 1 auto; min-width: 0; padding: 8px 10px; }
+    .rec-small { padding: 9px 12px; font-size: 0.86rem; font-weight: 800; border-radius: 11px; white-space: nowrap; }
+    .rec-sheet-body input[type="text"],
+    .rec-sheet-body input[type="number"],
+    .rec-sheet-body textarea { min-height: 48px; font-size: 17px; padding: 11px 12px; }
+    .rec-sheet-body textarea { resize: none; }
+    .rec-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .rec-big-btn {
+      min-height: clamp(74px, 15vh, 120px);
+      font-size: 1.3rem;
+      font-weight: 900;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      line-height: 1.15;
+    }
+    .rec-big-btn small { font-size: 0.72rem; font-weight: 700; color: var(--text-sub); }
+    .rec-big-btn.pee { border-width: 2px; border-color: var(--accent-amber); color: #e3b341; background: rgba(210, 153, 34, 0.14); }
+    .rec-big-btn.poop { border-width: 2px; border-color: #bc8cff; color: #d2a8ff; background: rgba(137, 87, 229, 0.16); }
+    html[data-theme="light"] .rec-big-btn.poop { color: #6a2fb5; }
+    html[data-theme="light"] .rec-big-btn.pee { color: #8a6100; }
+    .rec-sheet-note { font-size: 0.84rem; line-height: 1.5; color: var(--text-sub); margin: 0; }
+    .rec-cols { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+    .rec-col { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+    /* 가로(높이가 낮은) 화면: 입력 칸을 좌우로 나눠 스크롤 없이 */
+    @media (min-width: 600px) and (max-height: 640px) {
+      .rec-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 9px; }
+    }
+    /* 높이가 낮은 화면: 글자·버튼을 조금 줄여 한 화면에 */
+    @media (max-height: 640px) {
+      .rec-sheet-body { gap: 5px; }
+      .rec-field, .rec-sub-card { padding: 7px; gap: 5px; }
+      .rec-chips.wrap button { min-height: 34px; font-size: 0.86rem; }
+      .rec-col, .rec-cols { gap: 6px; }
+      .rec-value { font-size: clamp(1.55rem, 5vh, 2.3rem); }
+      .rec-timer { font-size: 1.4rem; }
+      .rec-steps button { min-height: 46px; }
+      .rec-steps.six button { min-height: 40px; font-size: 0.95rem; }
+      .rec-chips button { min-height: 38px; font-size: 0.9rem; }
+      .rec-save { min-height: 50px; font-size: 1rem; }
+      .rec-big-btn { min-height: 70px; font-size: 1.15rem; }
+      .rec-sheet-body input[type="text"],
+      .rec-sheet-body input[type="number"],
+      .rec-sheet-body textarea { min-height: 42px; }
+      .rec-sheet-body .ai-input-row input { min-height: 42px; }
+    }
+    .rec-log-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .rec-log-tools .filter-group { flex: 1 1 auto; }
+    .rec-sheet .log-list { max-height: none; flex: 1 1 auto; min-height: 140px; overflow-y: auto; }
+    .rec-sheet .ai-input-row input { min-height: 50px; font-size: 17px; }
+    .rec-sheet .ai-status { font-size: 0.88rem; }
+
   </style>
 </head>
 <body>
@@ -2197,132 +2723,190 @@
       </div>
     </section>
 
-    <!-- 2탭: 기록용 -->
+    <!-- 2탭: 기록 — 한 화면 대시보드(왼쪽/위: 통계·마지막 기록 · 오른쪽/아래: 기록 버튼) -->
     <section id="tab-record" class="tab-panel">
-      <div class="card" id="aiInputCard">
-        <div class="section-title">
-          <span>✨ AI 자연어 입력</span>
-          <span class="bottle-state" id="aiBarState">키 없음</span>
-        </div>
-        <div class="ai-input-row">
-          <input type="text" id="aiNaturalInput" maxlength="200" placeholder="예: 아까 분유 140 먹고 소변 봤고 트림 잘했어" onkeydown="if(event.key==='Enter'){event.preventDefault();runAiNaturalInput();}" />
-          <button class="btn-small btn-primary" id="aiNaturalBtn" onclick="runAiNaturalInput()">기록</button>
-        </div>
-        <div class="ai-status" id="aiNaturalResult"></div>
-        <div class="ai-note-line" id="aiNaturalNote">설정 › ✨ AI 설정에서 Gemini API 키를 저장하면 한 문장에 여러 기록을 한 번에 남길 수 있어요.</div>
-      </div>
+      <div class="rec-dash" id="recDash">
 
-      <div class="card">
-        <div class="top-grid">
-          <div class="elapsed-card feed">
-            <div class="elapsed-label">마지막 수유 후 경과</div>
-            <div class="elapsed-val" id="elapsedFeed" style="color:var(--c-feed);">기록 없음</div>
-            <div class="elapsed-sub" id="subFeed">첫 수유를 기록해 주세요.</div>
+        <!-- 통계 · 마지막 기록 -->
+        <div class="rec-stats">
+          <div class="rec-stats-head">
+            <span class="rec-stats-title"><b id="recSumDate">오늘</b> 요약</span>
+            <span class="rec-stats-hint">마지막 기록을 크게 보여드려요</span>
           </div>
-          <div class="elapsed-card diaper">
-            <div class="elapsed-label">마지막 기저귀 후 경과</div>
-            <div class="elapsed-val" id="elapsedDiaper" style="color:var(--c-diaper);">기록 없음</div>
-            <div class="elapsed-sub" id="subDiaper">기저귀 기록이 없습니다.</div>
-          </div>
-          <div class="elapsed-card sleep">
-            <div class="elapsed-label">마지막 수면/기상 후 경과</div>
-            <div class="elapsed-val" id="elapsedSleep" style="color:var(--c-sleep);">기록 없음</div>
-            <div class="elapsed-sub" id="subSleep">수면 기록이 없습니다.</div>
-          </div>
-        </div>
 
-        <div class="summary-header">
-          <span style="font-size:0.9rem; font-weight:700;">📅 선택 날짜 누적 요약</span>
-          <div class="date-picker-group">
-            <input type="date" id="selectedDateInput" onchange="onDateInputChange(this.value)" />
-            <button class="btn-small" onclick="setTodayDate()">오늘</button>
-          </div>
-        </div>
-
-        <div class="summary-bar">
-          <div class="stat-box">
-            <div class="stat-title">총 수유량</div>
-            <div class="stat-num" id="sumMl" style="color:var(--c-blue);">0 ml</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-title">수유 횟수</div>
-            <div class="stat-num" id="sumFeedCount" style="color:var(--c-green);">0 회</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-title">기저귀</div>
-            <div class="stat-num" id="sumDiaperCount" style="color:var(--c-diaper);">0 회</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-title">누적 수면</div>
-            <div class="stat-num" id="sumSleepMin" style="color:var(--c-sleep);">0분</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-title">최근 체온 / 투약</div>
-            <div class="stat-num" id="sumHealth" style="color:var(--c-temp); font-size:0.98rem;">-</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="option-row">
-          <input type="datetime-local" id="customTimeInput" />
-          <input type="text" id="memoInput" placeholder="메모 (게워냄, 보챔, 소아과 등)" />
-          <div style="display:flex; gap:6px;">
-            <button class="btn-small" onclick="resetCustomTime()">현재시각</button>
-            <button class="btn-small btn-primary" onclick="addNoteOnly()">메모 저장</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="main-grid">
-        <div class="card">
-          <div class="section-title">🍼 분유 · 유축 기록</div>
-          <div class="value-control ml-control">
-            <div class="big-num" style="color:var(--c-blue);"><span id="mlAmount">100</span> ml</div>
-            <div class="step-grid">
-              <button class="step-btn" onclick="adjustMl(-10)">-10</button>
-              <button class="step-btn" onclick="adjustMl(-5)">-5</button>
-              <button class="step-btn" onclick="adjustMl(-1)">-1</button>
-              <button class="step-btn" onclick="adjustMl(1)">+1</button>
-              <button class="step-btn" onclick="adjustMl(5)">+5</button>
-              <button class="step-btn" onclick="adjustMl(10)">+10</button>
+          <div class="rec-sum">
+            <div class="rec-stat">
+              <div class="rec-stat-l">총 수유량</div>
+              <div class="rec-stat-v" id="sumMl">0 ml</div>
             </div>
-          </div>
-          <div class="preset-grid">
-            <button class="preset-btn" onclick="setMl(60)">60ml</button>
-            <button class="preset-btn" onclick="setMl(80)">80ml</button>
-            <button class="preset-btn" onclick="setMl(100)">100ml</button>
-            <button class="preset-btn" onclick="setMl(120)">120ml</button>
-          </div>
-          <div class="btn-row">
-            <button class="btn-primary" onclick="recordBottle('분유')">분유 기록</button>
-            <button class="btn-primary" onclick="recordBottle('유축')">유축 수유 기록</button>
-          </div>
-        </div>
-
-        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
-          <div>
-            <div class="section-title">
-              <span>🤱 직수 타이머</span>
-              <span id="activeSideLabel" style="font-size:0.84rem; color:var(--text-sub);">대기 중</span>
+            <div class="rec-stat">
+              <div class="rec-stat-l">수유 횟수</div>
+              <div class="rec-stat-v" id="sumFeedCount">0 회</div>
             </div>
-            <div class="timer-display" id="breastTimerDisplay">00:00</div>
-            <div class="btn-row">
-              <button id="btnLeft" onclick="toggleBreast('왼쪽 직수')">왼쪽 시작</button>
-              <button id="btnRight" onclick="toggleBreast('오른쪽 직수')">오른쪽 시작</button>
+            <div class="rec-stat">
+              <div class="rec-stat-l">기저귀</div>
+              <div class="rec-stat-v" id="sumDiaperCount">0 회</div>
+            </div>
+            <div class="rec-stat">
+              <div class="rec-stat-l">잠잔 시간</div>
+              <div class="rec-stat-v" id="sumSleepMin">0분</div>
             </div>
           </div>
 
-          <div>
-            <div class="section-title">🧷 기저귀 · 💤 수면 원터치</div>
-            <div class="quick-grid">
-              <button class="btn-pee" onclick="addLog('diaper', '소변 기저귀')">💧 소변</button>
-              <button class="btn-poop" onclick="togglePoopPanel()">💩 대변</button>
-              <button class="btn-sleep" id="btnSleep" onclick="toggleSleep()">💤 수면 시작</button>
+          <div class="rec-tiles">
+            <div class="rec-tile feed" role="button" tabindex="0" onclick="openRecSheet('feed')">
+              <div class="rec-tile-h">🍼 마지막 수유 후</div>
+              <div class="rec-tile-v" id="elapsedFeed">기록 없음</div>
+              <div class="rec-tile-s" id="subFeed">첫 수유를 기록해 주세요.</div>
+            </div>
+            <div class="rec-tile diaper" role="button" tabindex="0" onclick="openRecSheet('diaper')">
+              <div class="rec-tile-h">🧷 마지막 기저귀 후</div>
+              <div class="rec-tile-v" id="elapsedDiaper">기록 없음</div>
+              <div class="rec-tile-s" id="subDiaper">기저귀 기록이 없습니다.</div>
+            </div>
+            <div class="rec-tile sleep" role="button" tabindex="0" onclick="recSleepToggle()">
+              <div class="rec-tile-h">💤 마지막 수면 후</div>
+              <div class="rec-tile-v" id="elapsedSleep">기록 없음</div>
+              <div class="rec-tile-s" id="subSleep">수면 기록이 없습니다.</div>
+            </div>
+            <div class="rec-tile temp" role="button" tabindex="0" onclick="openRecSheet('temp')">
+              <div class="rec-tile-h">🌡️ 마지막 체온</div>
+              <div class="rec-tile-v" id="recLastTemp">-</div>
+              <div class="rec-tile-s" id="recLastTempSub">체온을 재고 기록해 주세요.</div>
+            </div>
+            <div class="rec-tile med" role="button" tabindex="0" onclick="openRecSheet('med')">
+              <div class="rec-tile-h">💊 마지막 투약</div>
+              <div class="rec-tile-v" id="recLastMed">-</div>
+              <div class="rec-tile-s" id="recLastMedSub">약·영양제를 기록해 주세요.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 기록 버튼 (누르면 입력 화면이 열립니다) -->
+        <div class="rec-actions">
+          <button class="rec-btn act-feed" onclick="openRecSheet('feed')">
+            <span class="rec-btn-ico">🍼</span>
+            <span class="rec-btn-t">수유 기록</span>
+            <span class="rec-btn-s">분유 · 유축 · 직수</span>
+          </button>
+          <button class="rec-btn act-diaper" onclick="openRecSheet('diaper')">
+            <span class="rec-btn-ico">🧷</span>
+            <span class="rec-btn-t">기저귀</span>
+            <span class="rec-btn-s">소변 · 대변</span>
+          </button>
+          <button class="rec-btn act-temp" onclick="openRecSheet('temp')">
+            <span class="rec-btn-ico">🌡️</span>
+            <span class="rec-btn-t">체온 기록</span>
+            <span class="rec-btn-s">열이 날 때</span>
+          </button>
+          <button class="rec-btn act-med" onclick="openRecSheet('med')">
+            <span class="rec-btn-ico">💊</span>
+            <span class="rec-btn-t">투약 기록</span>
+            <span class="rec-btn-s">약 · 영양제</span>
+          </button>
+          <button class="rec-btn act-sleep" id="recSleepBtn" onclick="recSleepToggle()">
+            <span class="rec-btn-ico">💤</span>
+            <span class="rec-btn-t">수면 기록</span>
+            <span class="rec-btn-s" id="recSleepSub">잠들었어요</span>
+          </button>
+          <button class="rec-btn act-growth" onclick="openRecSheet('growth')">
+            <span class="rec-btn-ico">⚖️</span>
+            <span class="rec-btn-t">성장 기록</span>
+            <span class="rec-btn-s">몸무게 · 키</span>
+          </button>
+          <button class="rec-btn act-note" onclick="openRecSheet('note')">
+            <span class="rec-btn-ico">📝</span>
+            <span class="rec-btn-t">메모</span>
+            <span class="rec-btn-s">보챔 · 병원</span>
+          </button>
+          <button class="rec-btn act-ai" onclick="openRecSheet('ai')">
+            <span class="rec-btn-ico">✨</span>
+            <span class="rec-btn-t">한 줄 기록</span>
+            <span class="rec-btn-s">문장으로 한 번에</span>
+          </button>
+          <button class="rec-btn act-log" onclick="openRecSheet('log')">
+            <span class="rec-btn-ico">📋</span>
+            <span class="rec-btn-t">오늘 기록</span>
+            <span class="rec-btn-s">목록 · 삭제</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 입력 화면: 수유 ================= -->
+      <div class="rec-sheet" data-sheet="feed" onclick="if (event.target === this) closeRecSheet()">
+        <div class="rec-sheet-panel">
+          <div class="rec-sheet-head">
+            <span class="rec-sheet-title">🍼 수유 기록</span>
+            <button class="rec-sheet-close" onclick="closeRecSheet()">✕ 닫기</button>
+          </div>
+          <div class="rec-sheet-body">
+            <div class="rec-cols">
+            <div class="rec-col">
+            <div class="rec-field">
+              <div class="rec-field-l">얼마나 먹였나요?</div>
+              <div class="rec-value"><span id="mlAmount">100</span><small>ml</small></div>
+              <div class="rec-steps six">
+                <button onclick="adjustMl(-10)">−10</button>
+                <button onclick="adjustMl(-5)">−5</button>
+                <button onclick="adjustMl(-1)">−1</button>
+                <button onclick="adjustMl(1)">+1</button>
+                <button onclick="adjustMl(5)">+5</button>
+                <button onclick="adjustMl(10)">+10</button>
+              </div>
+              <div class="rec-chips">
+                <button onclick="setMl(60)">60</button>
+                <button onclick="setMl(80)">80</button>
+                <button onclick="setMl(100)">100</button>
+                <button onclick="setMl(120)">120</button>
+                <button onclick="setMl(140)">140</button>
+              </div>
+            </div>
+
+            <div class="rec-save-row">
+              <button class="rec-save" onclick="recSaveBottle('분유')">🍼 분유로 기록</button>
+              <button class="rec-save alt" onclick="recSaveBottle('유축')">🤱 유축으로 기록</button>
+            </div>
+            </div>
+
+            <div class="rec-col">
+            <div class="rec-sub-card">
+              <div class="rec-sub-title">
+                <span>🤱 직접 먹이기(직수) 타이머</span>
+                <span id="activeSideLabel">대기 중</span>
+              </div>
+              <div class="rec-timer" id="breastTimerDisplay">00:00</div>
+              <div class="rec-save-row">
+                <button id="btnLeft" onclick="toggleBreast('왼쪽 직수')">왼쪽 시작</button>
+                <button id="btnRight" onclick="toggleBreast('오른쪽 직수')">오른쪽 시작</button>
+              </div>
+            </div>
+
+            <div class="rec-time-row">
+              <label>기록 시각 <input type="datetime-local" class="rec-time-input" /></label>
+              <button class="rec-small" onclick="resetCustomTime()">지금</button>
+            </div>
+            <input type="text" class="rec-sheet-memo" placeholder="메모 (선택) 예: 트림 잘했어요" />
+            </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 입력 화면: 기저귀 ================= -->
+      <div class="rec-sheet" data-sheet="diaper" onclick="if (event.target === this) closeRecSheet()">
+        <div class="rec-sheet-panel">
+          <div class="rec-sheet-head">
+            <span class="rec-sheet-title">🧷 기저귀 기록</span>
+            <button class="rec-sheet-close" onclick="closeRecSheet()">✕ 닫기</button>
+          </div>
+          <div class="rec-sheet-body">
+            <div class="rec-two">
+              <button class="rec-big-btn pee" onclick="recSaveDiaper('소변 기저귀')">💧 소변<small>오줌 기저귀</small></button>
+              <button class="rec-big-btn poop" onclick="togglePoopPanel()">💩 대변<small>응가 기저귀</small></button>
             </div>
 
             <div class="poop-panel" id="poopPanel">
-              <div style="font-size:0.84rem; color:var(--accent-purple); font-weight:700; margin-bottom:8px;">대변 상태 태그 선택</div>
+              <div style="font-size:0.86rem; color:var(--accent-purple); font-weight:900; margin-bottom:8px;">대변 상태를 골라 주세요 (안 골라도 저장돼요)</div>
               <div class="tag-chips" id="poopTagChips">
                 <button type="button" class="tag-chip" data-tag="황금변" onclick="selectPoopTag(this)">황금변</button>
                 <button type="button" class="tag-chip" data-tag="묽음/설사" onclick="selectPoopTag(this)">묽음/설사</button>
@@ -2330,74 +2914,178 @@
                 <button type="button" class="tag-chip" data-tag="녹변" onclick="selectPoopTag(this)">녹변</button>
                 <button type="button" class="tag-chip" data-tag="소량" onclick="selectPoopTag(this)">소량</button>
               </div>
-              <div class="btn-row">
-                <button class="btn-small" onclick="togglePoopPanel()">취소</button>
-                <button class="btn-small btn-primary" onclick="confirmPoopRecord()">대변 기록 저장</button>
+              <div class="rec-save-row">
+                <button class="rec-small" onclick="togglePoopPanel()">취소</button>
+                <button class="rec-save warm" onclick="recSavePoop()">💩 대변 기록</button>
               </div>
+            </div>
+
+            <div class="rec-time-row">
+              <label>기록 시각 <input type="datetime-local" class="rec-time-input" /></label>
+              <button class="rec-small" onclick="resetCustomTime()">지금</button>
+            </div>
+            <input type="text" class="rec-sheet-memo" placeholder="메모 (선택) 예: 양이 많았어요" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 입력 화면: 체온 ================= -->
+      <div class="rec-sheet" data-sheet="temp" onclick="if (event.target === this) closeRecSheet()">
+        <div class="rec-sheet-panel">
+          <div class="rec-sheet-head">
+            <span class="rec-sheet-title">🌡️ 체온 기록</span>
+            <button class="rec-sheet-close" onclick="closeRecSheet()">✕ 닫기</button>
+          </div>
+          <div class="rec-sheet-body">
+            <div class="rec-field">
+              <div class="rec-field-l">지금 체온은?</div>
+              <div class="rec-value temp" id="tempDisplay">36.5°C</div>
+              <div class="rec-two">
+                <button style="min-height:58px; font-size:1.1rem; font-weight:900; border-radius:14px;" onclick="adjustTemp(-0.1)">− 0.1 낮추기</button>
+                <button style="min-height:58px; font-size:1.1rem; font-weight:900; border-radius:14px;" onclick="adjustTemp(0.1)">+ 0.1 올리기</button>
+              </div>
+              <div class="rec-chips">
+                <button onclick="setTemp(36.5)">36.5</button>
+                <button onclick="setTemp(37.0)">37.0</button>
+                <button onclick="setTemp(37.5)">37.5</button>
+                <button onclick="setTemp(38.0)">38.0</button>
+                <button onclick="setTemp(38.5)">38.5</button>
+              </div>
+            </div>
+            <div class="rec-save-row one">
+              <button class="rec-save temp" onclick="recSaveTemp()">🌡️ 체온 기록하기</button>
+            </div>
+            <p class="rec-sheet-note">37.5도부터는 <b>발열 주의</b>로 함께 표시돼요.</p>
+            <div class="rec-time-row">
+              <label>기록 시각 <input type="datetime-local" class="rec-time-input" /></label>
+              <button class="rec-small" onclick="resetCustomTime()">지금</button>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="main-grid">
-        <div class="card">
-          <div class="section-title">🌡️ 체온 기록</div>
-          <div class="value-control">
-            <button onclick="adjustTemp(-0.1)" style="padding: 10px 18px;">-0.1</button>
-            <div class="big-num" id="tempDisplay" style="color:var(--c-temp);">36.5°C</div>
-            <button onclick="adjustTemp(0.1)" style="padding: 10px 18px;">+0.1</button>
+      <!-- ================= 입력 화면: 투약 ================= -->
+      <div class="rec-sheet" data-sheet="med" onclick="if (event.target === this) closeRecSheet()">
+        <div class="rec-sheet-panel">
+          <div class="rec-sheet-head">
+            <span class="rec-sheet-title">💊 투약 기록</span>
+            <button class="rec-sheet-close" onclick="closeRecSheet()">✕ 닫기</button>
           </div>
-          <div class="preset-grid">
-            <button class="preset-btn" onclick="setTemp(36.5)">36.5°</button>
-            <button class="preset-btn" onclick="setTemp(37.0)">37.0°</button>
-            <button class="preset-btn" onclick="setTemp(37.5)">37.5°</button>
-            <button class="preset-btn" onclick="setTemp(38.0)">38.0°</button>
+          <div class="rec-sheet-body">
+            <div class="rec-field">
+              <div class="rec-field-l">무엇을 먹였나요?</div>
+              <input type="text" id="medNameInput" placeholder="예: 비타민D, 유산균, 해열제" />
+              <div class="rec-chips wrap">
+                <button onclick="setMed('비타민D')">🌞 비타민D</button>
+                <button onclick="setMed('유산균')">🦠 유산균</button>
+                <button onclick="setMed('해열제')">🌡️ 해열제</button>
+                <button onclick="setMed('철분제')">💊 철분제</button>
+              </div>
+            </div>
+            <div class="rec-save-row one">
+              <button class="rec-save warm" onclick="recSaveMed()">💊 투약 기록하기</button>
+            </div>
+            <div class="rec-time-row">
+              <label>기록 시각 <input type="datetime-local" class="rec-time-input" /></label>
+              <button class="rec-small" onclick="resetCustomTime()">지금</button>
+            </div>
+            <input type="text" class="rec-sheet-memo" placeholder="메모 (선택) 예: 5ml 먹임" />
           </div>
-          <button class="btn-temp" style="width:100%;" onclick="recordTemp()">체온 기록 저장</button>
-        </div>
-
-        <div class="card">
-          <div class="section-title">💊 투약 기록</div>
-          <div class="med-row">
-            <input type="text" id="medNameInput" placeholder="약/영양제 이름 (비타민D, 유산균 등)" />
-            <button class="btn-small" onclick="document.getElementById('medNameInput').value=''">지움</button>
-          </div>
-          <div class="preset-grid">
-            <button class="preset-btn" onclick="setMed('비타민D')">비타민D</button>
-            <button class="preset-btn" onclick="setMed('유산균')">유산균</button>
-            <button class="preset-btn" onclick="setMed('해열제')">해열제</button>
-            <button class="preset-btn" onclick="setMed('철분제')">철분제</button>
-          </div>
-          <button class="btn-med" style="width:100%;" onclick="recordMed()">투약 기록 저장</button>
-        </div>
-
-        <div class="card">
-          <div class="section-title">⚖️ 성장 기록</div>
-          <div class="growth-input-row">
-            <label>몸무게 (kg)
-              <input type="number" id="growthWeightInput" inputmode="decimal" step="0.01" min="0.5" max="30" placeholder="3.42" />
-            </label>
-            <label>키 (cm)
-              <input type="number" id="growthHeightInput" inputmode="decimal" step="0.1" min="20" max="150" placeholder="50.5" />
-            </label>
-          </div>
-          <button class="btn-small btn-primary" style="width:100%;" onclick="recordGrowth()">성장 기록 저장</button>
-          <div class="theme-note" id="growthLastNote">몸무게·키 중 하나만 넣어도 저장돼요.</div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="log-toolbar">
-          <div class="filter-group">
-            <button class="btn-small filter-active" data-filter="all" onclick="setFilter('all', this)">전체</button>
-            <button class="btn-small" data-filter="feedGroup" onclick="setFilter('feedGroup', this)">수유</button>
-            <button class="btn-small" data-filter="diaper" onclick="setFilter('diaper', this)">기저귀</button>
-            <button class="btn-small" data-filter="sleep" onclick="setFilter('sleep', this)">수면</button>
-            <button class="btn-small" data-filter="healthGroup" onclick="setFilter('healthGroup', this)">체온·투약</button>
-            <button class="btn-small" data-filter="note" onclick="setFilter('note', this)">메모</button>
+      <!-- ================= 입력 화면: 성장 ================= -->
+      <div class="rec-sheet" data-sheet="growth" onclick="if (event.target === this) closeRecSheet()">
+        <div class="rec-sheet-panel">
+          <div class="rec-sheet-head">
+            <span class="rec-sheet-title">⚖️ 성장 기록</span>
+            <button class="rec-sheet-close" onclick="closeRecSheet()">✕ 닫기</button>
+          </div>
+          <div class="rec-sheet-body">
+            <div class="rec-field">
+              <div class="rec-field-l">몸무게 (kg)</div>
+              <input type="number" id="growthWeightInput" inputmode="decimal" step="0.01" min="0.5" max="30" placeholder="예: 3.42" />
+            </div>
+            <div class="rec-field">
+              <div class="rec-field-l">키 (cm)</div>
+              <input type="number" id="growthHeightInput" inputmode="decimal" step="0.1" min="20" max="150" placeholder="예: 50.5" />
+            </div>
+            <div class="rec-save-row one">
+              <button class="rec-save" onclick="recSaveGrowth()">⚖️ 성장 기록하기</button>
+            </div>
+            <div class="theme-note" id="growthLastNote">몸무게·키 중 하나만 넣어도 저장돼요.</div>
           </div>
         </div>
-        <div class="log-list" id="logList"></div>
+      </div>
+
+      <!-- ================= 입력 화면: 메모 ================= -->
+      <div class="rec-sheet" data-sheet="note" onclick="if (event.target === this) closeRecSheet()">
+        <div class="rec-sheet-panel">
+          <div class="rec-sheet-head">
+            <span class="rec-sheet-title">📝 메모</span>
+            <button class="rec-sheet-close" onclick="closeRecSheet()">✕ 닫기</button>
+          </div>
+          <div class="rec-sheet-body">
+            <div class="rec-field">
+              <div class="rec-field-l">오늘 있었던 일을 적어 주세요</div>
+              <textarea id="memoInput" class="rec-sheet-memo" rows="4" placeholder="예: 보챠서 30분 안아줌 / 소아과 다녀옴"></textarea>
+            </div>
+            <div class="rec-save-row one">
+              <button class="rec-save alt" onclick="recSaveNote()">📝 메모 저장하기</button>
+            </div>
+            <div class="rec-time-row">
+              <label>기록 시각 <input type="datetime-local" class="rec-time-input" /></label>
+              <button class="rec-small" onclick="resetCustomTime()">지금</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 입력 화면: 한 줄 기록 (AI) ================= -->
+      <div class="rec-sheet" data-sheet="ai" onclick="if (event.target === this) closeRecSheet()">
+        <div class="rec-sheet-panel">
+          <div class="rec-sheet-head">
+            <span class="rec-sheet-title">✨ 한 줄 기록</span>
+            <span class="rec-sheet-state" id="aiBarState">키 없음</span>
+            <button class="rec-sheet-close" onclick="closeRecSheet()">✕ 닫기</button>
+          </div>
+          <div class="rec-sheet-body">
+            <p class="rec-sheet-note">한 문장으로 적으면 여러 기록을 한 번에 남겨요.<br />예) “분유 140 먹고 소변 봤고 트림 잘했어”</p>
+            <div class="ai-input-row" id="aiInputCard">
+              <input type="text" id="aiNaturalInput" maxlength="200" placeholder="예: 분유 140, 소변, 트림 잘함" onkeydown="if (event.key === 'Enter') { event.preventDefault(); runAiNaturalInput(); }" />
+              <button class="btn-small btn-primary" id="aiNaturalBtn" onclick="runAiNaturalInput()">기록</button>
+            </div>
+            <div class="ai-status" id="aiNaturalResult"></div>
+            <div class="ai-note-line" id="aiNaturalNote">설정 › ✨ AI 설정에서 Gemini API 키를 저장하면 AI가 문장을 나눠서 기록해요. 키가 없으면 기존 방식으로 기록해요.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 입력 화면: 오늘 기록 목록 ================= -->
+      <div class="rec-sheet" data-sheet="log" onclick="if (event.target === this) closeRecSheet()">
+        <div class="rec-sheet-panel">
+          <div class="rec-sheet-head">
+            <span class="rec-sheet-title">📋 기록 목록</span>
+            <button class="rec-sheet-close" onclick="closeRecSheet()">✕ 닫기</button>
+          </div>
+          <div class="rec-sheet-body">
+            <div class="rec-time-row">
+              <label>날짜 <input type="date" id="selectedDateInput" onchange="onDateInputChange(this.value)" /></label>
+              <button class="rec-small" onclick="setTodayDate()">오늘</button>
+            </div>
+            <div class="rec-log-tools">
+              <div class="filter-group">
+                <button class="btn-small filter-active" data-filter="all" onclick="setFilter('all', this)">전체</button>
+                <button class="btn-small" data-filter="feedGroup" onclick="setFilter('feedGroup', this)">수유</button>
+                <button class="btn-small" data-filter="diaper" onclick="setFilter('diaper', this)">기저귀</button>
+                <button class="btn-small" data-filter="sleep" onclick="setFilter('sleep', this)">수면</button>
+                <button class="btn-small" data-filter="healthGroup" onclick="setFilter('healthGroup', this)">체온·투약</button>
+                <button class="btn-small" data-filter="note" onclick="setFilter('note', this)">메모</button>
+              </div>
+            </div>
+            <div class="log-list" id="logList"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2999,6 +3687,198 @@
       }
     }
 
+    /* ----------------------------------------------------------------
+       2026-12-11 v16  기록 탭: 한 화면 무스크롤 대시보드
+       - body.record-mode 일 때만 적용 (다른 탭 레이아웃은 그대로)
+       - 화면에 남는 공간에 맞춰 글자·버튼을 --rsc 배율로 최대한 크게
+       ---------------------------------------------------------------- */
+    function setRecordMode(on) {
+      document.body.classList.toggle('record-mode', !!on);
+      if (on) {
+        scheduleRecordFit(30);
+      } else {
+        document.body.style.removeProperty('--rsc');
+        closeRecSheet();
+      }
+    }
+
+    let recFitTimer = null;
+    let recFitRunning = false;
+    let recFitKey = '';
+    function scheduleRecordFit(delay) {
+      clearTimeout(recFitTimer);
+      recFitTimer = setTimeout(fitRecordLayout, delay == null ? 80 : delay);
+    }
+
+    function fitRecordLayout() {
+      const panel = document.getElementById('tab-record');
+      if (!panel) return;
+      const on = document.body.classList.contains('record-mode') && panel.classList.contains('active');
+      if (!on) { document.body.style.removeProperty('--rsc'); return; }
+      const dash = document.getElementById('recDash');
+      if (!dash || recFitRunning) return;
+      recFitRunning = true;
+      try {
+        const setS = (v) => document.body.style.setProperty('--rsc', v.toFixed(3));
+        const clipped = (el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+        const clippedDeep = (el) => {
+          if (clipped(el)) return true;
+          const kids = el.children;
+          for (let i = 0; i < kids.length; i++) {
+            if (kids[i].classList && (kids[i].classList.contains('rec-btn-s') || kids[i].classList.contains('rec-tile-s'))) continue;
+            if (clipped(kids[i])) return true;
+          }
+          return false;
+        };
+        const bad = () => {
+          if (panel.scrollHeight > panel.clientHeight + 1 || panel.scrollWidth > panel.clientWidth + 1) return true;
+          if (dash.scrollHeight > dash.clientHeight + 1 || dash.scrollWidth > dash.clientWidth + 1) return true;
+          const items = dash.querySelectorAll('.rec-tile, .rec-btn, .rec-stats, .rec-sum');
+          for (let i = 0; i < items.length; i++) if (clippedDeep(items[i])) return true;
+          return false;
+        };
+        const MIN = 0.8, MAX = 1.62;
+        setS(MIN);
+        if (bad()) return;                        /* 아주 좁은 화면: 최소 배율 유지 */
+        let lo = MIN, hi = MAX, best = MIN;
+        for (let k = 0; k < 9; k++) {
+          const mid = (lo + hi) / 2;
+          setS(mid);
+          if (bad()) hi = mid; else { best = mid; lo = mid; }
+        }
+        setS(best);
+      } finally {
+        recFitRunning = false;
+      }
+    }
+
+    /* ---- 입력 화면(전체 화면 시트) 열기 · 닫기 ---- */
+    let recSheetOpen = null;
+
+    function openRecSheet(kind) {
+      const el = document.querySelector(`.rec-sheet[data-sheet="${kind}"]`);
+      if (!el) return;
+      document.querySelectorAll('.rec-sheet.open').forEach(s => s.classList.remove('open'));
+      resetCustomTime();
+      const body = el.querySelector('.rec-sheet-body');
+      if (body) body.scrollTop = 0;
+      if (kind === 'feed' || kind === 'temp') refreshControls();
+      if (kind === 'log') renderSummaryAndLogs();
+      if (kind === 'ai' && typeof updateAiUi === 'function') updateAiUi();
+      el.classList.add('open');
+      recSheetOpen = kind;
+    }
+
+    function closeRecSheet() {
+      const open = document.querySelectorAll('.rec-sheet.open');
+      if (!open.length) { recSheetOpen = null; return; }
+      open.forEach(s => s.classList.remove('open'));
+      const poop = document.getElementById('poopPanel');
+      if (poop) poop.classList.remove('open');
+      selectedPoopTag = null;
+      document.querySelectorAll('#poopTagChips .tag-chip').forEach(c => c.classList.remove('selected'));
+      recSheetOpen = null;
+      scheduleRecordFit(40);
+    }
+
+    /* ---- 저장하고 바로 대시보드로 (시트 닫고 알림) ---- */
+    function recSaveBottle(type) {
+      const ml = state.ml;
+      recordBottle(type);
+      closeRecSheet();
+      toast(`${type === '유축' ? '🤱 유축' : '🍼 분유'} ${ml}ml 기록했어요`, 'ok', 2200);
+    }
+
+    function recSaveDiaper(detail) {
+      addLog('diaper', detail);
+      closeRecSheet();
+      toast(`🧷 ${detail} 기록했어요`, 'ok', 2000);
+    }
+
+    function recSavePoop() {
+      const tag = selectedPoopTag;
+      confirmPoopRecord();
+      closeRecSheet();
+      toast(`🧷 대변 기저귀${tag ? ` (${tag})` : ''} 기록했어요`, 'ok', 2200);
+    }
+
+    function recSaveTemp() {
+      const v = Number(state.temp || 36.5).toFixed(1);
+      recordTemp();
+      closeRecSheet();
+      toast(`🌡️ 체온 ${v}°C 기록했어요${Number(v) >= 37.5 ? ' · 발열 주의' : ''}`, 'ok', 2600);
+    }
+
+    function recSaveMed() {
+      const el = document.getElementById('medNameInput');
+      const name = el && el.value.trim() ? el.value.trim() : '기타 투약';
+      recordMed();
+      closeRecSheet();
+      toast(`💊 ${name} 기록했어요`, 'ok', 2200);
+    }
+
+    function recSaveGrowth() {
+      if (recordGrowth()) closeRecSheet();
+    }
+
+    function recSaveNote() {
+      if (addNoteOnly()) {
+        closeRecSheet();
+        toast('📝 메모를 저장했어요', 'ok', 2000);
+      }
+    }
+
+    function recSleepToggle() {
+      const wasSleeping = !!state.sleepStart;
+      toggleSleep();
+      if (!wasSleeping && state.sleepStart) toast('💤 잠들었어요 · 수면 시작을 기록했어요', 'ok', 2400);
+      else if (wasSleeping && !state.sleepStart) toast('☀️ 깼어요 · 기상을 기록했어요', 'ok', 2400);
+      scheduleRecordFit(80);
+    }
+
+    /* ---- 기록 대시보드의 마지막 체온·투약 타일 ---- */
+    function renderRecordDash(targetDate) {
+      const dateEl = document.getElementById('recSumDate');
+      if (dateEl) {
+        const today = getLocalDateStr();
+        const p = String(targetDate || '').split('-').map(Number);
+        const ok = p.length === 3 && !p.some(Number.isNaN);
+        dateEl.textContent = (!ok || targetDate === today) ? '오늘' : `${p[1]}월 ${p[2]}일`;
+      }
+
+      const lastTemp = logs.find(l => l.category === 'temp');
+      const tVal = document.getElementById('recLastTemp');
+      const tSub = document.getElementById('recLastTempSub');
+      if (tVal) {
+        tVal.textContent = lastTemp && lastTemp.tempVal != null ? `${Number(lastTemp.tempVal).toFixed(1)}°C` : '기록 없음';
+        tVal.style.color = lastTemp && Number(lastTemp.tempVal) >= 37.5 ? 'var(--accent-red)' : '';
+      }
+      if (tSub) {
+        tSub.textContent = lastTemp
+          ? `${formatTime(lastTemp.timestamp)} · ${Number(lastTemp.tempVal) >= 37.5 ? '발열 주의' : '정상 범위'}`
+          : '체온을 재고 기록해 주세요.';
+      }
+
+      const lastMed = logs.find(l => l.category === 'med' || l.category === 'supp');
+      const mVal = document.getElementById('recLastMed');
+      const mSub = document.getElementById('recLastMedSub');
+      if (mVal) mVal.textContent = lastMed ? String(lastMed.detail || '').replace(/ 복용$/, '') : '기록 없음';
+      if (mSub) {
+        if (!lastMed) mSub.textContent = '약·영양제를 기록해 주세요.';
+        else {
+          const dd = daysSince(lastMed.timestamp);
+          mSub.textContent = `${dd === 0 ? '오늘' : dd + '일 전'} ${formatTime(lastMed.timestamp)}`;
+        }
+      }
+    }
+
+    /* 어디서든 안전하게 글자만 바꾸는 도우미 (요소가 없어도 오류 없이) */
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+      return el;
+    }
+
     function getLocalDateStr(ts = Date.now()) {
       const d = new Date(ts);
       const off = d.getTimezoneOffset() * 60000;
@@ -3019,6 +3899,7 @@
       if (btnEl) btnEl.classList.add('active');
 
       setStandbyMode(tabId === 'tab-standby');
+      setRecordMode(tabId === 'tab-record');
 
       if (tabId === 'tab-calendar') renderCalendarTab();
       if (tabId === 'tab-stats') renderStatsTab();
@@ -3057,7 +3938,10 @@
       return new Date(d.getTime() - off).toISOString().slice(0, 16);
     }
     function resetCustomTime() {
-      document.getElementById('customTimeInput').value = toLocalInputValue();
+      const v = toLocalInputValue();
+      document.querySelectorAll('.rec-time-input').forEach(el => { el.value = v; });
+      const legacy = document.getElementById('customTimeInput');
+      if (legacy) legacy.value = v;
     }
     resetCustomTime();
 
@@ -3389,6 +4273,7 @@
         document.getElementById('appSection').style.display = 'none';
         document.getElementById('bottomTabs').style.display = 'none';
         setStandbyMode(false);
+        setRecordMode(false);
         return;
       }
 
@@ -3409,6 +4294,7 @@
       document.getElementById('appSection').style.display = 'flex';
       document.getElementById('bottomTabs').style.display = 'grid';
       setStandbyMode(document.getElementById('tab-standby').classList.contains('active'));
+      setRecordMode(document.getElementById('tab-record').classList.contains('active'));
       scheduleStandbyFit(120);
 
       await flushQueue();
@@ -3554,16 +4440,23 @@
       document.getElementById('tempDisplay').style.color = Number(state.temp) >= 37.5 ? 'var(--accent-red)' : 'var(--c-temp)';
     }
 
+    function currentRecTimeInput() {
+      return document.querySelector('.rec-sheet.open .rec-time-input') || document.getElementById('customTimeInput');
+    }
+
     function getSelectedTimestamp() {
-      const val = document.getElementById('customTimeInput').value;
+      const timeEl = currentRecTimeInput();
+      const val = timeEl ? timeEl.value : '';
       if (!val) return Date.now();
       const parsed = new Date(val).getTime();
       return Number.isNaN(parsed) ? Date.now() : parsed;
     }
 
     function consumeMemo() {
-      const el = document.getElementById('memoInput');
-      const text = el.value.trim();
+      /* 입력 화면(시트)이 열려 있으면 그 안의 메모를 먼저 쓴다 */
+      const el = document.querySelector('.rec-sheet.open .rec-sheet-memo') || document.getElementById('memoInput');
+      if (!el) return '';
+      const text = String(el.value || '').trim();
       el.value = '';
       return text;
     }
@@ -3623,8 +4516,9 @@
 
     function addNoteOnly() {
       const memo = consumeMemo();
-      if (!memo) return alert('저장할 메모를 입력해 주세요.');
+      if (!memo) { alert('저장할 메모를 입력해 주세요.'); return false; }
       addLog('note', memo, 0, 0, '');
+      return true;
     }
 
     function toggleBreast(side) {
@@ -3755,30 +4649,31 @@
       const hh = String(dObj.getHours()).padStart(2, '0');
       const mm = String(dObj.getMinutes()).padStart(2, '0');
       const ss = String(dObj.getSeconds()).padStart(2, '0');
-      document.getElementById('standbyClock').textContent = `${hh}:${mm}:${ss}`;
-      document.getElementById('standbyDate').textContent = dObj.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+      setText('standbyClock', `${hh}:${mm}:${ss}`);
+      setText('standbyDate', dObj.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }));
 
       const age = calcBabyAgeText(state.birthDate);
-      document.getElementById('standbyDday').textContent = age.main;
+      setText('standbyDday', age.main);
 
       const sAv = document.getElementById('standbyAvatar');
-      sAv.innerHTML = state.avatarUrl ? `<img src="${escapeHtml(state.avatarUrl)}" alt="아기 대표사진" />` : '👶';
+      if (sAv) sAv.innerHTML = state.avatarUrl ? `<img src="${escapeHtml(state.avatarUrl)}" alt="아기 대표사진" />` : '👶';
 
       const lastFeed = logs.find(l => l.category === 'feed' || l.category === 'breast');
       const feedText = lastFeed ? formatElapsedShort(Math.floor((now - lastFeed.timestamp) / 1000)) : '기록 없음';
-      document.getElementById('elapsedFeed').textContent = feedText;
-      document.getElementById('standbyLastFeed').textContent = feedText;
-      document.getElementById('subFeed').textContent = lastFeed ? `${formatTime(lastFeed.timestamp)} · ${lastFeed.detail}` : '첫 수유를 기록해 주세요.';
+      setText('elapsedFeed', feedText);
+      setText('standbyLastFeed', feedText);
+      setText('subFeed', lastFeed ? `${formatTime(lastFeed.timestamp)} · ${lastFeed.detail}` : '첫 수유를 기록해 주세요.');
 
       const lastDiaper = logs.find(l => l.category === 'diaper');
       const diaperText = lastDiaper ? formatElapsedShort(Math.floor((now - lastDiaper.timestamp) / 1000)) : '기록 없음';
-      document.getElementById('elapsedDiaper').textContent = diaperText;
-      document.getElementById('standbyLastDiaper').textContent = diaperText;
-      document.getElementById('subDiaper').textContent = lastDiaper ? `${formatTime(lastDiaper.timestamp)} · ${lastDiaper.detail}` : '기저귀 기록이 없습니다.';
+      setText('elapsedDiaper', diaperText);
+      setText('standbyLastDiaper', diaperText);
+      setText('subDiaper', lastDiaper ? `${formatTime(lastDiaper.timestamp)} · ${lastDiaper.detail}` : '기저귀 기록이 없습니다.');
 
       const lastSleep = logs.find(l => l.category === 'sleep');
-      document.getElementById('elapsedSleep').textContent = lastSleep ? formatElapsedShort(Math.floor((now - lastSleep.timestamp) / 1000)) : '기록 없음';
-      document.getElementById('subSleep').textContent = lastSleep ? `${formatTime(lastSleep.timestamp)} · ${lastSleep.detail}` : '수면 기록이 없습니다.';
+      const sleepText = lastSleep ? formatElapsedShort(Math.floor((now - lastSleep.timestamp) / 1000)) : '기록 없음';
+      setText('elapsedSleep', sleepText);
+      setText('subSleep', lastSleep ? `${formatTime(lastSleep.timestamp)} · ${lastSleep.detail}` : '수면 기록이 없습니다.');
 
       const breastEl = document.getElementById('breastTimerDisplay');
       const sideLabel = document.getElementById('activeSideLabel');
@@ -3807,13 +4702,22 @@
       }
 
       const btnSleep = document.getElementById('btnSleep');
+      const recSleepBtn = document.getElementById('recSleepBtn');
       if (state.sleepStart) {
         const sMin = Math.floor((now - state.sleepStart) / 60000);
-        btnSleep.className = 'btn-active';
-        btnSleep.textContent = `💤 기상 (${sMin}분째)`;
+        if (btnSleep) { btnSleep.className = 'btn-active'; btnSleep.textContent = `💤 기상 (${sMin}분째)`; }
+        if (recSleepBtn) recSleepBtn.classList.add('on');
+        setText('recSleepSub', `자는 중 · ${sMin}분째`);
       } else {
-        btnSleep.className = 'btn-sleep';
-        btnSleep.textContent = '💤 수면 시작';
+        if (btnSleep) { btnSleep.className = 'btn-sleep'; btnSleep.textContent = '💤 수면 시작'; }
+        if (recSleepBtn) recSleepBtn.classList.remove('on');
+        setText('recSleepSub', '잠들었어요');
+      }
+
+      /* 기록 탭: 시간 문구가 바뀌면(처음 채워질 때 포함) 크기를 다시 맞춘다 */
+      if (document.body.classList.contains('record-mode')) {
+        const key = `${feedText}|${diaperText}|${sleepText}`;
+        if (key !== recFitKey) { recFitKey = key; scheduleRecordFit(120); }
       }
 
       updateAlertLiveInfo();
@@ -3836,13 +4740,14 @@
       document.getElementById('sumDiaperCount').textContent = `${diaperCount} 회`;
       const h = Math.floor(sleepMin / 60);
       const m = sleepMin % 60;
-      document.getElementById('sumSleepMin').textContent = h > 0 ? `${h}시간 ${m}분` : `${m}분`;
+      setText('sumSleepMin', h > 0 ? (m > 0 ? `${h}시간${m}분` : `${h}시간`) : `${m}분`);
 
       const lastTemp = dayLogs.find(l => l.category === 'temp') || logs.find(l => l.category === 'temp');
       const lastMed = dayLogs.find(l => l.category === 'med') || logs.find(l => l.category === 'med');
       const tStr = lastTemp && lastTemp.tempVal != null ? `${Number(lastTemp.tempVal).toFixed(1)}°` : '-';
       const mStr = lastMed ? lastMed.detail.replace(' 복용', '') : '-';
-      document.getElementById('sumHealth').textContent = `${tStr} / ${mStr}`;
+      setText('sumHealth', `${tStr} / ${mStr}`);
+      renderRecordDash(targetDate);
 
       const listEl = document.getElementById('logList');
       const filtered = dayLogs.filter(l => {
@@ -4782,7 +5687,9 @@
       if (saveGrowth(w, h)) {
         if (wEl) wEl.value = '';
         if (hEl) hEl.value = '';
+        return true;
       }
+      return false;
     }
 
     function renderGrowthStats() {
@@ -5269,6 +6176,7 @@
       renderGuideTab();
       updateStandbyAndTimers();
       if (document.body.classList.contains('standby-mode')) scheduleStandbyFit(120);
+      if (document.body.classList.contains('record-mode')) scheduleRecordFit(120);
     }
 
     function exportCSV() {
@@ -7785,7 +8693,7 @@
 
     (function orientationListeners() {
       let t = null;
-      const later = () => { clearTimeout(t); t = setTimeout(refreshOrientation, 90); scheduleStandbyFit(200); };
+      const later = () => { clearTimeout(t); t = setTimeout(refreshOrientation, 90); scheduleStandbyFit(200); scheduleRecordFit(200); };
       window.addEventListener('resize', later);
       window.addEventListener('orientationchange', () => setTimeout(refreshOrientation, 180));
       try {
@@ -7808,6 +8716,10 @@
     window.__aiParseLogs = (t) => aiParseLogs(t);
     window.__aiState = () => ({ hasKey: !!aiGetKey(), enabled: aiEnabled(), model: aiModel(), ready: aiReady() });
     window.__aiContext = (h) => aiContextText(h || 72);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.querySelector('.rec-sheet.open')) closeRecSheet();
+    });
 
     updateAiUi();
     initSession();
